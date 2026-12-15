@@ -124,7 +124,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
-(nog geen snapshots — draai tools\snapshot.ps1)
+405b93b  Beleggingsleeromgeving v6.3 - leeromgeving + kennisbank + privacy/security (local-first, self-contained)
 ```
 
 <!-- snapshots:end -->
