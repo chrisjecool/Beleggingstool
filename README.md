@@ -105,6 +105,10 @@ git log --oneline              # geschiedenis
 git restore <bestand>          # één bestand terugzetten
 ```
 
+> Let op: staan op deze pc scripts geblokkeerd (*"running scripts is disabled"*), voeg
+> dan `-NoProfile -ExecutionPolicy Bypass` toe, bijv.
+> `powershell -NoProfile -ExecutionPolicy Bypass -File tools\snapshot.ps1 -Message "..."`.
+
 - **Niet** in de repo: `Platformen/` (auteursrechtelijke brokerdocumentatie),
   `logboek-*.json` (persoonlijke back-ups), `node_modules/`, `_backups/`, `*.bak`,
   `*.zip`, `_*.txt`, `dist/`, `build/`, `.vscode/`.
@@ -124,6 +128,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+db110d2  chore: README snapshot-lijst geactiveerd
 405b93b  Beleggingsleeromgeving v6.3 - leeromgeving + kennisbank + privacy/security (local-first, self-contained)
 ```
 
