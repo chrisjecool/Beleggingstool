@@ -352,6 +352,14 @@ const KB = [
 ];
 
 /* ---- Migratie & normalisatie (backwards compatibility) ---- */
+// Splits eventueel een beurs-code tussen haakjes van de ticker: "NVD (XETR)" -> naam "NVD", beurs "XETR".
+function splitsTicker(naam, beurs){
+ const n = String(naam || '').trim();
+ const b = String(beurs || '').trim();
+ const m = n.match(/^(.+?)\s*\(([A-Za-z0-9]{2,6})\)$/);
+ if(m) return { naam: m[1].trim().toUpperCase(), beurs: b ? b.toUpperCase() : m[2].toUpperCase() };
+ return { naam: n.toUpperCase(), beurs: b.toUpperCase() };
+}
 function normaliseerRegel(r){
  const o = {...r};
  o.id = String(o.id ?? Date.now()).replace(/\W/g,'') || String(Date.now());
@@ -458,15 +466,32 @@ function laad(){
  }
 }
 function migreer(){
- // Bouw ontbrekende instrumentprofielen uit bestaande transacties en sla ze op.
+ // 1) Schone tickers: "NVD (XETR)" -> naam "NVD" + beurs "XETR" (eenmalige opruiming).
+ let gewijzigd = false;
+ for(const r of regels){
+  const s = splitsTicker(r.naam, r.beurs);
+  if(s.naam && s.naam !== r.naam){ r.naam = s.naam; gewijzigd = true; }
+  if(s.beurs && s.beurs !== r.beurs){ r.beurs = s.beurs; gewijzigd = true; }
+  if(r.instrumentId && /\([A-Za-z0-9]{2,6}\)$/.test(r.instrumentId)){ r.instrumentId = r.instrumentId.replace(/\s*\([A-Za-z0-9]{2,6}\)$/, '').toUpperCase(); gewijzigd = true; }
+ }
+ // 2) Hernoem instrumentprofielen met "(EXCH)" in de ticker (voorkomt duplicaten).
+ for(const key of Object.keys(instrumenten)){
+  if(/\([A-Za-z0-9]{2,6}\)$/.test(key)){
+   const nieuw = key.replace(/\s*\([A-Za-z0-9]{2,6}\)$/, '').toUpperCase();
+   if(nieuw){ if(!instrumenten[nieuw]) instrumenten[nieuw] = {...instrumenten[key], ticker: nieuw}; delete instrumenten[key]; gewijzigd = true; }
+  }
+ }
+ // 3) Bouw ontbrekende instrumentprofielen uit bestaande transacties.
  const voor = Object.keys(instrumenten).length;
  instrumentUitRegels();
- if(Object.keys(instrumenten).length !== voor) bewaarInstrumenten();
+ if(gewijzigd){ bewaarRegels(); bewaarInstrumenten(); }
+ else if(Object.keys(instrumenten).length !== voor){ bewaarInstrumenten(); }
 }
 
 /* ---- Navigatie ---- */
 const PAGINA_INFO = {
  dashboard:{titel:'Dashboard',sub:'Overzicht van je oefenbudget, portefeuille en voortgang'},
+ inzichten:{titel:'Inzichten & leren',sub:'Wat leren je transacties je? Terugblik, lessen en een checklist'},
  portfolio:{titel:'Portfolio',sub:'Huidige posities, sorteerbaar en doorzoekbaar'},
  transacties:{titel:'Transacties',sub:'Nieuwe regels vastleggen en je dagboek'},
  instrumenten:{titel:'Instrumentbibliotheek',sub:'Eén profiel per instrument — de bron van waarheid'},
@@ -561,6 +586,67 @@ RENDERERS.dashboard = function renderDashboard(){
  $('#dash-activiteit').innerHTML = laatste.length
   ? '<div class="scroll"><table>'+laatste.map(r => `<tr><td><small>${esc(datumKort(r.datum))}</small><br><span class="badge ${r.soort.toLowerCase()}">${esc(r.soort)}</span> <strong>${esc(r.naam||'—')}</strong>${r.leerdoel?'<br><small>Leerdoel: '+esc(r.leerdoel)+'</small>':''}</td></tr>`).join('')+'</table></div>'
   : '<p class="u-zacht">Nog geen activiteit.</p>';
+};
+
+/* ---- Inzichten & leren ---- */
+RENDERERS.inzichten = function renderInzichten(){
+ const c = berekenCijfers();
+ const verkopen = regels.filter(r => r.soort === 'Verkoop');
+ const geevalueerd = verkopen.filter(r => r.evalHypothese || r.evalPlan || r.evalGeluk || r.evalLes);
+ const pctVan = (n, tot) => tot > 0 ? pct((n / tot) * 100, 0) : '—';
+ const tel = (vel, waarde) => geevalueerd.filter(r => r[vel] === waarde).length;
+ const met = vel => geevalueerd.filter(r => r[vel]).length;
+
+ $('#inz-kaarten').innerHTML = [
+  ['Verkopen vastgelegd', String(verkopen.length), 'Aantal verkopen in je dagboek.'],
+  ['Met evaluatie', geevalueerd.length + ' / ' + verkopen.length, 'Verkopen waaraan je een terugblik koppelde.'],
+  ['Hypothese klopte', pctVan(tel('evalHypothese','Ja'), met('evalHypothese')), 'Percentage "Ja" van de ingevulde antwoorden.'],
+  ['Plan gevolgd', pctVan(tel('evalPlan','Ja'), met('evalPlan')), 'Percentage "Ja" van de ingevulde antwoorden.'],
+  ['Geluk speelde mee', pctVan(tel('evalGeluk','Ja'), met('evalGeluk')), 'Bij hoeveel verkopen was het (deels) geluk?'],
+  ['Gerealiseerd resultaat', eur(c.stAlles.gerealiseerd), 'Som van winst/verlies na verkoop (alle rekeningen).']
+ ].map(x => `<div class="kpi"><span class="label">${esc(x[0])}</span><span class="val">${x[1]}</span><span class="sub">${esc(x[2])}</span></div>`).join('');
+
+ if(!verkopen.length){
+  $('#inz-lessen').innerHTML = '<p class="u-zacht">Nog geen verkopen. Leg eerst een <strong>Koop</strong> vast en rond die later af met een <strong>Verkoop</strong> inclusief evaluatie — dan verschijnen hier je lessen.</p>';
+ } else if(!geevalueerd.length){
+  $('#inz-lessen').innerHTML = '<p class="u-zacht">Je hebt nog geen verkopen geëvalueerd. Ga naar <strong>Transacties</strong>, wijzig een verkoop en vul het <em>evaluatiegedeelte</em> in (hypothese juist? plan gevolgd? geluk? belangrijkste les?).</p>';
+ } else {
+  const items = geevalueerd.slice().sort((a,b) => String(b.datum).localeCompare(String(a.datum)));
+  $('#inz-lessen').innerHTML = '<ul class="lessen">' + items.map(r => {
+   const les = r.evalLes ? esc(r.evalLes) : '<em>geen les ingevuld</em>';
+   const meta = [r.evalHypothese && 'hypothese: ' + esc(r.evalHypothese), r.evalPlan && 'plan: ' + esc(r.evalPlan), r.evalGeluk && 'geluk: ' + esc(r.evalGeluk)].filter(Boolean).join(' · ');
+   return `<li><small>${esc(datumKort(r.datum))} · ${esc(r.naam)}</small><br>${les}${meta ? '<br><small>' + meta + '</small>' : ''}</li>`;
+  }).join('') + '</ul>';
+ }
+
+ const doelen = LEERDOELEN.map(d => {
+  const gerelateerd = regels.filter(r => r.leerdoel === d);
+  const afgerond = gerelateerd.some(r => r.soort === 'Verkoop' && (r.evalHypothese || r.evalPlan || r.evalLes));
+  return {d, aantal: gerelateerd.length, afgerond};
+ });
+ $('#inz-leerdoelen').innerHTML = '<div class="scroll"><table><thead><tr><th>Leerdoel</th><th>Trans.</th><th>Status</th></tr></thead><tbody>'
+  + doelen.map(x => `<tr><td>${esc(x.d)}</td><td>${x.aantal}</td><td>${x.afgerond ? '<span class="badge niveau-b">afgerond</span>' : (x.aantal ? '<span class="badge niveau-g">loopt</span>' : '<span class="badge">nog niet gestart</span>')}</td></tr>`).join('')
+  + '</tbody></table></div>';
+
+ const CHECK = [
+  'Ik begrijp wát ik koop (bedrijf/ETF) en hoe het geld verdient.',
+  'Mijn hypothese staat opgeschreven: waarom verwacht ik dat dit werkt?',
+  'Mijn exitplan is duidelijk: winstdoel én verliesgrens — in % én in euro\u2019s.',
+  'Het orderbedrag past binnen mijn oefenbudget (niet alles in één keer).',
+  'Ik weet welk ordertype ik gebruik en waarom (markt/limiet/stop).',
+  'Ik heb risico meegenomen: spreiding, valuta (FX) en concentratie.',
+  'Ik koop niet uit FOMO en heb geen haast.',
+  'Ik heb een leerdoel aan deze transactie gekoppeld.'
+ ];
+ $('#inz-checklist').innerHTML = '<ul class="checklist">' + CHECK.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+
+ const REF = [
+  'Was mijn hypothese juist — of had ik vooral geluk of pech?',
+  'Volgde ik mijn plan, of liet ik emoties winnen?',
+  'Wat zou ik de volgende keer hetzelfde doen? En wat anders?',
+  'Welke aanname bleek onjuist, en hoe had ik dat eerder kunnen weten?'
+ ];
+ $('#inz-reflectie').innerHTML = '<ul class="checklist">' + REF.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
 };
 
 /* ---- Portfolio ---- */
@@ -916,8 +1002,12 @@ FORM.onsubmit = e => {
  delete r.instrument;
  r.naam = String(r.naam || '').trim().toUpperCase();
  if(!r.naam && gekozenInst) r.naam = gekozenInst;
- r.instrumentId = gekozenInst || r.naam;
  if(r.beurs) r.beurs = r.beurs.trim().toUpperCase();
+ // Splits eventueel een beurs-code tussen haakjes van de ticker ("NVD (XETR)" -> "NVD" + beurs).
+ const st = splitsTicker(r.naam, r.beurs);
+ r.naam = st.naam || r.naam;
+ if(st.beurs) r.beurs = st.beurs;
+ r.instrumentId = gekozenInst ? (splitsTicker(gekozenInst, '').naam || r.naam) : r.naam;
  if(r.volledigeNaam) r.volledigeNaam = r.volledigeNaam.trim();
  r.eigenBudget = FORM.rekening.value === 'Demo' && FORM.eigenBudget.checked;
  $$('[data-v]').forEach(el => { if(el.hidden) el.querySelectorAll('input,textarea,select').forEach(inp => { if(inp.name) r[inp.name] = ''; }); });
@@ -967,7 +1057,9 @@ $('#log-tabel').onclick = e => {
   const r = regels.find(x => x.id === ds.w);
   if(!r) return;
   leeg(); bewerk = ds.w;
-  for(const k in r){ if(FORM[k] && FORM[k].type !== 'checkbox') FORM[k].value = r[k]; }
+  for(const k of ['soort','datum','naam','volledigeNaam','beurs','type','platform','rekening','valuta','order','aantal','koers','kosten','bedrag','limietPrijs','winstPct','verliesPct','houdperiode','leerdoel','hypothese','reden','plan','terugblik','tekst','bron','evalHypothese','evalPlan','evalGeluk','evalLes']){
+   if(FORM[k]) FORM[k].value = (r[k] === undefined ? '' : r[k]);
+  }
   FORM.instrument.value = (r.instrumentId && instrumenten[r.instrumentId]) ? r.instrumentId : (instrumenten[r.naam] ? r.naam : '');
   if(!FORM.volledigeNaam.value && r.naam) FORM.volledigeNaam.value = BEKENDE_NAMEN[String(r.naam).toUpperCase()] || '';
   FORM.eigenBudget.checked = isEigen(r);
@@ -996,18 +1088,40 @@ FORM.type.onchange = () => { uitlegType(); updateLiveCheck(); };
 
 /* ---- Instrumentformulier ---- */
 const INSTFORM = document.getElementById('inst-form');
+// Robuuste veldtoegang (zie de shim bij het transactieformulier).
+if(typeof INSTFORM.ticker === 'undefined'){
+ for(let i = 0; i < INSTFORM.elements.length; i++){
+  const el = INSTFORM.elements[i];
+  if(el.name && !(el.name in INSTFORM)){
+   const nm = el.name;
+   Object.defineProperty(INSTFORM, nm, {get(){ return INSTFORM.elements.namedItem(nm); }, configurable:true});
+  }
+ }
+}
 INSTFORM.onsubmit = e => {
  e.preventDefault();
  const o = Object.fromEntries(new FormData(INSTFORM));
- o.ticker = String(o.ticker || '').trim().toUpperCase();
+ const st = splitsTicker(o.ticker, o.beurs);
+ o.ticker = st.naam;
+ if(st.beurs) o.beurs = st.beurs;
  if(!o.ticker) return meld('Vul een ticker in.');
+ const oud = instKies;
  const bestond = !!instrumenten[o.ticker];
  instrumenten[o.ticker] = normaliseerInstrument(o);
+ let hernoemd = false;
+ if(oud && oud !== o.ticker){ // ticker gewijzigd: oude profiel opruimen (geen duplicaat maken)
+  delete instrumenten[oud];
+  hernoemd = true;
+  regels.forEach(r => { if(r.instrumentId === oud) r.instrumentId = o.ticker; });
+  bewaarRegels();
+ }
  bewaarInstrumenten();
  instKies = o.ticker;
- meld('Instrumentprofiel ' + (bestond ? 'bijgewerkt' : 'opgeslagen') + '.');
+ meld('Instrumentprofiel ' + (hernoemd ? ('hernoemd van ' + oud + ' naar ' + o.ticker) : (bestond ? 'bijgewerkt' : 'opgeslagen')) + '.');
  renderInstrumenten();
  vulInstrumentSelect();
+ vulNaamDatalist();
+ renderLog();
 };
 $('#inst-type').onchange = instTypeToggle;
 $('#inst-nieuw').onclick = () => { leegInstForm(); INSTFORM.scrollIntoView({behavior:'smooth'}); };

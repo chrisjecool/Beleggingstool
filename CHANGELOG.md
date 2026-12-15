@@ -3,6 +3,27 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.3.2] — 2026-12-15
+
+### Opgelost
+- **Bewerken/hernoemen van een logregel maakte een duplicaat** en de bewerkingsmodus
+  stopte halverwege (het formulier-`id` botste met het regelveld `id`, `FORM.id`). De
+  bewerkingsloop gebruikt nu een expliciete veldenlijst.
+- **Beurs-code tussen haakjes in de ticker** ("NVD (XETR)") wordt nu automatisch
+  gesplitst naar het aparte *Beurs*-veld; bestaande regels en instrumentprofielen worden
+  eenmalig opgeschoond (geen duplicaten meer).
+- **Instrumentprofiel hernoemen** ruimt het oude profiel op i.p.v. een duplicaat te maken.
+
+### Toegevoegd
+- **Nieuwe pagina "Inzichten & leren"**: leeranalyse van je verkopen (hypothese juist?,
+  plan gevolgd?, geluk?), je belangrijkste lessen, leerdoel-voortgang, een **checklist
+  vóór elke aankoop** en **reflectievragen na een verkoop**.
+
+### Verbeterd
+- Duidelijker velduitleg: het instrumentprofiel is nu expliciet **optioneel** (behalve de
+  ticker) en risicoscore/houdperiode leggen uit wat ze doen — en dat leeglaten mag.
+- Tests uitgebreid (`tests/edit.test.mjs`) voor hernoemen/splitsen + de Inzichten-pagina.
+
 ## [6.3.1] — 2026-12-15
 
 ### Gewijzigd — opgesplitst in losse bestanden + strikte CSP

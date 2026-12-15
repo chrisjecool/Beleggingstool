@@ -19,6 +19,11 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
+## Wat is er in v6.3.1 / v6.3.2 nieuw?
+
+- **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
+- **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
+
 ## Versiehistorie
 
 | Versie | Bestand | Omschrijving |
@@ -66,7 +71,7 @@ Beleggingstool/
 ├── .gitignore / .gitattributes      Versiebeheer-instellingen
 ├── server.py                        Gehardende lokale dev-server (optioneel)
 ├── package.json                     Dev-dependency (jsdom) + testscript
-├── tests/                           security.test.mjs, smoke.test.mjs
+├── tests/                           security.test.mjs, smoke.test.mjs, edit.test.mjs
 ├── tools/                           init_git.ps1, snapshot.ps1, publish_remote.ps1
 ├── logboek-2026-12-14.json          Persoonlijke back-up — NIET in versiebeheer
 └── Platformen/                      Brokerdocumentatie (derden) — NIET in versiebeheer
@@ -134,6 +139,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+8795c38  refactor: opsplitsen in index.html + css/styles.css + js/app.js met strikte CSP (geen unsafe-inline)
 47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging
 907bd83  docs: ExecutionPolicy-hint toegevoegd
 db110d2  chore: README snapshot-lijst geactiveerd

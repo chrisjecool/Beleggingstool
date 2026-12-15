@@ -138,6 +138,10 @@ Eigen oefenbudget, platform-oefensaldo, standaard broker, standaard valuta, back
 4. **Verkopen en evalueren:** Transacties → Verkoop → evaluatiegedeelte invullen → leerdoel afronden.
 5. **Leren:** Leercentrum (begrippen) of Trading212 (platformspecifiek).
 
+▪ **Inzichten & leren** — leeranalyse van je eigen transacties (hypothese juist?, plan
+gevolgd?, geluk?), je belangrijkste lessen, leerdoel-voortgang, een checklist vóór elke
+aankoop en reflectievragen na een verkoop.
+
 ---
 
 ## 13. Backward compatibility (functioneel)

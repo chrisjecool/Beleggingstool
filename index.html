@@ -20,6 +20,7 @@
     </div>
     <nav class="nav" id="nav">
       <button data-p="dashboard"><span class="ico">📊</span> Dashboard</button>
+      <button data-p="inzichten"><span class="ico">💡</span> Inzichten &amp; leren</button>
       <button data-p="portfolio"><span class="ico">📁</span> Portfolio</button>
       <button data-p="transacties"><span class="ico">📝</span> Transacties</button>
       <button data-p="instrumenten"><span class="ico">🔖</span> Instrumenten</button>
@@ -68,7 +69,34 @@
             <button data-ga="instrumenten">🔖 Instrument toevoegen</button>
             <button data-ga="trading212">🏦 Trading 212 naslag</button>
             <button data-ga="leercentrum">🎓 Leren (begrippen)</button>
+            <button data-ga="inzichten">💡 Inzichten (leren van je transacties)</button>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ INZICHTEN & LEREN ============ -->
+      <section class="page" id="page-inzichten" hidden>
+        <div class="uitlegkader">
+          <p><strong>Waarom deze pagina?</strong> Je leert het meest door je eigen beslissingen terug te kijken. Hier zie je hoe vaak je hypotheses klopten, of je je plan volgde en wat je belangrijkste lessen waren — plus een checklist om betere beslissingen te nemen.</p>
+        </div>
+        <div class="cards u-mt16" id="inz-kaarten"></div>
+        <div class="grid2 u-mt16">
+          <div class="card u-m0">
+            <h3>Belangrijkste lessen uit je verkopen</h3>
+            <div id="inz-lessen"></div>
+          </div>
+          <div class="card u-m0">
+            <h3>Leerdoelen</h3>
+            <div id="inz-leerdoelen"></div>
+          </div>
+        </div>
+        <div class="card u-mt16">
+          <h3>Checklist vóór elke aankoop</h3>
+          <div id="inz-checklist"></div>
+        </div>
+        <div class="card u-mt16">
+          <h3>Reflectievragen na een verkoop</h3>
+          <div id="inz-reflectie"></div>
         </div>
       </section>
 
@@ -113,11 +141,11 @@
               </label>
               <label data-v="Koop Verkoop Dividend Koers">Instrument (uit bibliotheek)
                 <select name="instrument" id="f_instrument"><option value="">— kies of typ hieronder —</option></select>
-                <span class="veld-uitleg">Kies een profiel; de velden hieronder worden automatisch gevuld.</span>
+                <span class="veld-uitleg">Kies een profiel; ticker, naam, beurs, type en valuta worden automatisch gevuld. Nog geen profiel? Kies "— kies of typ hieronder —" en vul de ticker zelf in.</span>
               </label>
               <label>Ticker / symbool
                 <input name="naam" list="namen" placeholder="bijv. NVDA of VWCE">
-                <span class="veld-uitleg">Korte beurscode; eerdere tickers verschijnen automatisch.</span>
+                <span class="veld-uitleg">Alleen de code, <strong>zonder beurs</strong> (bijv. <em>NVD</em>). Vul de beurs in het veld <em>Beurs</em> hieronder — eerdere tickers verschijnen automatisch.</span>
               </label>
               <label data-v="Koop Verkoop Dividend Koers">Volledige naam van aandeel / ETF
                 <input name="volledigeNaam" placeholder="bijv. Nvidia of Vanguard FTSE All-World (Acc)">
@@ -298,7 +326,7 @@
       <!-- ============ INSTRUMENTEN ============ -->
       <section class="page" id="page-instrumenten" hidden>
         <div class="uitlegkader">
-          <p>De <strong>Instrumentbibliotheek</strong> is je bron van waarheid: één profiel per product. Leg hier de vaste kenmerken vast (ticker, beurs, valuta, type) en — afhankelijk van het type — ETF- of aandeelkenmerken. Zo hoef je die niet bij elke transactie opnieuw in te voeren.</p>
+          <p>De <strong>Instrumentbibliotheek</strong> is je bron van waarheid: één profiel per product. Zo hoef je ticker, beurs, valuta en type niet bij elke transactie opnieuw in te voeren. <strong>Alles behalve de ticker is optioneel</strong> — vul alleen in wat je weet; lege velden zijn prima.</p>
         </div>
         <div class="card u-mt12">
           <div class="rij u-rij-between">
@@ -314,7 +342,7 @@
             <div class="velden">
               <label>Ticker / symbool *
                 <input name="ticker" placeholder="bijv. VWCE" required>
-                <span class="veld-uitleg">Unieke korte code (wordt je sleutel).</span>
+                <span class="veld-uitleg">Alleen de code, <strong>zonder beurs</strong>: <em>NVD</em> (de beurs vul je hieronder in). Wordt je sleutel.</span>
               </label>
               <label>Volledige naam
                 <input name="naam" placeholder="bijv. Vanguard FTSE All-World (Acc)">
@@ -331,17 +359,18 @@
               <label>ISIN (optioneel)
                 <input name="isin" placeholder="bijv. IE00BK5BQT80">
               </label>
-              <label>Risicoscore (1–5)
-                <select name="risico"><option value="">— kies —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                <span class="veld-uitleg">Eigen inschatting: 1 = laag, 5 = zeer hoog.</span>
+              <label>Risicoscore (optioneel, 1–5)
+                <select name="risico"><option value="">— leeg laten —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                <span class="veld-uitleg">Jouw eigen inschatting: 1 = laag, 5 = zeer hoog. Werkt ook voor losse aandelen (bijv. Nvidia ≈ 4). Niet invullen mag.</span>
               </label>
-              <label>Aanbevolen houdperiode
-                <select name="houdperiode"><option value="">— kies —</option><option>1 dag</option><option>1 week</option><option>1 maand</option><option>3 maanden</option><option>1 jaar</option><option>5 jaar</option><option>Onbekend</option></select>
+              <label>Aanbevolen houdperiode (optioneel)
+                <select name="houdperiode"><option value="">— leeg laten —</option><option>1 dag</option><option>1 week</option><option>1 maand</option><option>3 maanden</option><option>1 jaar</option><option>5 jaar</option><option>Onbekend</option></select>
+                <span class="veld-uitleg">Vooral zinvol bij ETF's/fondsen (de aanbevolen termijn uit het KID). Bij een los aandeel mag je dit leeglaten.</span>
               </label>
             </div>
 
             <div class="velden u-mt12" id="inst-etf" hidden>
-              <h4 class="breed u-m0">ETF-kenmerken</h4>
+              <h4 class="breed u-m0">ETF-kenmerken (optioneel)</h4>
               <label>Dividendbeleid
                 <select name="dividendbeleid"><option value="">— kies —</option><option>Accumulerend (Acc)</option><option>Uitkerend (Dist)</option></select>
               </label>
@@ -366,7 +395,7 @@
             </div>
 
             <div class="velden u-mt12" id="inst-aandeel" hidden>
-              <h4 class="breed u-m0">Aandeelkenmerken</h4>
+              <h4 class="breed u-m0">Aandeelkenmerken (optioneel)</h4>
               <label>Sector
                 <input name="sector" placeholder="bijv. Technologie">
               </label>
