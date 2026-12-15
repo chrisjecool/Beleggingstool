@@ -987,6 +987,18 @@ function updateLiveCheck(){
    if(og.vPct !== null && og.verliesGrensBedrag !== null) planDelen.push(`Verliesgrens <strong>-${pct(Math.abs(og.vPct),2)}</strong> ≈ <strong class="min">-${eur(og.verliesGrensBedrag)}</strong> (ondergrens ca. ${eur(og.verliesKoers)})`);
    if(planDelen.length) regelsCheck.push(`Planberekening op ${eur(og.orderBedrag)}: ${planDelen.join(' · ')}.`);
    else regelsCheck.push(`Tip: vul bij <em>Winstdoel (%)</em> en <em>Verliesgrens (%)</em> je exit-percentages in zodat je direct het bedrag in euro\u2019s ziet.`);
+   // Risico-check: concentratie/spreiding na deze aankoop (maakt het checklistpunt 'risico' concreet).
+   const tk = String(r.naam || '').toUpperCase();
+   if(tk){
+    const pos = Object.values(berekenPortefeuille(regels).posities);
+    let totaal = 0, bestaand = 0;
+    for(const x of pos){ const w = x.n * x.koers; totaal += w; if(x.naam === tk) bestaand += w; }
+    if(totaal > 0){
+     const nieuw = totaal + og.orderBedrag;
+     const aandeel = nieuw > 0 ? ((bestaand + og.orderBedrag) / nieuw) * 100 : 0;
+     regelsCheck.push(`Concentratie-check (risico): na deze aankoop is <strong>${esc(tk)}</strong> ongeveer <strong>${pct(aandeel,0)}</strong> van je belegde waarde.${aandeel > 40 ? ' <strong>Let op concentratierisico</strong> — spreid over meerdere instrumenten.' : ''}`);
+    }
+   }
   }
   if(og.orderBedrag < 1) regelsCheck.push(`Let op: bij Trading 212 Invest is de minimale handelswaarde voor aandelen en ETF\u2019s <strong>€ 1,00</strong>.`);
   if(eigen && s === 'Koop' && og.totaal > instellingen.eigenBudget) regelsCheck.push(`Waarschuwing: deze enkele order (${eur(og.totaal)}) is al groter dan je volledige eigen oefenbudget (${eur(instellingen.eigenBudget)}).`);

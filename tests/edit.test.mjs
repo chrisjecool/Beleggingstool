@@ -126,3 +126,22 @@ test('checklist in het formulier wordt opgeslagen en bij bewerken hersteld', { s
   assert.equal(FORM.elements.namedItem('chk_hypothese').checked, true, 'hypothese-vakje niet hersteld');
   assert.equal(FORM.elements.namedItem('chk_begrijp').checked, false, 'onterecht aangevinkt vakje');
 });
+
+test('live-check toont een concentratie- en FX-hint bij een aankoop', { skip }, () => {
+  const dom = start({ regels: [
+    { id: '1', soort: 'Koop', datum: '2026-01-01T10:00', naam: 'AAA', aantal: '10', koers: '10' },
+    { id: '2', soort: 'Koop', datum: '2026-01-02T10:00', naam: 'BBB', aantal: '10', koers: '10' }
+  ] });
+  const { window } = dom, doc = window.document;
+  doc.querySelector('#nav button[data-p="transacties"]').click();
+  const FORM = doc.getElementById('f');
+  FORM.soort.value = 'Koop';
+  FORM.naam.value = 'AAA';
+  FORM.valuta.value = 'USD';
+  FORM.aantal.value = '100';
+  FORM.koers.value = '10';
+  FORM.aantal.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const lc = doc.getElementById('live-check').innerHTML;
+  assert.ok(/Concentratie-check/.test(lc), 'geen concentratie-check in de live-check');
+  assert.ok(/FX-kosten/.test(lc), 'geen FX-check in de live-check');
+});

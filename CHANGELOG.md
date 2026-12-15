@@ -3,6 +3,17 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.3.4] — 2026-12-15
+
+### Verbeterd
+- **Duidelijker wat de checklist-punten zijn.** In het transactieformulier en op
+  *Inzichten & leren* staat nu welke punten een **eigen invulveld** hebben (hypothese,
+  exitplan, budget, ordertype, leerdoel) en welke **denk-checks** zijn (begrijp ik het?,
+  risico, geen FOMO). Er zijn dus geen aparte velden voor spreiding/concentratie nodig.
+- **Live concentratie-hint bij een aankoop:** de live-check toont nu hoeveel van je
+  belegde waarde in dit instrument komt te zitten (met waarschuwing boven 40%). Zo krijgt
+  het checklistpunt *risico* (spreiding/concentratie) concrete feedback.
+
 ## [6.3.3] — 2026-12-15
 
 ### Toegevoegd
