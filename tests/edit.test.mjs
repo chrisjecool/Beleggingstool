@@ -98,3 +98,31 @@ test('migratie haalt beurs tussen haakjes uit bestaande tickers', { skip }, () =
   assert.equal(regels[0].naam, 'TEST');
   assert.equal(regels[0].beurs, 'XETR');
 });
+
+test('checklist in het formulier wordt opgeslagen en bij bewerken hersteld', { skip }, () => {
+  const dom = start(null);
+  const { window } = dom, doc = window.document;
+  doc.querySelector('#nav button[data-p="transacties"]').click();
+  const FORM = doc.getElementById('f');
+
+  const boxes = doc.querySelectorAll('#f-checklist input[type=checkbox]');
+  assert.equal(boxes.length, 8, 'verwacht 8 checklist-vakjes in het formulier');
+
+  FORM.soort.value = 'Koop';
+  FORM.datum.value = '2026-01-01T10:00';
+  FORM.naam.value = 'TEST';
+  FORM.aantal.value = '1';
+  FORM.koers.value = '10';
+  FORM.elements.namedItem('chk_hypothese').checked = true;
+  FORM.elements.namedItem('chk_exitplan').checked = true;
+  FORM.dispatchEvent(new window.Event('submit', { cancelable: true, bubbles: true }));
+
+  const regels = JSON.parse(window.localStorage.getItem('beleggingslogboek'));
+  assert.equal(regels[0].checks, 'hypothese,exitplan', 'checklist niet opgeslagen');
+
+  // Bewerken: de vakjes moeten weer aangevinkt staan.
+  const row = [...doc.querySelectorAll('#log-tabel tbody tr')].find(tr => tr.textContent.includes('TEST'));
+  row.querySelector('button[data-w]').click();
+  assert.equal(FORM.elements.namedItem('chk_hypothese').checked, true, 'hypothese-vakje niet hersteld');
+  assert.equal(FORM.elements.namedItem('chk_begrijp').checked, false, 'onterecht aangevinkt vakje');
+});

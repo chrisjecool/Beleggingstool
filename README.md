@@ -19,10 +19,11 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
-## Wat is er in v6.3.1 / v6.3.2 nieuw?
+## Wat is er in v6.3.1 – v6.3.3 nieuw?
 
 - **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
 - **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
+- **v6.3.3:** de **checklist vóór elke aankoop** zit nu in het transactieformulier (echte afvinkvakjes, score per aankoop) en het **dagboek heeft losse kolommen** i.p.v. samengevoegde cellen.
 
 ## Versiehistorie
 
@@ -139,6 +140,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+3759f6c  feat(inzichten): nieuwe pagina Inzichten & leren; fix: hernoemen maakte duplicaat + ticker/beurs-splitsing; duidelijkere optionele velden
 8795c38  refactor: opsplitsen in index.html + css/styles.css + js/app.js met strikte CSP (geen unsafe-inline)
 47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging
 907bd83  docs: ExecutionPolicy-hint toegevoegd

@@ -3,6 +3,21 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.3.3] — 2026-12-15
+
+### Toegevoegd
+- **Checklist vóór elke aankoop staat nu in het transactieformulier** (bij Soort = Koop):
+  8 echte afvinkvakjes. De score (bijv. `6/8`) wordt per aankoop opgeslagen in het veld
+  `checks` en is zichtbaar in het dagboek en op **Inzichten & leren** (gemiddelde score +
+  hoeveel aankopen een checklist hebben).
+- **Het dagboek heeft nu losse kolommen** i.p.v. samengevoegde cellen: Wanneer, Soort,
+  Naam, Type, Platform, Rekening, Ordertype, Aantal, Koers, Bedrag, Kosten, Limiet,
+  Doelen, Checklist, Hypothese, Plan, Reden, Leerdoel en Evaluatie (horizontaal scrollbaar).
+
+### Opmerking
+- De checklist op *Inzichten & leren* is een **naslaglijst**; afvinken gebeurt bij het
+  vastleggen van een Koop in **Transacties**.
+
 ## [6.3.2] — 2026-12-15
 
 ### Opgelost

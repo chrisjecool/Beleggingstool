@@ -67,6 +67,7 @@ Eén vastgelegde handeling of notitie in het dagboek. Sleutelveld `id` (uniek, s
 | `evalPlan` | enum | Ja / Nee (plan gevolgd?) |
 | `evalGeluk` | enum | Ja / Nee (geluk speelde mee?) |
 | `evalLes` | string | Belangrijkste les (vrij tekstveld) |
+| `checks` | string | Komma-lijst van afgevinkte checklistpunten vóór een aankoop (bijv. `hypothese,exitplan`) |
 
 ---
 

@@ -14,6 +14,24 @@ const K_TIPS = 'beleggingslogboek-tips';             // v6.2: tips
 const K_INSTRUMENTEN = SLEUTEL + '-instrumenten';    // v6.3: nieuw
 
 const LEERDOELEN = ['Ordertype leren','ETF leren begrijpen','Valutarisico ervaren','Koersschommelingen volgen','Dividend onderzoeken','Eigen keuze'];
+// Checklist vóór een aankoop (sleutel, tekst) — gedeeld door het formulier en Inzichten.
+const CHECKLIST = [
+ ['begrijp','Ik begrijp wát ik koop (bedrijf/ETF) en hoe het geld verdient.'],
+ ['hypothese','Mijn hypothese staat opgeschreven: waarom verwacht ik dat dit werkt?'],
+ ['exitplan','Mijn exitplan is duidelijk: winstdoel én verliesgrens — in % én in euro\u2019s.'],
+ ['budget','Het orderbedrag past binnen mijn oefenbudget (niet alles in één keer).'],
+ ['ordertype','Ik weet welk ordertype ik gebruik en waarom (markt/limiet/stop).'],
+ ['risico','Ik heb risico meegenomen: spreiding, valuta (FX) en concentratie.'],
+ ['geenFomo','Ik koop niet uit FOMO en heb geen haast.'],
+ ['leerdoel','Ik heb een leerdoel aan deze transactie gekoppeld.']
+];
+const checklistScore = r => (r && r.checks) ? String(r.checks).split(',').filter(Boolean).length : 0;
+function checklistBadge(r){
+ if(!r || r.soort !== 'Koop') return '<small>—</small>';
+ const n = checklistScore(r), tot = CHECKLIST.length;
+ const cls = n >= tot ? 'niveau-b' : (n > 0 ? 'niveau-g' : '');
+ return `<span class="badge ${cls}">${n}/${tot}</span>`;
+}
 const HOUDPERIODES = ['1 dag','1 week','1 maand','3 maanden','1 jaar','5 jaar','Onbekend'];
 const TYPES = {
  'Aandeel':'Stukje eigendom van één bedrijf. Kan dividend geven en stemrecht. Koers kan sterk schommelen.',
@@ -597,12 +615,16 @@ RENDERERS.inzichten = function renderInzichten(){
  const tel = (vel, waarde) => geevalueerd.filter(r => r[vel] === waarde).length;
  const met = vel => geevalueerd.filter(r => r[vel]).length;
 
+ const kopen = regels.filter(r => r.soort === 'Koop');
+ const metChecks = kopen.filter(r => checklistScore(r) > 0);
+ const gemScore = metChecks.length ? (metChecks.reduce((s,r) => s + checklistScore(r), 0) / metChecks.length) : 0;
  $('#inz-kaarten').innerHTML = [
   ['Verkopen vastgelegd', String(verkopen.length), 'Aantal verkopen in je dagboek.'],
   ['Met evaluatie', geevalueerd.length + ' / ' + verkopen.length, 'Verkopen waaraan je een terugblik koppelde.'],
   ['Hypothese klopte', pctVan(tel('evalHypothese','Ja'), met('evalHypothese')), 'Percentage "Ja" van de ingevulde antwoorden.'],
   ['Plan gevolgd', pctVan(tel('evalPlan','Ja'), met('evalPlan')), 'Percentage "Ja" van de ingevulde antwoorden.'],
   ['Geluk speelde mee', pctVan(tel('evalGeluk','Ja'), met('evalGeluk')), 'Bij hoeveel verkopen was het (deels) geluk?'],
+  ['Checklist gemiddeld', metChecks.length ? (gemScore.toFixed(1).replace('.', ',') + ' / ' + CHECKLIST.length) : '—', metChecks.length + ' van ' + kopen.length + ' aankopen met een ingevulde checklist.'],
   ['Gerealiseerd resultaat', eur(c.stAlles.gerealiseerd), 'Som van winst/verlies na verkoop (alle rekeningen).']
  ].map(x => `<div class="kpi"><span class="label">${esc(x[0])}</span><span class="val">${x[1]}</span><span class="sub">${esc(x[2])}</span></div>`).join('');
 
@@ -628,17 +650,7 @@ RENDERERS.inzichten = function renderInzichten(){
   + doelen.map(x => `<tr><td>${esc(x.d)}</td><td>${x.aantal}</td><td>${x.afgerond ? '<span class="badge niveau-b">afgerond</span>' : (x.aantal ? '<span class="badge niveau-g">loopt</span>' : '<span class="badge">nog niet gestart</span>')}</td></tr>`).join('')
   + '</tbody></table></div>';
 
- const CHECK = [
-  'Ik begrijp wát ik koop (bedrijf/ETF) en hoe het geld verdient.',
-  'Mijn hypothese staat opgeschreven: waarom verwacht ik dat dit werkt?',
-  'Mijn exitplan is duidelijk: winstdoel én verliesgrens — in % én in euro\u2019s.',
-  'Het orderbedrag past binnen mijn oefenbudget (niet alles in één keer).',
-  'Ik weet welk ordertype ik gebruik en waarom (markt/limiet/stop).',
-  'Ik heb risico meegenomen: spreiding, valuta (FX) en concentratie.',
-  'Ik koop niet uit FOMO en heb geen haast.',
-  'Ik heb een leerdoel aan deze transactie gekoppeld.'
- ];
- $('#inz-checklist').innerHTML = '<ul class="checklist">' + CHECK.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+ $('#inz-checklist').innerHTML = '<ul class="checklist">' + CHECKLIST.map(x => '<li>' + esc(x[1]) + '</li>').join('') + '</ul>';
 
  const REF = [
   'Was mijn hypothese juist — of had ik vooral geluk of pech?',
@@ -732,45 +744,67 @@ function renderLog(){
    return Object.values(verrijkt).join(' ').toLowerCase().includes(q);
   })
   .map(r => {
-   const badge = r.rekening === 'Demo' ? (isEigen(r) ? '<span class="badge eigen">Eigen budget</span>' : '<span class="badge">Platform-demo</span>') : '<span class="badge">Echt</span>';
    const og = orderGegevens(r);
-   let cijfers = '';
-   if(r.soort === 'Dividend'){ cijfers = '€ ' + esc(r.bedrag); }
-   else if(og.stukPrijs > 0 || og.n > 0){
-    cijfers = `${og.n>0?esc(r.aantal)+' × ':''}<strong>${eur(og.stukPrijs)}</strong> / stuk`;
-    if(og.orderBedrag > 0) cijfers += `<br><small>Orderwaarde: ${eur(og.orderBedrag)}</small>`;
-    if(og.c > 0) cijfers += `<br><small>Kosten: ${eur(og.c)}</small>`;
-    if(og.lim !== null && og.lim > 0) cijfers += `<br><small>Limiet: <strong>${eur(og.lim)}</strong> (${eur(og.n*og.lim)})</small>`;
-   }
-   const plan = [];
+   const soortBadge = `<span class="badge ${r.soort.toLowerCase()}">${esc(r.soort)}</span>`;
+   const rekening = r.rekening === 'Demo' ? (isEigen(r) ? '<span class="badge eigen">Eigen budget</span>' : '<span class="badge">Demo</span>') : '<span class="badge">Echt</span>';
+   const naamCel = `<strong>${esc(r.naam)}</strong>${volledigeNaam(r)?'<br><small>'+esc(volledigeNaam(r))+'</small>':''}`;
+   const typeCel = r.type || r.valuta ? `${esc(r.type||'—')}${r.valuta?'<br><small>'+esc(r.valuta)+'</small>':''}` : '—';
+   const platformCel = r.platform ? esc(r.platform) : '—';
+   const orderCel = r.order ? esc(r.order) : '—';
+   const aantalCel = r.soort === 'Dividend' ? '—' : (og.n > 0 ? esc(r.aantal) : '—');
+   const koersCel = og.stukPrijs > 0 ? eur(og.stukPrijs) : '—';
+   const bedragCel = r.soort === 'Dividend' ? eur(getal(r.bedrag)) : (og.orderBedrag > 0 ? eur(og.orderBedrag) : '—');
+   const kostenCel = og.c > 0 ? eur(og.c) : '—';
+   const limietCel = (og.lim !== null && og.lim > 0) ? eur(og.lim) : '—';
+   const doelen = [];
    if(r.soort === 'Koop'){
-    if(og.wPct !== null) plan.push(`Winstdoel: <strong>+${pct(og.wPct,2)}</strong>${og.winstDoelBedrag!==null?' (<span class="plus">+'+eur(og.winstDoelBedrag)+'</span> bij '+eur(og.winstKoers)+')':''}`);
-    if(og.vPct !== null) plan.push(`Verliesgrens: <strong>-${pct(Math.abs(og.vPct),2)}</strong>${og.verliesGrensBedrag!==null?' (<span class="min">-'+eur(og.verliesGrensBedrag)+'</span> bij '+eur(og.verliesKoers)+')':''}`);
+    if(og.wPct !== null) doelen.push(`<span class="badge niveau-b">winst +${pct(og.wPct,2)}</span>${og.winstKoers!==null?'<br><small>koers '+eur(og.winstKoers)+(og.winstDoelBedrag!==null?' · +'+eur(og.winstDoelBedrag):'')+'</small>':''}`);
+    if(og.vPct !== null) doelen.push(`<span class="badge niveau-e">verlies -${pct(Math.abs(og.vPct),2)}</span>${og.verliesKoers!==null?'<br><small>stop '+eur(og.verliesKoers)+(og.verliesGrensBedrag!==null?' · -'+eur(og.verliesGrensBedrag):'')+'</small>':''}`);
    }
-   const evalDelen = [];
+   const doelenCel = doelen.length ? doelen.join('<br>') : '—';
+   const checkCel = checklistBadge(r);
+   const hypo = r.hypothese ? esc(r.hypothese) : '—';
+   const planTekst = r.plan ? esc(r.plan) : '—';
+   const reden = r.reden ? esc(r.reden) : '—';
+   const leerdoelCel = r.leerdoel || r.houdperiode ? `${r.leerdoel?esc(r.leerdoel):'—'}${r.houdperiode?'<br><small>'+esc(r.houdperiode)+'</small>':''}` : '—';
+   let evalCel = '—';
    if(r.soort === 'Verkoop'){
-    if(r.evalHypothese) evalDelen.push('Hypothese juist: <strong>'+esc(r.evalHypothese)+'</strong>');
-    if(r.evalPlan) evalDelen.push('Plan gevolgd: <strong>'+esc(r.evalPlan)+'</strong>');
-    if(r.evalGeluk) evalDelen.push('Geluk: <strong>'+esc(r.evalGeluk)+'</strong>');
-    if(r.evalLes) evalDelen.push('Les: '+esc(r.evalLes));
+    const ev = [];
+    if(r.evalHypothese) ev.push('Hypothese: <strong>'+esc(r.evalHypothese)+'</strong>');
+    if(r.evalPlan) ev.push('Plan: <strong>'+esc(r.evalPlan)+'</strong>');
+    if(r.evalGeluk) ev.push('Geluk: <strong>'+esc(r.evalGeluk)+'</strong>');
+    if(r.evalLes) ev.push('Les: '+esc(r.evalLes));
+    if(r.terugblik) ev.push(esc(r.terugblik));
+    evalCel = ev.length ? ev.join('<br>') : '—';
+   } else if(r.tekst){
+    evalCel = esc(r.tekst);
    }
-   const meta = [];
-   if(r.leerdoel) meta.push('Leerdoel: '+esc(r.leerdoel));
-   if(r.houdperiode) meta.push('Houdperiode: '+esc(r.houdperiode));
-   const tekstDelen = [...plan, ...meta,
-     r.hypothese ? 'Hypothese: '+esc(r.hypothese) : '',
-     ...evalDelen,
-     r.reden ? esc(r.reden) : '',
-     r.plan ? esc(r.plan) : '',
-     r.terugblik ? esc(r.terugblik) : '',
-     r.tekst ? esc(r.tekst) : '',
-     r.bron ? esc(r.bron) : ''
-    ].filter(Boolean);
-   const naamCel = `<strong>${esc(r.naam)}</strong>${volledigeNaam(r)?'<br><small>'+esc(volledigeNaam(r))+'</small>':''}${r.beurs?'<br><small>Beurs: <b>'+esc(r.beurs)+'</b></small>':''}`;
-   return `<tr><td>${esc(datumKort(r.datum))}</td><td>${esc(r.soort)} ${badge}<br><small>${esc([r.platform,r.order,r.valuta].filter(Boolean).join(', '))}</small>${r.type?'<br><small>'+esc(r.type)+'</small>':''}</td><td>${naamCel}</td><td>${cijfers}</td><td>${tekstDelen.join('<br>')}</td><td><button class="klein" data-w="${r.id}">Wijzig</button> <button class="klein" data-d="${r.id}">Wis</button></td></tr>`;
+   if(r.bron) evalCel += `<br><small>Bron: ${esc(r.bron)}</small>`;
+   return `<tr>
+    <td class="num">${esc(datumKort(r.datum))}</td>
+    <td>${soortBadge}</td>
+    <td>${naamCel}</td>
+    <td>${typeCel}</td>
+    <td>${platformCel}</td>
+    <td>${rekening}</td>
+    <td>${orderCel}</td>
+    <td class="num">${aantalCel}</td>
+    <td class="num">${koersCel}</td>
+    <td class="num">${bedragCel}</td>
+    <td class="num">${kostenCel}</td>
+    <td class="num">${limietCel}</td>
+    <td>${doelenCel}</td>
+    <td>${checkCel}</td>
+    <td>${hypo}</td>
+    <td>${planTekst}</td>
+    <td>${reden}</td>
+    <td>${leerdoelCel}</td>
+    <td>${evalCel}</td>
+    <td class="num"><button class="klein" data-w="${r.id}">Wijzig</button> <button class="klein" data-d="${r.id}">Wis</button></td>
+   </tr>`;
   }).join('');
  $('#log-tabel').innerHTML = l
-  ? `<table><thead><tr><th>Wanneer</th><th>Soort</th><th>Naam</th><th>Cijfers &amp; limieten</th><th>Plan, hypo &amp; evaluatie</th><th></th></tr></thead><tbody>${l}</tbody></table>`
+  ? `<table class="log-tabel"><thead><tr><th>Wanneer</th><th>Soort</th><th>Naam</th><th>Type</th><th>Platform</th><th>Rekening</th><th>Ordertype</th><th>Aantal</th><th>Koers</th><th>Bedrag</th><th>Kosten</th><th>Limiet</th><th>Doelen</th><th>Checklist</th><th>Hypothese</th><th>Plan</th><th>Reden</th><th>Leerdoel</th><th>Evaluatie</th><th></th></tr></thead><tbody>${l}</tbody></table>`
   : '<p class="u-zacht">Geen regels in deze selectie.</p>';
 }
 function renderTips(){
@@ -1011,6 +1045,9 @@ FORM.onsubmit = e => {
  if(r.volledigeNaam) r.volledigeNaam = r.volledigeNaam.trim();
  r.eigenBudget = FORM.rekening.value === 'Demo' && FORM.eigenBudget.checked;
  $$('[data-v]').forEach(el => { if(el.hidden) el.querySelectorAll('input,textarea,select').forEach(inp => { if(inp.name) r[inp.name] = ''; }); });
+ // Checklist (alleen zinvol bij Koop) → compacte string "hypothese,exitplan,..."
+ r.checks = CHECKLIST.map(x => r['chk_' + x[0]] ? x[0] : '').filter(Boolean).join(',');
+ CHECKLIST.forEach(x => delete r['chk_' + x[0]]);
  const nodig = {Koop:['aantal','koers'],Verkoop:['aantal','koers'],Dividend:['bedrag'],Koers:['koers'],Gebeurtenis:[]}[r.soort];
  if(r.soort !== 'Gebeurtenis' && !r.naam) return meld('Vul de ticker / naam van het aandeel of de ETF in.');
  if(nodig.some(v => !(getal(r[v]) > 0)) || !(getal(r.kosten) >= 0)) return meld('Vul een geldig getal in bij aantal, koers, bedrag en kosten.');
@@ -1060,6 +1097,8 @@ $('#log-tabel').onclick = e => {
   for(const k of ['soort','datum','naam','volledigeNaam','beurs','type','platform','rekening','valuta','order','aantal','koers','kosten','bedrag','limietPrijs','winstPct','verliesPct','houdperiode','leerdoel','hypothese','reden','plan','terugblik','tekst','bron','evalHypothese','evalPlan','evalGeluk','evalLes']){
    if(FORM[k]) FORM[k].value = (r[k] === undefined ? '' : r[k]);
   }
+  const chkSet = new Set(String(r.checks || '').split(',').filter(Boolean));
+  CHECKLIST.forEach(x => { const el = FORM.elements.namedItem('chk_' + x[0]); if(el) el.checked = chkSet.has(x[0]); });
   FORM.instrument.value = (r.instrumentId && instrumenten[r.instrumentId]) ? r.instrumentId : (instrumenten[r.naam] ? r.naam : '');
   if(!FORM.volledigeNaam.value && r.naam) FORM.volledigeNaam.value = BEKENDE_NAMEN[String(r.naam).toUpperCase()] || '';
   FORM.eigenBudget.checked = isEigen(r);
@@ -1176,7 +1215,7 @@ function download(naam, tekst){ const a = document.createElement('a'); a.href = 
 function backupJson(){ return JSON.stringify({versie:APP_VERSIE, regels, instrumenten, platformen, tips, instellingen}, null, 1); }
 function maakBackup(){ download('logboek-' + nu().slice(0,10) + '.json', backupJson()); meld('Back-up gedownload.'); }
 function exportCsv(){
- const k = ['datum','soort','naam','volledigeNaam','beurs','type','platform','rekening','eigenBudget','valuta','order','aantal','koers','kosten','bedrag','limietPrijs','winstPct','verliesPct','hypothese','leerdoel','houdperiode','reden','plan','terugblik','evalHypothese','evalPlan','evalGeluk','evalLes','tekst','bron'];
+ const k = ['datum','soort','naam','volledigeNaam','beurs','type','platform','rekening','eigenBudget','valuta','order','aantal','koers','kosten','bedrag','limietPrijs','winstPct','verliesPct','hypothese','leerdoel','houdperiode','reden','plan','terugblik','evalHypothese','evalPlan','evalGeluk','evalLes','tekst','bron','checks'];
  const cel = v => { v = String(v ?? ''); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
  download('logboek.csv', '\ufeff' + [k, ...opTijd(regels).map(r => k.map(x => r[x]))].map(rij => rij.map(cel).join(';')).join('\r\n'));
 }
@@ -1230,6 +1269,8 @@ function init(){
  try { migreer(); } catch(e){ /* niet fataal */ }
  // Selects vullen
  FORM.type.innerHTML = '<option value="">Kies…</option>' + Object.keys(TYPES).map(t => `<option>${t}</option>`).join('');
+ const fc = $('#f-checklist');
+ if(fc && !fc.dataset.gebouwd){ fc.innerHTML = CHECKLIST.map(x => '<label class="check-rij"><input type="checkbox" name="chk_' + x[0] + '"><span>' + esc(x[1]) + '</span></label>').join(''); fc.dataset.gebouwd = '1'; }
  $('#inst-type').innerHTML = '<option value="">— kies —</option>' + Object.keys(TYPES).map(t => `<option>${t}</option>`).join('');
  plijst();
  // Standaardwaarden toepassen
