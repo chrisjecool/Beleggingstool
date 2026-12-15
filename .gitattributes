@@ -1,0 +1,12 @@
+# Regel-eindes: Git bewaart LF in de repo, je Windows-editor mag CRLF houden.
+* text=auto
+
+# Echte binaire bestanden
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
+*.zip binary

@@ -1,0 +1,6 @@
+# Beleggingsleeromgeving is een privé-, offline tool. Niet indexeren.
+User-agent: *
+Disallow: /
+
+# (Optioneel) Sitemap als je ooit publiek host:
+# Sitemap: https://example.com/sitemap.xml

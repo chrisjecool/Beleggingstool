@@ -1,0 +1,198 @@
+# Beleggingsleeromgeving (v6.3)
+
+Een **persoonlijke beleggingsleeromgeving, handelsdagboek, kennisbank en broker-naslagwerk** voor beginnende beleggers die leren werken met **Trading 212 Invest**.
+
+De applicatie draait **volledig lokaal in de browser**: één HTML-bestand met ingebedde CSS en JavaScript. Geen backend, geen frameworks, geen afhankelijkheden, geen internetverbinding nodig.
+
+---
+
+## Snel starten
+
+1. Open `beleggingslogboek_v6_3.html` in een moderne browser (Chrome, Edge, Firefox).
+2. Ga naar **Instellingen** of **Dashboard** en stel je **eigen oefenbudget** en **platform-oefensaldo** in.
+3. Leg je eerste transactie vast via **Transacties**.
+4. Bekijk je voortgang in **Dashboard** en **Portfolio**.
+5. Leer bij via **Trading212** (kennisbank) en **Leercentrum** (begrippen en uitleg).
+6. Maak regelmatig een **back-up** (.json) via **Instellingen**.
+
+> Tip: bewaar een kopie van dit HTML-bestand én je laatste JSON-back-up op een veilige plek (bijv. in deze map).
+
+---
+
+## Versiehistorie
+
+| Versie | Bestand | Omschrijving |
+|--------|---------|--------------|
+| v6.2 | `beleggingslogboek_v6_2.html` | Logboek met oefenbudget, tips, begrippen, platformen |
+| v6.3 | `beleggingslogboek_v6_3.html` | Leeromgeving + handelsdagboek + kennisbank + broker-naslagwerk (huidige versie) |
+
+---
+
+## Wat is er in v6.3 nieuw?
+
+- **Nieuwe indeling:** sidebar links, content rechts (8 pagina's).
+- **Dashboard** met overzichtskaarten (budget, portefeuille, resultaat, leerdoelen, inzichten).
+- **Portfolio** met sorteerbare kolommen en zoekfunctie.
+- **Transacties** uitgebreid met *Instrument*, *Hypothese*, *Leerdoel*, *Verwachte houdperiode* en een **evaluatiegedeelte** bij verkoop.
+- **Instrumentbibliotheek:** één profiel per instrument (ticker, beurs, valuta, type, ETF- en aandeelkenmerken, notities, bronnen).
+- **Trading212 kennisbank:** vaste, offline beschikbare uitleg over Invest, CFD, Crypto, ordertypes, FX, multivaluta, bescherming, handelstijden en beginnersfouten.
+- **Leercentrum:** begrippen als kaarten, met categorieën, zoekfunctie en moeilijkheidsniveau.
+- **Instellingen:** oefenbudget, platformsaldo, standaard broker, standaard valuta, back-up/export/import, applicatie-info.
+- **Privacy & veiligheid (nieuw):** geen externe verzoeken, geen cookies/analytics/tracking, strikte Content-Security-Policy, XSS-escaping op alle uitvoer, een **LocalStorage-wis**-knop en een in-app privacyverklaring.
+- **Visuele upgrade:** moderne SaaS-uitstraling met sticky sidebar en topbar, kaarten en subtiele schaduw.
+
+---
+
+## Bestandsstructuur
+
+```
+Beleggingstool/
+├── beleggingslogboek_v6_2.html      Oude versie (blijft werken)
+├── beleggingslogboek_v6_3.html      Huidige versie (leeromgeving, self-contained)
+├── README.md                        Dit bestand
+├── CHANGELOG.md                     Wijzigingen per versie
+├── SECURITY.md                      Release-audit (scans, CSP, risico's)
+├── PRIVACY.md                       Privacyverklaring (ook in de app)
+├── CREDITS.md                       Herkomst en licenties
+├── Ontwerpdocumenten                FUNCTIONEEL_ONTWERP, TECHNISCH_ONTWERP,
+│                                    DOMEINMODEL, ARCHITECTURE_DECISIONS,
+│                                    ROADMAP, MIGRATIE_V6_2_NAAR_V6_3
+├── _headers                         Security headers (Netlify / Cloudflare Pages)
+├── robots.txt                       Privé: niet indexeren
+├── .well-known/security.txt         Security-contact (securitytxt.org)
+├── .gitleaks.toml                   Config voor de geheimenscan
+├── .gitignore / .gitattributes      Versiebeheer-instellingen
+├── server.py                        Gehardende lokale dev-server (optioneel)
+├── package.json                     Dev-dependency (jsdom) + testscript
+├── tests/                           security.test.mjs, smoke.test.mjs
+├── tools/                           init_git.ps1, snapshot.ps1, publish_remote.ps1
+├── logboek-2026-12-14.json          Persoonlijke back-up — NIET in versiebeheer
+└── Platformen/                      Brokerdocumentatie (derden) — NIET in versiebeheer
+```
+
+
+---
+
+## Opslag en privacy
+
+- **Geen cookies, geen analytics, geen tracking, geen advertenties.**
+- Alle gegevens blijven in **LocalStorage** van je browser.
+- Er wordt **niets** verstuurd naar internet; de app doet **geen enkel extern verzoek**.
+- **LocalStorage wissen** kan met één knop: **Instellingen → Privacy & veiligheid**.
+- Maak **regelmatig een back-up** (.json). Bij het wissen van browsergegevens of het wisselen van browser/computer gaan gegevens anders verloren.
+- Bestaande gegevens uit v6.2 worden **automatisch gemigreerd** (zie `MIGRATIE_V6_2_NAAR_V6_3.md`).
+- Volledige verklaring: `PRIVACY.md`; beveiligingsaudit en CSP: `SECURITY.md`.
+
+---
+
+## Versiebeheer (lokale git-repo + privé remote)
+
+Nieuwe versies worden als **snapshot (commit) op de `main`-branch** vastgelegd, in
+dezelfde stijl als het iRacing-project. De repository is **privé**.
+
+```powershell
+# eenmalig (vereist Git for Windows:  winget install --id Git.Git -e)
+powershell -File tools\init_git.ps1
+
+# een privé remote koppelen en naar main pushen
+powershell -File tools\publish_remote.ps1 -Remote https://github.com/<jouw>/<repo>.git
+
+# daarna, na ELKE wijziging:
+powershell -File tools\snapshot.ps1 -Message "korte omschrijving"
+
+# geschiedenis / terugdraaien
+git log --oneline              # geschiedenis
+git restore <bestand>          # één bestand terugzetten
+```
+
+- **Niet** in de repo: `Platformen/` (auteursrechtelijke brokerdocumentatie),
+  `logboek-*.json` (persoonlijke back-ups), `node_modules/`, `_backups/`, `*.bak`,
+  `*.zip`, `_*.txt`, `dist/`, `build/`, `.vscode/`.
+- **Wel** gevolgd: de HTML-app, de docs, `SECURITY.md`/`PRIVACY.md`/`CREDITS.md`,
+  `_headers`, `robots.txt`, `.well-known/`, de tools, `tests/`, `package.json` en
+  `server.py`.
+- **Geheimen scannen** vóór je publiceert: `gitleaks detect --no-git -s . -c .gitleaks.toml -v`.
+- **Neutrale commit-identiteit** (standaard via `init_git.ps1`):
+  `Beleggingslogboek <noreply@localhost>` — zo zit er geen persoonlijk e-mailadres
+  in de git-geschiedenis.
+
+### Laatste snapshots
+
+Automatisch bijgewerkt door `tools/snapshot.ps1`. De meest recente snapshot is de
+huidige commit (zie `git log --oneline`).
+
+<!-- snapshots:start -->
+
+```
+(nog geen snapshots — draai tools\snapshot.ps1)
+```
+
+<!-- snapshots:end -->
+
+---
+
+## Deployen (optioneel)
+
+De app is **statisch en heeft geen build-stap**:
+
+| Instelling | Waarde |
+|---|---|
+| Build command | *(leeg laten)* |
+| Publish / output directory | `/` (de repo-root) |
+| Node-versie | niet nodig (jsdom is alleen voor ontwikkeling) |
+
+Zet de **security headers** live via het meegeleverde **`_headers`**-bestand
+(Netlify en Cloudflare Pages passen dit automatisch toe; Vercel: dezelfde waarden
+in `vercel.json`). Zie `SECURITY.md` §4 voor de controlelijst.
+
+---
+
+## Publiceren & privacy
+
+- De **site** bestaat uit slechts het HTML-bestand; er staan **geen** e-mailadressen,
+  API-keys of tokens in.
+- De **git-geschiedenis** bevat per commit een auteur + e-mail. Met de neutrale
+  identiteit (zie boven) staat daar geen persoonlijk adres in. **Houd de remote
+  privé.**
+- Publiceer **zonder** de map `Platformen/` (auteursrechtelijk materiaal van derden)
+  en zonder persoonlijke `logboek-*.json`-back-ups.
+- De app doet **geen enkel extern verzoek**, dus geen third-party tracking en geen
+  cookies.
+
+---
+
+## Tests
+
+```powershell
+npm install        # eenmalig: haalt jsdom op (dev-dependency)
+npm test           # node --test tests/
+```
+
+- `tests/security.test.mjs` — statische checks: geen externe verzoeken, geen
+  `eval`, CSP aanwezig, escaping correct (geen dependencies).
+- `tests/smoke.test.mjs` — laadt de app in jsdom, navigeert langs alle pagina's en
+  bewijst dat invoer geëscaped wordt en LocalStorage-wissen werkt (slaat over als
+  jsdom ontbreekt).
+
+---
+
+## Documentatie
+
+| Document | Inhoud |
+|----------|--------|
+| `FUNCTIONEEL_ONTWERP.md` | Wat de applicatie doet (functionaliteit per pagina) |
+| `TECHNISCH_ONTWERP.md` | Hoe de applicatie is gebouwd (architectuur, opslag, rendering) |
+| `DOMEINMODEL.md` | Entiteiten en hun velden (Instrument, Transactie, Positie, enz.) |
+| `ARCHITECTURE_DECISIONS.md` | Architectuurbesluiten (ADR's) |
+| `ROADMAP.md` | Geplande toekomstige versies |
+| `MIGRATIE_V6_2_NAAR_V6_3.md` | Migratie- en backward-compatibilityplan |
+| `SECURITY.md` | Release-audit: scans, CSP, risico's en hoe te herhalen |
+| `PRIVACY.md` | Privacyverklaring (ook in de app) |
+| `CREDITS.md` | Herkomst en licenties |
+| `CHANGELOG.md` | Wijzigingen per versie |
+
+---
+
+## Disclaimer
+
+Deze applicatie is een **leermiddel**. Hij geeft **geen beleggingsadvies** en **geen garanties**. Gebruik de oefenmodus (Demo/Practice) om te leren met virtueel geld. Beleggen met echt geld brengt risico op verlies met zich mee.

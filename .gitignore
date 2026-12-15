@@ -1,0 +1,34 @@
+# Dependencies (alleen voor ontwikkeling/tests)
+node_modules/
+
+# Test-coverage
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# Besturingssysteem
+.DS_Store
+Thumbs.db
+
+# Tijdelijke/scratch-bestanden en logs
+.tmp*
+*.log
+_*.txt
+
+# Back-ups
+*.bak
+*.zip
+_backups/
+
+# Build/productie-uitvoer
+dist/
+build/
+
+# Persoonlijke back-ups van de gebruiker (bevat eigen notities/posities) — niet versiebeheren.
+logboek-*.json
+
+# Third-party brokerdocumentatie (auteursrechtelijk materiaal van Trading 212 e.a.).
+# De app werkt volledig zonder deze map; daarom buiten versiebeheer (zie SECURITY.md, risico R-01).
+Platformen/

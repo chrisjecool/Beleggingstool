@@ -1,0 +1,16 @@
+{
+  "name": "beleggingsleeromgeving",
+  "version": "6.3.0",
+  "private": true,
+  "description": "Persoonlijke beleggingsleeromgeving + handelsdagboek + kennisbank (local-first, één HTML-bestand)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

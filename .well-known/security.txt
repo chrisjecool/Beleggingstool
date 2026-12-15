@@ -1,0 +1,6 @@
+# Security contact voor de Beleggingsleeromgeving (zie https://securitytxt.org/).
+# Privé, offline tool zonder server; alleen relevant als je hem ooit host.
+# Vervang de placeholder hieronder vóór publicatie.
+Contact: [TODO-OWNER: mailto:your-address@example.com]
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: nl

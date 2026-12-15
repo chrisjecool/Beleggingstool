@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Persoonlijke beleggingsleeromgeving, handelsdagboek en kennisbank voor Trading 212 Invest. Volledig offline, één HTML-bestand, geen tracking.">
+<title>Beleggingsleeromgeving v6.3</title>
+<style>
+:root{
+ --bg:#eef2f5;--vlak:#fff;--vlak2:#f6f9fb;--inkt:#14263d;--zacht:#566579;--lijn:#cdd6df;
+ --accent:#0b6e75;--accent-2:#0e8a92;--op:#fff;--plus:#17703c;--min:#b3362c;
+ --waarschuw:#9a5b00;--waarschuw-bg:#fff8eb;--info-bg:#f2f7f8;
+ --sidebar-bg:#0f2230;--sidebar-inkt:#cfe0e8;--sidebar-act:#12374a;
+ --schaduw:0 1px 3px rgba(16,36,52,.09),0 1px 2px rgba(16,36,52,.06);
+ color-scheme:light dark;
+}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#101923;--vlak:#18242f;--vlak2:#152029;--inkt:#e6edf3;--zacht:#9fb0c0;--lijn:#2f4050;
+ --accent:#53bfc4;--accent-2:#6fd0d4;--op:#08202a;--plus:#62c98a;--min:#ef8b80;
+ --waarschuw:#f3b85b;--waarschuw-bg:#2a2112;--info-bg:#152530;
+ --sidebar-bg:#0b141c;--sidebar-inkt:#a9bccb;--sidebar-act:#15303f;
+ --schaduw:0 1px 3px rgba(0,0,0,.45);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--inkt);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,h4{font-family:Bahnschrift,"Segoe UI",sans-serif;margin:0 0 8px;line-height:1.25}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
+
+/* ---- Sidebar ---- */
+.sidebar{position:sticky;top:0;height:100vh;background:var(--sidebar-bg);color:var(--sidebar-inkt);display:flex;flex-direction:column;overflow-y:auto;z-index:40}
+.brand{padding:18px 18px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand h1{font-size:17px;margin:0;color:#fff;letter-spacing:.2px}
+.brand small{display:block;margin-top:3px;font-size:12px;opacity:.7}
+.nav{padding:10px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nav button{text-align:left;background:none;border:0;color:var(--sidebar-inkt);padding:10px 12px;border-radius:9px;font:inherit;cursor:pointer;display:flex;gap:11px;align-items:center;transition:background .12s,color .12s;width:100%}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.active{background:var(--sidebar-act);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .ico{width:20px;text-align:center;font-size:15px}
+.sidebar-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;opacity:.72;line-height:1.4}
+
+/* ---- Main + topbar ---- */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;background:var(--vlak);border-bottom:1px solid var(--lijn);padding:11px 22px;display:flex;align-items:center;gap:14px;box-shadow:var(--schaduw)}
+.topbar .titles{flex:1;min-width:0}
+.topbar h2{margin:0;font-size:19px}
+.topbar .sub{color:var(--zacht);font-size:12.5px}
+.menu-toggle{display:none;background:none;border:1px solid var(--lijn);border-radius:9px;padding:6px 11px;color:var(--inkt);cursor:pointer;font-size:16px;line-height:1}
+.content{padding:22px;max-width:1180px;width:100%;margin:0 auto}
+
+/* ---- Content blocks ---- */
+.page{animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.card{background:var(--vlak);border:1px solid var(--lijn);border-radius:12px;padding:16px;box-shadow:var(--schaduw);margin-bottom:16px}
+.card>h3{margin-top:0}
+.card h3,.card h4{font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.kpi{background:var(--vlak);border:1px solid var(--lijn);border-radius:12px;padding:14px 16px;box-shadow:var(--schaduw)}
+.kpi .label{font-size:11.5px;color:var(--zacht);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:5px;display:block}
+.kpi .sub{font-size:12px;color:var(--zacht);margin-top:5px;display:block;line-height:1.4}
+.kpi.accent{border-left:3px solid var(--accent)}
+
+/* ---- Forms ---- */
+label{display:block;font-size:13px;color:var(--zacht)}
+.velden{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.breed{grid-column:1/-1}
+.veld-uitleg{display:block;font-size:12px;color:var(--zacht);margin-top:3px;line-height:1.35}
+input,select,textarea{width:100%;font:inherit;color:var(--inkt);background:var(--bg);border:1px solid var(--lijn);border-radius:8px;padding:7px 9px;margin-top:3px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-2);outline-offset:0;border-color:var(--accent)}
+.check-rij{display:flex;align-items:flex-start;gap:8px;padding-top:6px}
+.check-rij input{width:auto;margin-top:3px}
+.filter-balk{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
+.filter-balk label{margin:0}
+.filter-balk select,.filter-balk input{width:auto;min-width:170px}
+
+/* ---- Buttons ---- */
+button{font:inherit;cursor:pointer;border:1px solid var(--lijn);background:var(--vlak);color:var(--inkt);border-radius:8px;padding:7px 13px;transition:background .12s,border-color .12s}
+button:hover{border-color:var(--accent)}
+button.hoofd{background:var(--accent);border-color:var(--accent);color:var(--op);font-weight:600}
+button.hoofd:hover{background:var(--accent-2);border-color:var(--accent-2)}
+button.klein{padding:3px 9px;font-size:12.5px}
+.rij{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+/* ---- Tables ---- */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--lijn);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--zacht);white-space:nowrap}
+th.sorteer{cursor:pointer;user-select:none}
+th.sorteer:hover{color:var(--accent)}
+th.sorteer::after{content:" \2195";opacity:.4}
+th.sorteer.asc::after{content:" \2191";opacity:1}
+th.sorteer.desc::after{content:" \2193";opacity:1}
+tbody tr:hover{background:var(--vlak2)}
+.plus{color:var(--plus)}.min{color:var(--min)}
+small{color:var(--zacht)}
+
+/* ---- Badges / notices ---- */
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;border:1px solid var(--lijn);background:var(--vlak2);white-space:nowrap}
+.badge.eigen{border-color:var(--accent);color:var(--accent);font-weight:600}
+.badge.koop{border-color:var(--plus);color:var(--plus)}
+.badge.verkoop{border-color:var(--min);color:var(--min)}
+.badge.dividend{border-color:var(--accent);color:var(--accent)}
+.badge.niveau-b{border-color:var(--plus);color:var(--plus)}
+.badge.niveau-g{border-color:var(--waarschuw);color:var(--waarschuw)}
+.badge.niveau-e{border-color:var(--min);color:var(--min)}
+.waarschuwing{background:var(--waarschuw-bg);border:1px solid var(--waarschuw);color:var(--waarschuw);padding:10px 12px;border-radius:10px;margin-top:10px;font-size:13.5px}
+.uitlegkader{background:var(--info-bg);border:1px solid var(--lijn);border-radius:10px;padding:11px 13px;margin-top:10px;font-size:13.5px}
+.uitlegkader p{margin:4px 0}
+.uitlegkader ul{margin:6px 0 6px 18px;padding:0}
+
+/* ---- Tabs / pills ---- */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pills button{border-radius:99px;padding:5px 13px;font-size:13px}
+.pills button.active{background:var(--accent);border-color:var(--accent);color:var(--op);font-weight:600}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--lijn);margin:10px 0 14px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--zacht)}
+.tabs button:hover{color:var(--inkt)}
+.tabs button.active{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* ---- Tip tooltip ---- */
+.tip{position:relative;display:inline-block}
+.tip button{padding:0 7px;border-radius:50%;margin-left:6px;font-size:12px;line-height:1.4}
+.tiptekst{display:none;position:absolute;z-index:20;top:100%;left:0;width:min(340px,80vw);background:var(--vlak);color:var(--inkt);border:1px solid var(--accent);border-radius:10px;padding:10px;font-size:13px;box-shadow:var(--schaduw)}
+.tip:hover .tiptekst,.tip:focus-within .tiptekst,.tiptekst:hover{display:block}
+
+/* ---- Knowledge cards ---- */
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.know{background:var(--vlak);border:1px solid var(--lijn);border-radius:12px;padding:14px;box-shadow:var(--schaduw)}
+.know h4{margin:0 0 6px;font-size:14.5px}
+.know p{margin:0;font-size:13.5px;color:var(--inkt)}
+.know .meta{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.kb-pagina{display:none}
+.kb-pagina.active{display:block}
+.kb-pagina h4{margin-top:16px;font-size:15px}
+.kb-pagina h4:first-child{margin-top:0}
+.kb-pagina ul,.kb-pagina p{font-size:14px}
+.kb-pagina ul{margin:6px 0 6px 20px}
+
+/* ---- Insights list ---- */
+.inzichten{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.inzichten li{padding:9px 12px;border:1px solid var(--lijn);border-radius:10px;background:var(--vlak2);font-size:13.5px}
+
+/* ---- Toast ---- */
+#melding{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--inkt);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:13.5px;box-shadow:var(--schaduw);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:90vw}
+#melding.toon{opacity:1;transform:translateX(-50%) translateY(0)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
+
+/* ---- Responsive ---- */
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ .menu-toggle{display:inline-block}
+ .sidebar{position:fixed;left:0;top:0;width:265px;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--schaduw)}
+ .sidebar.open{transform:none}
+ .scrim.toon{display:block}
+ .grid2{grid-template-columns:1fr}
+ .content{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>Beleggingsleeromgeving</h1>
+      <small>Trading 212 Invest · oefenen &amp; leren · v6.3</small>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-p="dashboard"><span class="ico">📊</span> Dashboard</button>
+      <button data-p="portfolio"><span class="ico">📁</span> Portfolio</button>
+      <button data-p="transacties"><span class="ico">📝</span> Transacties</button>
+      <button data-p="instrumenten"><span class="ico">🔖</span> Instrumenten</button>
+      <button data-p="trading212"><span class="ico">🏦</span> Trading 212</button>
+      <button data-p="leercentrum"><span class="ico">🎓</span> Leercentrum</button>
+      <button data-p="platformen"><span class="ico">🧭</span> Platformen</button>
+      <button data-p="instellingen"><span class="ico">⚙️</span> Instellingen</button>
+    </nav>
+    <div class="sidebar-foot">
+      Alles blijft lokaal in deze browser.<br>Maak regelmatig een JSON-back-up.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      <div class="titles">
+        <h2 id="pagina-titel">Dashboard</h2>
+        <div class="sub" id="pagina-sub">Overzicht van je oefenbudget, portefeuille en voortgang</div>
+      </div>
+      <button class="klein" id="top-backup" title="JSON-back-up maken">⬇ Back-up</button>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page" id="page-dashboard">
+        <div class="cards" id="dash-kaarten"></div>
+        <div id="dash-waarschuwing"></div>
+
+        <div class="grid2" style="margin-top:16px">
+          <div class="card" style="margin:0">
+            <h3>Belangrijkste inzichten</h3>
+            <ul class="inzichten" id="dash-inzichten"></ul>
+          </div>
+          <div class="card" style="margin:0">
+            <h3>Laatste activiteit</h3>
+            <div id="dash-activiteit"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Snel starten</h3>
+          <div class="rij" style="margin-top:0">
+            <button class="hoofd" data-ga="transacties">➕ Nieuwe transactie</button>
+            <button data-ga="instrumenten">🔖 Instrument toevoegen</button>
+            <button data-ga="trading212">🏦 Trading 212 naslag</button>
+            <button data-ga="leercentrum">🎓 Leren (begrippen)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PORTFOLIO ============ -->
+      <section class="page" id="page-portfolio" hidden>
+        <div class="uitlegkader">
+          <p>Overzicht van je posities op basis van je vastgelegde regels. Klik op een kolomkop om te sorteren. Posities worden per <strong>platform + rekening + budget</strong> apart gehouden.</p>
+        </div>
+        <div class="filter-balk" style="margin-top:12px">
+          <label>Weergave
+            <select id="port-weergave">
+              <option value="eigen">Alleen eigen oefenbudget (Demo)</option>
+              <option value="demo_all">Alle Demo-regels (incl. buiten oefenbudget)</option>
+              <option value="echt">Alleen Echt geld</option>
+              <option value="alles">Alles gecombineerd</option>
+            </select>
+          </label>
+          <label>Zoeken
+            <input id="port-zoek" placeholder="Zoek ticker, naam, beurs of type">
+          </label>
+        </div>
+        <div class="scroll" id="port-tabel"></div>
+        <div id="port-samenvatting"></div>
+      </section>
+
+      <!-- ============ TRANSACTIES ============ -->
+      <section class="page" id="page-transacties" hidden>
+        <div class="card">
+          <h3 id="form-kop">Nieuwe regel</h3>
+          <div class="uitlegkader">
+            <p>Leg een handeling vast <strong>vóór</strong> of direct na uitvoering. Kies eerst een <em>Instrument</em> uit je bibliotheek, dan worden ticker, naam, beurs, type en valuta automatisch ingevuld. Vul je <em>hypothese</em> (waarom), <em>leerdoel</em> en <em>houdperiode</em> in — dat maakt van een order een leermoment.</p>
+          </div>
+          <form id="f">
+            <div class="velden" style="margin-top:12px">
+              <label>Soort
+                <select name="soort"><option>Koop</option><option>Verkoop</option><option>Dividend</option><option>Koers</option><option>Gebeurtenis</option></select>
+                <span class="veld-uitleg">Koop/Verkoop van een product, Dividend-uitkering, Koersmeting of een Gebeurtenis.</span>
+              </label>
+              <label>Datum en tijd
+                <input type="datetime-local" name="datum" required>
+                <span class="veld-uitleg">Moment van de transactie (bepaalt de volgorde).</span>
+              </label>
+              <label data-v="Koop Verkoop Dividend Koers">Instrument (uit bibliotheek)
+                <select name="instrument" id="f_instrument"><option value="">— kies of typ hieronder —</option></select>
+                <span class="veld-uitleg">Kies een profiel; de velden hieronder worden automatisch gevuld.</span>
+              </label>
+              <label>Ticker / symbool
+                <input name="naam" list="namen" placeholder="bijv. NVDA of VWCE">
+                <span class="veld-uitleg">Korte beurscode; eerdere tickers verschijnen automatisch.</span>
+              </label>
+              <label data-v="Koop Verkoop Dividend Koers">Volledige naam van aandeel / ETF
+                <input name="volledigeNaam" placeholder="bijv. Nvidia of Vanguard FTSE All-World (Acc)">
+                <span class="veld-uitleg">Volledige naam van het bedrijf of fonds.</span>
+              </label>
+              <label data-v="Koop Verkoop Dividend Koers">Beurs (MIC / code)
+                <input name="beurs" list="beurzen" placeholder="bijv. XETR, NASDAQ, XAMS">
+                <span class="veld-uitleg">Handelsbeurs, zoals XETR (Xetra).</span>
+              </label>
+              <div data-v="Koop Verkoop Dividend Koers">
+                <span class="tip"><label for="type" style="display:inline">Type</label><button type="button" aria-label="Uitleg over het gekozen type">?</button><span class="tiptekst" id="tiptekst"></span></span>
+                <select id="type" name="type"></select>
+                <span class="veld-uitleg">Productcategorie (Aandeel, ETF, …). Klik op ? voor kenmerken.</span>
+              </div>
+              <label>Platform
+                <select name="platform"></select>
+                <span class="veld-uitleg">Broker/platform (te beheren onder Platformen).</span>
+              </label>
+              <label>Rekening
+                <select name="rekening"><option>Demo</option><option>Echt</option></select>
+                <span class="veld-uitleg"><strong>Demo</strong> = oefengeld; <strong>Echt</strong> = echt geld.</span>
+              </label>
+              <div id="lbl-eigen-budget" class="breed">
+                <label class="check-rij"><input type="checkbox" name="eigenBudget" checked>
+                  <span><strong>Onderdeel van eigen oefenbudget</strong> — aangevinkt: telt mee voor je oefenbudget én het platformsaldo. Uitgevinkt: telt alleen mee in het platform-oefensaldo.</span>
+                </label>
+              </div>
+              <label data-v="Koop Verkoop Dividend">Valuta van instrument
+                <select name="valuta"><option value="EUR">EUR (geen FX-kosten)</option><option value="USD">USD (let op FX / multivaluta)</option><option value="GBP">GBP (let op FX / VK-zegelrecht)</option><option value="Overig">Overige valuta</option></select>
+                <span class="veld-uitleg">Buiten EUR kan bij Invest tot 0,15% FX-kosten geven (multivaluta verlaagt dit).</span>
+              </label>
+              <label data-v="Koop Verkoop">Ordertype
+                <select name="order"><option>Marktorder</option><option>Limietorder</option><option>Stoporder</option><option>Stop-limietorder</option></select>
+                <span class="veld-uitleg">Markt = tegen actuele koers; Limiet = alleen tegen jouw grenskoers of beter.</span>
+              </label>
+            </div>
+            <div class="velden" style="margin-top:12px">
+              <label data-v="Koop Verkoop">Aantal (mag een deel zijn)
+                <input name="aantal" inputmode="decimal" placeholder="bijv. 0,0169">
+                <span class="veld-uitleg">Aantal stuks of fractie; punt of komma mag.</span>
+              </label>
+              <label data-v="Koop Verkoop Koers">Koers per stuk / orderprijs in €
+                <input name="koers" inputmode="decimal" placeholder="bijv. 118,19">
+                <span class="veld-uitleg">Prijs per heel stuk in euro's op het moment van de regel.</span>
+              </label>
+              <label data-v="Koop Verkoop">Kosten in € (incl. FX / heffingen)
+                <input name="kosten" inputmode="decimal" placeholder="0">
+                <span class="veld-uitleg">Transactie-, FX- of overige kosten in euro's (0 indien n.v.t.).</span>
+              </label>
+              <label data-v="Dividend">Ontvangen bedrag in €
+                <input name="bedrag" inputmode="decimal">
+                <span class="veld-uitleg">Netto of bruto ontvangen dividenduitkering in euro's.</span>
+              </label>
+              <label data-v="Koop">Winstdoel (%) bij verkoop
+                <input name="winstPct" inputmode="decimal" placeholder="bijv. 3">
+                <span class="veld-uitleg">Bij welk percentage koerswinst wil je verkopen?</span>
+              </label>
+              <label data-v="Koop">Verliesgrens (%) bij verkoop
+                <input name="verliesPct" inputmode="decimal" placeholder="bijv. 3">
+                <span class="veld-uitleg">Bij welk percentage koersdaling grijp je in?</span>
+              </label>
+              <label data-v="Koop">Ingestelde koerslimiet / orderlimiet in €
+                <input name="limietPrijs" inputmode="decimal" placeholder="optioneel, bijv. 118,19">
+                <span class="veld-uitleg">Optioneel: limietprijs in €; leeg = koers gebruiken.</span>
+              </label>
+              <label data-v="Koop Verkoop">Verwachte houdperiode
+                <select name="houdperiode"><option value="">— kies —</option><option>1 dag</option><option>1 week</option><option>1 maand</option><option>3 maanden</option><option>1 jaar</option><option>5 jaar</option><option>Onbekend</option></select>
+                <span class="veld-uitleg">Hoe lang denk je dit aan te houden? Helpt bij het kiezen van je ordertype.</span>
+              </label>
+              <label data-v="Koop Verkoop">Leerdoel
+                <select name="leerdoel"><option value="">— kies —</option><option>Ordertype leren</option><option>ETF leren begrijpen</option><option>Valutarisico ervaren</option><option>Koersschommelingen volgen</option><option>Dividend onderzoeken</option><option>Eigen keuze</option></select>
+                <span class="veld-uitleg">Wat wil je met deze transactie leren? Het dashboard telt afgeronde leerdoelen.</span>
+              </label>
+              <label class="breed" data-v="Koop">Hypothese — waarom verwacht ik dat deze investering succesvol wordt?
+                <textarea name="hypothese" rows="2" placeholder="bijv. Het bedrijf groeit en de koers is nu relatief laag t.o.v. de sector."></textarea>
+                <span class="veld-uitleg">Schrijf vóór de aankoop op waarom je denkt dat dit werkt. Achteraf toets je of je gelijk had.</span>
+              </label>
+              <label class="breed" data-v="Koop Verkoop">Waarom doe ik dit? (wat test ik met deze order?)
+                <textarea name="reden" rows="2"></textarea>
+                <span class="veld-uitleg">Leg kort je beweegreden of leerdoel vast vóór je opslaat.</span>
+              </label>
+              <label class="breed" data-v="Koop">Verwachtingen &amp; exit-toelichting (hoe en wanneer voer ik mijn plan uit?)
+                <textarea name="plan" rows="2"></textarea>
+                <span class="veld-uitleg">Wat verwacht je en hoe houd je je winstdoel en verliesgrens in de gaten?</span>
+              </label>
+            </div>
+            <div class="velden" style="margin-top:12px">
+              <div class="breed" data-v="Verkoop">
+                <div class="uitlegkader" style="margin-top:0">
+                  <p><strong>Evaluatie bij verkoop.</strong> Kijk eerlijk terug: was je hypothese juist, hield je je aan je plan, en speelde geluk een rol? Zo word je een betere belegger.</p>
+                </div>
+              </div>
+              <label data-v="Verkoop">Was de hypothese juist?
+                <select name="evalHypothese"><option value="">— kies —</option><option>Ja</option><option>Nee</option><option>Gedeeltelijk</option></select>
+              </label>
+              <label data-v="Verkoop">Plan gevolgd?
+                <select name="evalPlan"><option value="">— kies —</option><option>Ja</option><option>Nee</option></select>
+              </label>
+              <label data-v="Verkoop">Speelde geluk mee?
+                <select name="evalGeluk"><option value="">— kies —</option><option>Ja</option><option>Nee</option></select>
+              </label>
+              <label class="breed" data-v="Verkoop">Belangrijkste les
+                <textarea name="evalLes" rows="2" placeholder="bijv. Ik verkocht te vroeg; volgende keer wacht ik mijn winstdoel af."></textarea>
+              </label>
+              <label class="breed" data-v="Verkoop">Terugblik: klopte mijn reden, of had ik geluk of pech?
+                <textarea name="terugblik" rows="2"></textarea>
+                <span class="veld-uitleg">Evalueer of je analyse klopte of dat toeval/ruis de doorslag gaf.</span>
+              </label>
+              <label class="breed" data-v="Gebeurtenis">Wat gebeurde er?
+                <textarea name="tekst" rows="2"></textarea>
+                <span class="veld-uitleg">Beschrijf het nieuws, cijfers of marktvoorval dat je wilt onthouden.</span>
+              </label>
+              <label class="breed">Bron (link of naam)
+                <input name="bron">
+                <span class="veld-uitleg">Optioneel: waar komt de informatie vandaan (voorwaarden, KID, helpcentrum)?</span>
+              </label>
+            </div>
+            <div id="live-check"></div>
+            <p id="uitleg" style="color:var(--zacht);margin:8px 0"></p>
+            <ul id="ftips" style="margin:4px 0 0 18px;color:var(--zacht);font-size:13px"></ul>
+            <div class="rij">
+              <button class="hoofd">Opslaan</button>
+              <button type="button" id="stop">Leegmaken</button>
+            </div>
+          </form>
+          <datalist id="namen"></datalist>
+          <datalist id="beurzen"><option value="XETR"><option value="XAMS"><option value="NASDAQ"><option value="NYSE"><option value="LSE"><option value="BIT"></datalist>
+        </div>
+
+        <div class="card">
+          <h3>Dagboek <small style="font-weight:400">— alle regels, nieuwste bovenaan</small></h3>
+          <div class="filter-balk">
+            <label>Filter op budget / rekening
+              <select id="log-filter">
+                <option value="alles">Alle regels</option>
+                <option value="eigen">Alleen eigen oefenbudget</option>
+                <option value="buiten">Demo buiten eigen oefenbudget</option>
+                <option value="echt">Alleen Echt</option>
+              </select>
+            </label>
+            <label style="flex:1;min-width:200px">Zoeken op trefwoord
+              <input id="log-zoek" placeholder="Zoek op naam, soort, leerdoel of tekst">
+            </label>
+          </div>
+          <div class="scroll" id="log-tabel"></div>
+          <div class="rij">
+            <button id="json">⬇ Back-up maken (.json)</button>
+            <button id="csv">⬇ Exporteren naar Excel (CSV)</button>
+            <label style="margin:0">Back-up terugzetten (.json)
+              <input type="file" id="imp" accept=".json">
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tips en lessen</h3>
+          <div class="uitlegkader">
+            <p>Persoonlijke aandachtspunten. Tips gekoppeld aan een <em>Soort</em> (Koop, Verkoop, …) verschijnen automatisch bij het invullen van een nieuwe regel.</p>
+          </div>
+          <input id="tzoek" placeholder="Zoek een tip" aria-label="Zoek een tip" style="margin-top:10px">
+          <ul id="tips-lijst"></ul>
+          <div class="velden">
+            <label class="breed">Nieuwe tip of les
+              <textarea id="ttekst" rows="2"></textarea>
+            </label>
+            <label>Tonen bij
+              <select id="tbij"><option>Algemeen</option><option>Koop</option><option>Verkoop</option><option>Dividend</option><option>Koers</option><option>Gebeurtenis</option></select>
+              <span class="veld-uitleg">Kies Algemeen voor altijd zichtbaar, of een specifieke soort.</span>
+            </label>
+            <label>Bron
+              <input id="tbron">
+            </label>
+          </div>
+          <div class="rij"><button type="button" class="hoofd" id="tbij_opslaan">Tip opslaan</button></div>
+        </div>
+      </section>
+
+      <!-- ============ INSTRUMENTEN ============ -->
+      <section class="page" id="page-instrumenten" hidden>
+        <div class="uitlegkader">
+          <p>De <strong>Instrumentbibliotheek</strong> is je bron van waarheid: één profiel per product. Leg hier de vaste kenmerken vast (ticker, beurs, valuta, type) en — afhankelijk van het type — ETF- of aandeelkenmerken. Zo hoef je die niet bij elke transactie opnieuw in te voeren.</p>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="rij" style="margin-top:0;justify-content:space-between">
+            <input id="inst-zoek" placeholder="Zoek in bibliotheek (ticker, naam, sector)" style="max-width:340px">
+            <button class="hoofd" id="inst-nieuw">➕ Nieuw instrument</button>
+          </div>
+          <div class="scroll" id="inst-lijst" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="inst-kop">Instrumentprofiel</h3>
+          <form id="inst-form">
+            <div class="velden">
+              <label>Ticker / symbool *
+                <input name="ticker" placeholder="bijv. VWCE" required>
+                <span class="veld-uitleg">Unieke korte code (wordt je sleutel).</span>
+              </label>
+              <label>Volledige naam
+                <input name="naam" placeholder="bijv. Vanguard FTSE All-World (Acc)">
+              </label>
+              <label>Beurs (MIC)
+                <input name="beurs" list="beurzen" placeholder="bijv. XETR">
+              </label>
+              <label>Valuta
+                <select name="valuta"><option>EUR</option><option>USD</option><option>GBP</option><option>Overig</option></select>
+              </label>
+              <label>Type
+                <select name="type" id="inst-type"></select>
+              </label>
+              <label>ISIN (optioneel)
+                <input name="isin" placeholder="bijv. IE00BK5BQT80">
+              </label>
+              <label>Risicoscore (1–5)
+                <select name="risico"><option value="">— kies —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                <span class="veld-uitleg">Eigen inschatting: 1 = laag, 5 = zeer hoog.</span>
+              </label>
+              <label>Aanbevolen houdperiode
+                <select name="houdperiode"><option value="">— kies —</option><option>1 dag</option><option>1 week</option><option>1 maand</option><option>3 maanden</option><option>1 jaar</option><option>5 jaar</option><option>Onbekend</option></select>
+              </label>
+            </div>
+
+            <div class="velden" id="inst-etf" style="margin-top:12px" hidden>
+              <h4 class="breed" style="margin:0">ETF-kenmerken</h4>
+              <label>Dividendbeleid
+                <select name="dividendbeleid"><option value="">— kies —</option><option>Accumulerend (Acc)</option><option>Uitkerend (Dist)</option></select>
+              </label>
+              <label>Replicatiemethode
+                <select name="replicatie"><option value="">— kies —</option><option>Fysiek</option><option>Synthetisch</option></select>
+              </label>
+              <label>Beheerstijl
+                <select name="beheerstijl"><option value="">— kies —</option><option>Passief</option><option>Actief</option></select>
+              </label>
+              <label>UCITS
+                <select name="ucits"><option value="">— kies —</option><option>Ja</option><option>Nee</option></select>
+              </label>
+              <label>TER (% per jaar)
+                <input name="ter" placeholder="bijv. 0,22">
+              </label>
+              <label>Tracking difference (%)
+                <input name="trackingDifference" placeholder="bijv. -0,05">
+              </label>
+              <label>Fondsgrootte (AUM)
+                <input name="aum" placeholder="bijv. € 20 mld">
+              </label>
+            </div>
+
+            <div class="velden" id="inst-aandeel" style="margin-top:12px" hidden>
+              <h4 class="breed" style="margin:0">Aandeelkenmerken</h4>
+              <label>Sector
+                <input name="sector" placeholder="bijv. Technologie">
+              </label>
+              <label>Land
+                <input name="land" placeholder="bijv. Verenigde Staten">
+              </label>
+              <label>Dividendhistorie
+                <input name="dividendhistorie" placeholder="bijv. kwartaaldividend, jaren verhoogd">
+              </label>
+            </div>
+
+            <div class="velden" style="margin-top:12px">
+              <label class="breed">Eigen notities
+                <textarea name="notities" rows="2" placeholder="Wat wil je onthouden over dit instrument?"></textarea>
+              </label>
+              <label class="breed">Bronnen (links of namen)
+                <textarea name="bronnen" rows="2" placeholder="KID, factsheet, helpcentrum, …"></textarea>
+              </label>
+            </div>
+            <div class="rij">
+              <button class="hoofd">Profiel opslaan</button>
+              <button type="button" id="inst-wis">Velden leegmaken</button>
+              <button type="button" id="inst-verwijder" hidden>Profiel verwijderen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ TRADING 212 KENNISBANK ============ -->
+      <section class="page" id="page-trading212" hidden>
+        <div class="uitlegkader">
+          <p><strong>Trading 212 kennisbank.</strong> Vaste naslag over het platform, volledig offline beschikbaar. Kies een onderwerp. Deze uitleg is algemeen bedoeld om te leren — controleer actuele voorwaarden altijd in de app of op de website van Trading 212.</p>
+        </div>
+        <div class="tabs" id="kb-tabs"></div>
+        <div id="kb-inhoud"></div>
+      </section>
+
+      <!-- ============ LEERCENTRUM ============ -->
+      <section class="page" id="page-leercentrum" hidden>
+        <div class="uitlegkader">
+          <p><strong>Leercentrum.</strong> Kernbegrippen als kaarten. Zoek op een term of filter op categorie en niveau (Beginner / Gevorderd / Expert).</p>
+        </div>
+        <div class="filter-balk" style="margin-top:12px">
+          <label style="flex:1;min-width:220px">Zoeken
+            <input id="lc-zoek" placeholder="Zoek een begrip of uitleg">
+          </label>
+          <label>Niveau
+            <select id="lc-niveau"><option value="">Alle niveaus</option><option>Beginner</option><option>Gevorderd</option><option>Expert</option></select>
+          </label>
+        </div>
+        <div class="pills" id="lc-categorieen"></div>
+        <p id="lc-teller" style="color:var(--zacht)"></p>
+        <div class="kb-grid" id="lc-kaarten"></div>
+
+        <div class="card" style="margin-top:20px">
+          <h3>Risico en schommeling vergelijken</h3>
+          <p style="color:var(--zacht);font-size:13px">Grove inschatting van 1 (laag) tot 5 (zeer hoog) — geen officiële score. Wat er in een product zit, maakt veel uit.</p>
+          <div class="rij">
+            <button type="button" data-s="1">Sorteer op risico</button>
+            <button type="button" data-s="2">Sorteer op schommeling</button>
+          </div>
+          <div class="scroll" id="lc-risico"></div>
+        </div>
+      </section>
+
+      <!-- ============ PLATFORMEN ============ -->
+      <section class="page" id="page-platformen" hidden>
+        <div class="uitlegkader">
+          <p>Broker-naslagwerk. Noteer per platform de juridische entiteit, toezichthouder, bewaarbanken, beschermingsregels, kosten en handelstijden, zodat je die niet opnieuw hoeft op te zoeken.</p>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <label style="max-width:340px">Platform
+            <select id="pkies"></select>
+          </label>
+          <div class="velden" id="pvelden" style="margin-top:12px"></div>
+          <div class="rij">
+            <button type="button" class="hoofd" id="pbewaar">Platform opslaan</button>
+            <button type="button" id="pnieuw">Nieuw platform</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INSTELLINGEN ============ -->
+      <section class="page" id="page-instellingen" hidden>
+        <div class="card">
+          <h3>Oefenbudget &amp; startkader</h3>
+          <div class="uitlegkader">
+            <p>Een demo-rekening geeft vaak een groot virtueel saldo (bijv. € 5.000), terwijl je later misschien met een klein startbedrag (zoals € 10) begint. Met een <strong>eigen oefenbudget</strong> zie je hoe een klein budget zich gedraagt en vertekenen grote testorders je plan niet.</p>
+          </div>
+          <div class="velden" style="margin-top:12px">
+            <label>Eigen oefenbudget in €
+              <input id="i_eigen" inputmode="decimal" value="10">
+              <span class="veld-uitleg">Je realistische startbedrag (standaard € 10).</span>
+            </label>
+            <label>Platform oefensaldo in € (T212 Practice)
+              <input id="i_platform" inputmode="decimal" value="5000">
+              <span class="veld-uitleg">Het totale virtuele oefengeld op de demo-rekening.</span>
+            </label>
+            <label>Standaard broker
+              <select id="i_broker"></select>
+            </label>
+            <label>Standaard valuta
+              <select id="i_valuta"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="Overig">Overig</option></select>
+            </label>
+          </div>
+          <div class="rij"><button class="hoofd" id="i_opslaan">Instellingen opslaan</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Back-ups</h3>
+          <p style="color:var(--zacht);font-size:13.5px">Alle gegevens staan lokaal in deze browser. Maak regelmatig een JSON-back-up en bewaar die op een veilige plek (bijv. naast dit bestand).</p>
+          <div class="rij">
+            <button class="hoofd" id="i_json">⬇ Back-up maken (.json)</button>
+            <button id="i_csv">⬇ Exporteren naar Excel (CSV)</button>
+            <label style="margin:0">Back-up terugzetten (.json)
+              <input type="file" id="i_imp" accept=".json">
+            </label>
+          </div>
+          <div id="i_import-status" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Privacy &amp; veiligheid</h3>
+          <div class="uitlegkader">
+            <p><strong>Geen cookies, geen analytics, geen tracking en geen advertenties.</strong> Al je gegevens blijven in de <strong>LocalStorage</strong> van deze browser (geen cookies) en worden <strong>nergens</strong> naartoe gestuurd.</p>
+            <p>De app is <strong>één zelfstandig HTML-bestand</strong> dat volledig offline werkt en <strong>geen enkel extern verzoek</strong> doet. Alle invoer wordt geëscaped (XSS-bescherming) en er geldt een strikte Content-Security-Policy. Er worden <strong>geen geheimen</strong> opgeslagen.</p>
+            <p>Let op: LocalStorage is <strong>niet versleuteld</strong>; bewaar hier geen wachtwoorden. Maak regelmatig een JSON-back-up. De volledige verklaring staat in <code>PRIVACY.md</code> en <code>SECURITY.md</code> naast dit bestand.</p>
+            <p>Verantwoordelijke: <em>[TODO-OWNER: naam/e-mail]</em>.</p>
+          </div>
+          <div class="rij">
+            <button type="button" id="wis-opslag">🗑 LocalStorage wissen</button>
+          </div>
+          <div id="wis-status" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Applicatie-info</h3>
+          <div class="scroll"><table id="app-info"></table></div>
+        </div>
+
+        <div class="card">
+          <h3>Versiebeheer</h3>
+          <div class="scroll" id="versies"></div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+<div class="scrim" id="scrim"></div>
+<div id="melding" role="status"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Beleggingsleeromgeving v6.3 — applicatielogica
+   Local-first, geen frameworks, één bestand.
+   ===================================================================== */
+
+/* ---- Constanten & opslagsleutels ---- */
+const APP_VERSIE = '6.3';
+const SLEUTEL = 'beleggingslogboek';                 // v6.2: regels
+const K_BUDGET = SLEUTEL + '-budget';                // v6.2: instellingen
+const K_PLATFORMEN = SLEUTEL + '-platformen';        // v6.2: platformen
+const K_TIPS = 'beleggingslogboek-tips';             // v6.2: tips
+const K_INSTRUMENTEN = SLEUTEL + '-instrumenten';    // v6.3: nieuw
+
+const LEERDOELEN = ['Ordertype leren','ETF leren begrijpen','Valutarisico ervaren','Koersschommelingen volgen','Dividend onderzoeken','Eigen keuze'];
+const HOUDPERIODES = ['1 dag','1 week','1 maand','3 maanden','1 jaar','5 jaar','Onbekend'];
+const TYPES = {
+ 'Aandeel':'Stukje eigendom van één bedrijf. Kan dividend geven en stemrecht. Koers kan sterk schommelen.',
+ 'ETF':'Fonds op de beurs dat vaak een index volgt. In één keer gespreid over veel bedrijven of obligaties. Lage jaarkosten. Let op: is het UCITS, en fysiek of synthetisch?',
+ 'ETN':'Schuldbewijs van een bank of uitgever dat een koers volgt. Je bezit het onderliggende niet; gaat de uitgever failliet, dan kun je je geld kwijt zijn.',
+ 'ETC':'Beursproduct voor grondstoffen, verwant aan een ETN. Is een schuldbewijs, vaak met onderpand.',
+ 'CFD':'Contract op een koersverschil, met hefboom. Je bezit niets. Zeer risicovol (hoort niet bij Invest).',
+ 'Optie':'Recht (geen plicht) om tegen een vaste prijs te kopen of te verkopen tot/op een datum. Kan waardeloos aflopen.',
+ 'Derivaat':'Verzamelnaam voor producten waarvan de waarde van iets anders afhangt (CFD, optie, …).',
+ 'Forex':'Handel in valuta (bijv. euro tegen dollar). Vaak met hefboom en daardoor zeer risicovol.',
+ 'Crypto':'Digitale munten. Zeer grote koersschommelingen en minder bescherming.',
+ 'Grondstof':'Goud, olie, graan en dergelijke. Geeft geen dividend; meestal via derivaten of beursproducten.',
+ 'Overig':'Overige beursproducten.'
+};
+const UITLEG = {
+ Koop:'Je koopt een aandeel (stukje van een bedrijf) of ETF (mandje met veel aandelen).',
+ Verkoop:'Je verkoopt (een deel van) wat je hebt. Pas dan staat winst of verlies vast.',
+ Dividend:'Een uitkering van een bedrijf of fonds aan wie het bezit.',
+ Koers:'De prijs van nu. Noteer die af en toe om je waarde bij te werken.',
+ Gebeurtenis:'Nieuws dat koersen kan bewegen, zoals kwartaalcijfers of een rentebesluit.'
+};
+const BEKENDE_NAMEN = {
+ 'VWCE':'Vanguard FTSE All-World (Acc)','NVDA':'Nvidia','NVD':'Nvidia','AAPL':'Apple',
+ 'TSLA':'Tesla','MSFT':'Microsoft','AMZN':'Amazon','GOOGL':'Alphabet (Class A)',
+ 'GOOG':'Alphabet (Class C)','META':'Meta Platforms','ASML':'ASML Holding'
+};
+const PV = ['Bedrijf en vestiging','Toezichthouder en vergunning','Banken voor mijn geld','Bescherming','Kosten','Ordertypes en handelstijden','Contact en klantenservice','Waar bewaar ik de documenten','Vragen en afwijkingen','Laatst gecontroleerd'];
+const DEFAULT_PLATFORM = {'Trading 212':['Trading 212 EU GmbH, Ratingen (Duitsland)','BaFin, nummer 10109603','J.P. Morgan SE en Sparkasse (verzamelrekening)','Bank valt om: tot € 100.000. Trading 212 in gebreke: 90% tot € 20.000 (EdW). Geen dekking van koersverlies.','Geen commissie op aandelen en ETF\u2019s; 0,15% bij valutawissel (te verlagen/vermijden via multivaluta). Min. orderwaarde € 1.','Ordertypes: markt, limiet, stop, stop-limiet. Nederlandse wintertijd: Amsterdam en Xetra 9.00\u201317.30; VS regulier 15.30\u201322.00, voorbeurs vanaf 03.00, nabeurs 22.00\u201302.00, nacht (beperkt) 02.00\u201303.00. Controleer de tijden in de app.','EdW (compensatie): mail@e-d-w.de','','Welke bank(en) krijgen mijn geld, en gaat er iets naar geldmarktfondsen?','13-12-2026']};
+
+/* ---- State ---- */
+let regels = [];
+let instrumenten = {};
+let platformen = {};
+let tips = [];
+let instellingen = {eigenBudget:10, platformSaldo:5000, standaardBroker:'Trading 212', standaardValuta:'EUR'};
+let mag = true, tmag = true, pmag = true, imag = true;
+let actievePagina = 'dashboard';
+let portSortering = {key:'waarde', asc:false};
+let instKies = '';
+
+/* ---- Helpers ---- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const getal = s => { const v = Number(String(s ?? '').trim().replace(',', '.')); return Number.isFinite(v) ? v : 0; };
+const heeftGetal = s => String(s ?? '').trim() !== '' && Number.isFinite(Number(String(s).trim().replace(',', '.')));
+const eur = n => (Number.isFinite(n) ? n : 0).toLocaleString('nl-NL', {style:'currency', currency:'EUR'});
+const pct = (n, dec=1) => (Number.isFinite(n) ? n : 0).toLocaleString('nl-NL', {minimumFractionDigits:dec, maximumFractionDigits:dec}) + '%';
+const kleur = n => `<span class="${n < -0.005 ? 'min' : n > 0.005 ? 'plus' : ''}">${eur(n)}</span>`;
+const opTijd = l => [...l].sort((a,b) => String(a.datum).localeCompare(String(b.datum)));
+const nu = () => new Date(Date.now() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const isEigen = r => r.rekening === 'Demo' && (r.eigenBudget === true || r.eigenBudget === 'true' || r.eigenBudget === '1');
+const volledigeNaam = r => r.volledigeNaam || BEKENDE_NAMEN[String(r.naam||'').toUpperCase()] || (instrumenten[String(r.naam||'').toUpperCase()]?.naam) || '';
+const datumKort = d => String(d || '').replace('T',' ');
+const sleutelVan = r => `${r.naam} (${r.platform||'Trading 212'}, ${r.rekening||'Demo'}, ${isEigen(r)?'Eigen budget':'Buiten budget'})`;
+let meldTimer;
+function meld(t){ const el=$('#melding'); el.textContent=t; el.classList.add('toon'); clearTimeout(meldTimer); meldTimer=setTimeout(()=>el.classList.remove('toon'),2600); }
+
+/* ---- Domeinlogica ---- */
+function orderGegevens(r){
+ const n = getal(r.aantal);
+ const ko = getal(r.koers);
+ const lim = heeftGetal(r.limietPrijs) ? getal(r.limietPrijs) : null;
+ const c = getal(r.kosten);
+ const stukPrijs = ko > 0 ? ko : (lim && lim > 0 ? lim : 0);
+ const orderBedrag = n > 0 && stukPrijs > 0 ? n * stukPrijs : 0;
+ const totaal = r.soort === 'Koop' ? orderBedrag + c : Math.max(0, orderBedrag - c);
+ const wPct = heeftGetal(r.winstPct) ? getal(r.winstPct) : null;
+ const vPct = heeftGetal(r.verliesPct) ? getal(r.verliesPct) : null;
+ const winstDoelBedrag = orderBedrag > 0 && wPct !== null ? orderBedrag * (wPct/100) : null;
+ const verliesGrensBedrag = orderBedrag > 0 && vPct !== null ? orderBedrag * (vPct/100) : null;
+ const winstKoers = stukPrijs > 0 && wPct !== null ? stukPrijs * (1 + wPct/100) : null;
+ const verliesKoers = stukPrijs > 0 && vPct !== null ? stukPrijs * (1 - vPct/100) : null;
+ return {n, ko, lim, c, stukPrijs, orderBedrag, totaal, wPct, vPct, winstDoelBedrag, verliesGrensBedrag, winstKoers, verliesKoers};
+}
+
+function berekenPortefeuille(lijst){
+ const p = {}, laatst = {};
+ let gerealiseerd = 0, dividend = 0, kostenTotaal = 0;
+ for(const r of opTijd(lijst)){
+  if(!r.naam || r.soort === 'Gebeurtenis') continue;
+  const og = orderGegevens(r);
+  if(og.stukPrijs > 0) laatst[r.naam] = og.stukPrijs;
+  const k = sleutelVan(r);
+  const x = p[k] ??= {sleutel:k, naam:r.naam, volledigeNaam:volledigeNaam(r), beurs:r.beurs||'', type:r.type||'', platform:r.platform||'Trading 212', rekening:r.rekening||'Demo', eigen:isEigen(r), n:0, inleg:0, winst:0, div:0, notitie:''};
+  if(r.volledigeNaam) x.volledigeNaam = r.volledigeNaam;
+  if(r.beurs) x.beurs = r.beurs;
+  if(r.type) x.type = r.type;
+  const n = og.n, ko = og.stukPrijs, c = og.c;
+  if(r.soort === 'Koop'){ x.n += n; x.inleg += n*ko + c; kostenTotaal += c; }
+  if(r.soort === 'Verkoop' && x.n > 0){
+   const deel = Math.min(n, x.n), kost = x.inleg / x.n * deel;
+   const w = deel*ko - c - kost;
+   x.winst += w; gerealiseerd += w; kostenTotaal += c;
+   x.inleg -= kost; x.n -= deel;
+  }
+  if(r.soort === 'Dividend'){ const b = getal(r.bedrag); x.div += b; dividend += b; }
+ }
+ let openInleg = 0, marktWaarde = 0;
+ for(const x of Object.values(p)){
+  const prof = instrumenten[String(x.naam).toUpperCase()] || {};
+  x.risico = prof.risico || '';
+  x.notitie = prof.notities || '';
+  x.koers = laatst[x.naam] || 0;
+  x.gemiddeldePrijs = x.n > 0 ? x.inleg / x.n : 0;
+  x.waarde = x.n * x.koers;
+  x.papierWinst = x.waarde - x.inleg;
+  openInleg += x.inleg;
+  marktWaarde += x.waarde;
+ }
+ return {posities:p, openInleg, marktWaarde, gerealiseerd, dividend, kostenTotaal};
+}
+
+// Aantal "open orders": Koop-regels zonder volledige latere verkoop (nog open posities) op instrument met aantal>0 en geen latere verkoop = informeel; we tonen aantal posities met resterend aantal.
+function telOpenOrders(){
+ // Een "open order" beschouwen we als een Koop waarvan nog geen (deel)verkoop is vastgelegd voor dat sub-account.
+ const bezitPerSleutel = {};
+ for(const r of opTijd(regels)){
+  if(!r.naam) continue;
+  const k = sleutelVan(r);
+  if(r.soort === 'Koop') bezitPerSleutel[k] = (bezitPerSleutel[k]||0) + getal(r.aantal);
+  if(r.soort === 'Verkoop') bezitPerSleutel[k] = (bezitPerSleutel[k]||0) - getal(r.aantal);
+ }
+ return Object.values(bezitPerSleutel).filter(v => v > 1e-9).length;
+}
+function leerdoelenAfgerond(){
+ const afgerond = new Set();
+ for(const r of regels){
+  if(r.soort === 'Verkoop' && r.leerdoel && (r.evalHypothese || r.evalPlan || r.evalLes)) afgerond.add(r.leerdoel);
+ }
+ return afgerond;
+}
+
+/* ---- Kennis: Leercentrum (begrippen als kaarten) ---- */
+const CATS = ['Producten','Orders','Markt & Resultaat','Risico','Fondsen & Zekerheden','Trading212','Psychologie'];
+const BEGRIPPEN = [
+ // Producten
+ {t:'Aandeel',c:'Producten',n:'Beginner',u:'Een stukje eigendom van één bedrijf. Je kunt dividend ontvangen en stemrecht hebben. De koers kan sterk schommelen.'},
+ {t:'ETF',c:'Producten',n:'Beginner',u:'Fonds op de beurs dat vaak een index volgt. In één keer gespreid over veel bedrijven of obligaties, met lage jaarkosten. Let op: UCITS, en fysiek of synthetisch?'},
+ {t:'ETN',c:'Producten',n:'Gevorderd',u:'Schuldbewijs van een bank of uitgever dat een koers volgt. Je bezit het onderliggende niet; gaat de uitgever failliet, dan kun je je geld kwijt zijn (tenzij er onderpand is).'},
+ {t:'ETC',c:'Producten',n:'Gevorderd',u:'Beursproduct voor grondstoffen, verwant aan een ETN. Is een schuldbewijs, vaak met onderpand.'},
+ {t:'CFD',c:'Producten',n:'Expert',u:'Contract op een koersverschil, met hefboom. Je bezit niets. Winst en verlies worden uitvergroot en het is zeer risicovol. Dit hoort niet bij een Invest-rekening.'},
+ {t:'Optie',c:'Producten',n:'Expert',u:'Recht (geen plicht) om tegen een vaste prijs te kopen (call) of te verkopen (put) tot of op een datum. Kan waardeloos aflopen; schrijven geeft verplichtingen.'},
+ {t:'Derivaat',c:'Producten',n:'Expert',u:'Verzamelnaam voor producten waarvan de waarde van iets anders afhangt, zoals CFD\u2019s en opties.'},
+ {t:'Grondstof',c:'Producten',n:'Gevorderd',u:'Goud, olie, graan en dergelijke. Geeft geen dividend; meestal verhandeld via derivaten of beursproducten.'},
+ {t:'Crypto',c:'Producten',n:'Gevorderd',u:'Digitale munten zoals bitcoin. Zeer grote koersschommelingen en minder bescherming dan bij aandelen.'},
+ {t:'Fractioneel beleggen',c:'Producten',n:'Beginner',u:'Een deel (fractie) van een aandeel of ETF kopen vanaf een laag bedrag (bij Trading 212 Invest vanaf € 1), in plaats van een heel stuk te betalen.'},
+ // Orders
+ {t:'Marktorder',c:'Orders',n:'Beginner',u:'Meteen kopen of verkopen tegen de beste prijs van dat moment. Bij een gesloten beurs wordt de order uitgevoerd zodra de markt opent; de exacte prijs kan dan afwijken.'},
+ {t:'Limietorder',c:'Orders',n:'Beginner',u:'Alleen uitvoeren tegen jouw opgegeven maximumprijs (koop) of minimumprijs (verkoop), of beter. Kan onuitgevoerd blijven.'},
+ {t:'Stoporder',c:'Orders',n:'Gevorderd',u:'Wordt een marktorder zodra de koers jouw grens raakt, bijvoorbeeld om verlies te beperken. De uitvoeringsprijs is niet gegarandeerd.'},
+ {t:'Stop-limietorder',c:'Orders',n:'Gevorderd',u:'Wordt bij jouw grens een limietorder. Kan onuitgevoerd blijven als de koers door de limiet heen schiet.'},
+ {t:'Spread',c:'Orders',n:'Beginner',u:'Het verschil tussen de koop- en verkoopprijs op hetzelfde moment. Een deel van de spread betaal je indirect.'},
+ {t:'Ticker & beurs (bijv. VWCE - XETR)',c:'Orders',n:'Beginner',u:'De korte beurscode van een product (VWCE) gevolgd door de beurs (XETR = Xetra). Dezelfde ETF kan op meerdere beurzen en in verschillende valuta noteren.'},
+ // Markt & Resultaat
+ {t:'Koers',c:'Markt & Resultaat',n:'Beginner',u:'De prijs van één stuk op dit moment op de beurs.'},
+ {t:'Index',c:'Markt & Resultaat',n:'Beginner',u:'Een berekend cijfer dat de koersen van een groep samenvat, zoals de AEX of FTSE All-World. Je kunt een index niet zelf kopen, wel een ETF die hem volgt.'},
+ {t:'Rendement',c:'Markt & Resultaat',n:'Beginner',u:'Wat je belegging oplevert (koersverandering plus dividend, min kosten), meestal in procenten van je inleg. Kan negatief zijn.'},
+ {t:'Geannualiseerde prestatie',c:'Markt & Resultaat',n:'Gevorderd',u:'Het gemiddelde rendement omgerekend per jaar over een langere periode. Geeft een rustiger beeld dan één losse dag, maar geen garantie voor de toekomst.'},
+ {t:'YTD (Year to Date)',c:'Markt & Resultaat',n:'Beginner',u:'Het behaalde rendement vanaf 1 januari van het lopende jaar tot vandaag.'},
+ {t:'Dividend',c:'Markt & Resultaat',n:'Beginner',u:'Uitkering van winst aan aandeelhouders of fondsbezitters. Niet gegarandeerd; de koers daalt vaak met ongeveer dat bedrag op de ex-dividenddag.'},
+ {t:'Accumulerend (Acc)',c:'Markt & Resultaat',n:'Gevorderd',u:'Dividend wordt niet uitbetaald maar door het fonds direct herbelegd. De waarde per deel groeit mee.'},
+ {t:'Uitkerend (Dist)',c:'Markt & Resultaat',n:'Beginner',u:'Het fonds betaalt ontvangen dividend periodiek uit op je beleggingsrekening.'},
+ {t:'Koersverlies',c:'Markt & Resultaat',n:'Beginner',u:'De koers is lager dan waarvoor je kocht. Definitief wordt het pas bij verkoop.'},
+ {t:'TER (Totale Kostenratio)',c:'Markt & Resultaat',n:'Gevorderd',u:'De jaarlijkse lopende fondskosten van een ETF of fonds (bijv. 0,22% per jaar). Je betaalt ze niet apart; ze zitten al in de koers verwerkt.'},
+ {t:'Trackingverschil',c:'Markt & Resultaat',n:'Gevorderd',u:'Het verschil tussen het werkelijke rendement van een ETF (na kosten) en het rendement van de index die het fonds volgt.'},
+ // Risico
+ {t:'Risico',c:'Risico',n:'Beginner',u:'De kans dat het anders loopt dan je hoopt, en hoeveel je dan kunt verliezen.'},
+ {t:'Risiconiveau (KID 1-7)',c:'Risico',n:'Gevorderd',u:'Gestandaardiseerde risicoklasse 1 (lager) tot 7 (hoger) in het Essentieel informatiedocument, gebaseerd op historische koersschommelingen. Geen garantie tegen verlies.'},
+ {t:'Aanbevolen houdperiode',c:'Risico',n:'Beginner',u:'Indicatie in het KID hoe lang je een product minimaal zou moeten aanhouden (bijv. 5 jaar bij een aandelen-ETF) om tussentijdse koersdalingen op te vangen.'},
+ {t:'Volatiliteit',c:'Risico',n:'Beginner',u:'Hoe sterk een koers op en neer schommelt. Veel schommeling is een vorm van risico, maar niet de enige.'},
+ {t:'Spreiding',c:'Risico',n:'Beginner',u:'Je geld verdelen over veel bedrijven, sectoren en landen, zodat één tegenvaller minder hard aankomt.'},
+ {t:'Fondstoewijzing',c:'Risico',n:'Gevorderd',u:'De verdeling van het vermogen binnen een fonds over de grootste onderliggende bedrijven, sectoren of landen (bijv. hoeveel procent in Nvidia of Apple zit).'},
+ {t:'Hefboom',c:'Risico',n:'Expert',u:'Met weinig inleg een grotere positie innemen. Vergroot winst én verlies.'},
+ {t:'Concentratierisico',c:'Risico',n:'Gevorderd',u:'Te veel van je geld in één instrument of sector. Als dat tegenvalt, raakt het je hele portefeuille. Spreiding verkleint dit.'},
+ // Fondsen & Zekerheden
+ {t:'UCITS',c:'Fondsen & Zekerheden',n:'Gevorderd',u:'Europese regels voor fondsen, onder meer over spreiding. De bezittingen staan apart bij een bewaarder. Beschermt niet tegen koersverlies.'},
+ {t:'KID (Essentieel informatiedocument)',c:'Fondsen & Zekerheden',n:'Beginner',u:'Kort officieel overzicht van doelen, risico\u2019s en kosten van een product. Lees dit vóór je koopt.'},
+ {t:'Fysieke replicatie',c:'Fondsen & Zekerheden',n:'Gevorderd',u:'Het fonds koopt de aandelen of obligaties uit de index echt (soms een representatieve selectie), in plaats van een ruilcontract te gebruiken.'},
+ {t:'Synthetische ETF',c:'Fondsen & Zekerheden',n:'Expert',u:'Het fonds bootst de index na met een ruilcontract (swap). Extra risico als de tegenpartij omvalt.'},
+ {t:'Swap (ruilcontract)',c:'Fondsen & Zekerheden',n:'Expert',u:'Afspraak met een bank: zij levert het rendement van de index, het fonds geeft daar iets voor terug.'},
+ {t:'Effecten uitlenen',c:'Fondsen & Zekerheden',n:'Expert',u:'Een fonds leent zijn aandelen tijdelijk uit tegen een vergoeding en onderpand. Klein risico als de lener niet teruggeeft.'},
+ {t:'Gedekte en ongedekte ETN',c:'Fondsen & Zekerheden',n:'Expert',u:'Gedekt: er ligt onderpand apart. Ongedekt: je hebt alleen de belofte van de uitgever.'},
+ {t:'NAV (Intrinsieke waarde)',c:'Fondsen & Zekerheden',n:'Gevorderd',u:'Net Asset Value: de werkelijke waarde van alle bezittingen in het fonds min schulden, gedeeld door het aantal uitstaande delen.'},
+ {t:'Fondsgrootte (AUM)',c:'Fondsen & Zekerheden',n:'Gevorderd',u:'Het totale vermogen dat beleggers samen in een fonds hebben gestoken. Grote fondsen (miljarden) zijn doorgaans goed verhandelbaar en worden minder snel opgeheven.'},
+ {t:'Beheerstijl (passief vs. actief)',c:'Fondsen & Zekerheden',n:'Gevorderd',u:'Passief volgt een vaste index tegen lage kosten; actief probeert een beheerder de markt te verslaan, meestal tegen hogere kosten.'},
+ // Trading212
+ {t:'Invest-account',c:'Trading212',n:'Beginner',u:'Het account waarmee je aandelen en ETF\u2019s koopt (zonder hefboom). Geen commissie op aandelen en ETF\u2019s bij Trading 212.'},
+ {t:'CFD-account',c:'Trading212',n:'Expert',u:'Een apart account met hefboomproducten. Je bezit niets en riskeert meer dan je inleg. Niet bedoeld om mee te beginnen.'},
+ {t:'Crypto-account',c:'Trading212',n:'Gevorderd',u:'Apart account voor digitale munten. Zeer grote koersschommelingen en andere bescherming dan bij aandelen.'},
+ {t:'Valutarisico (FX)',c:'Trading212',n:'Gevorderd',u:'Als je in een andere valuta dan euro belegt, kan de wisselkoers je rendement beïnvloeden, los van de koers van het product.'},
+ {t:'FX-kosten',c:'Trading212',n:'Beginner',u:'Valutawisselkosten wanneer je koopt of verkoopt in een andere valuta dan euro (bij Trading 212 Invest tot 0,15%).'},
+ {t:'Multivaluta',c:'Trading212',n:'Gevorderd',u:'Functie waarmee je naast euro ook andere valuta (zoals USD) op je rekening aanhoudt, zodat je niet bij elke transactie automatisch omwisselt (en minder FX-kosten betaalt).'},
+ {t:'Depositobescherming',c:'Trading212',n:'Gevorderd',u:'Bescherming van geld dat op de rekening staat: bij een omvallende bank tot € 100.000. Dekt geen koersverlies van je beleggingen.'},
+ {t:'Beleggersbescherming (EdW)',c:'Trading212',n:'Expert',u:'Als de broker zelf in gebreke blijft, vergoedt het EdW-systeem (Duitsland) tot 90% van je vordering tot € 20.000. Geen dekking van koersverlies.'},
+ // Psychologie
+ {t:'Verliesaversie',c:'Psychologie',n:'Gevorderd',u:'Verlies voelt zwaarder dan een even grote winst. Daardoor houd je verliezers te lang vast en neem je winst te vroeg.'},
+ {t:'Bevestigingsbias',c:'Psychologie',n:'Gevorderd',u:'Je zoekt vooral informatie die je mening bevestigt en negeert het tegendeel. Schrijf je hypothese op om dit tegen te gaan.'},
+ {t:'FOMO (angst om iets te missen)',c:'Psychologie',n:'Beginner',u:'Kopen omdat anderen winst lijken te maken, zonder plan. Vaak koop je dan te duur.'},
+ {t:'Overtrading',c:'Psychologie',n:'Gevorderd',u:'Te vaak handelen. Elke transactie kan kosten en spread met zich meebrengen, en meer handelen betekent niet meer rendement.'},
+ {t:'Narratieve valkuil',c:'Psychologie',n:'Expert',u:'Een mooi verhaal geloven zonder de cijfers te controleren. Een goed verhaal is geen garantie voor een goed rendement.'},
+ {t:'Recency-bias',c:'Psychologie',n:'Gevorderd',u:'Te veel waarde hechten aan recente gebeurtenissen. Een paar goede weken zeggen weinig over de lange termijn.'},
+ {t:'Discipline en plan',c:'Psychologie',n:'Beginner',u:'Bepaal vóór de aankoop je winstdoel en verliesgrens, en houd je eraan. Een plan beschermt je tegen emoties.'}
+];
+
+const RISICO = [['Brede wereld-ETF',2,2],['Sector- of thema-ETF',3,3],['Los aandeel',3,3],['Grondstofproduct',4,4],['ETN',4,4],['Crypto',5,5],['Forex met hefboom',5,3],['Optie',5,5],['CFD',5,5]];
+
+/* ---- Kennis: Trading 212 kennisbank ---- */
+const KB = [
+ {id:'overzicht',titel:'Trading 212 overzicht',html:`
+  <p>Trading 212 is een beleggingsplatform met aparte rekeningen voor verschillende producten. Voor een beginnende belegger is <strong>Invest</strong> de juiste keuze.</p>
+  <h4>Drie rekeningen</h4>
+  <ul>
+   <li><strong>Invest</strong> — aandelen en ETF's, zonder hefboom en zonder commissie op aandelen/ETF's. Hier begin je.</li>
+   <li><strong>CFD</strong> — hefboomproducten. Je bezit niets en kunt meer verliezen dan je inleg. Niet voor beginners.</li>
+   <li><strong>Crypto</strong> — digitale munten. Zeer grote koersschommelingen.</li>
+  </ul>
+  <h4>Praktijkaccount (Practice)</h4>
+  <p>Met een oefenrekening kun je met virtueel geld (vaak € 5.000) het echte orderproces oefenen. Gebruik in deze tool je <em>eigen oefenbudget</em> om op realistische schaal te leren.</p>
+  <h4>Wat is gratis?</h4>
+  <p>Bij Invest zijn aankopen en verkopen van aandelen en ETF's commissievrij. Er kunnen wel kosten zijn bij <em>valutawissel (FX)</em>. Lees altijd de actuele voorwaarden.</p>`},
+ {id:'invest',titel:'Invest-account',html:`
+  <p>De Invest-rekening is bedoeld voor het kopen en verkopen van <strong>aandelen en ETF's</strong> (en sommige ETC's/ETN's) zonder hefboom.</p>
+  <h4>Kenmerken</h4>
+  <ul>
+   <li>Geen commissie op aandelen en ETF's.</li>
+   <li>Minimale orderwaarde € 1 (fractioneel beleggen mogelijk).</li>
+   <li>FX-kosten bij valuta anders dan euro (tot 0,15%), te verlagen/vermijden via multivaluta.</li>
+   <li>Je bezit de aandelen/ETF's echt; de koers kan dalen.</li>
+  </ul>
+  <h4>Waarom Invest en niet CFD?</h4>
+  <p>Bij Invest is je maximale verlies je inleg. Bij CFD met hefboom kun je meer verliezen dan je inleg. Voor leren en lange termijn is Invest geschikt.</p>`},
+ {id:'cfd',titel:'CFD-account',html:`
+  <p>Een <strong>CFD</strong> (Contract for Difference) is een overeenkomst op het <em>verschil</em> in koers. Je koopt het product niet echt.</p>
+  <h4>Belangrijke punten</h4>
+  <ul>
+   <li>Werkt met <strong>hefboom</strong>: met weinig inleg een grote positie. Winst én verlies worden uitvergroot.</li>
+   <li>Je kunt <strong>meer verliezen dan je inleg</strong>.</li>
+   <li>Er kunnen nachtelijke financieringskosten en spreads gelden.</li>
+   <li>De meeste beginnende beleggers verliezen geld met CFD's (ook de toezichthouders waarschuwen hiervoor).</li>
+  </ul>
+  <p>Advies: gebruik een apart CFD-account alleen als je de risico's volledig begrijpt. Voor deze leeromgeving laten we CFD buiten beschouwing.</p>`},
+ {id:'crypto',titel:'Crypto-account',html:`
+  <p>Het crypto-account is bedoeld voor digitale munten (bijv. bitcoin, ethereum).</p>
+  <h4>Kenmerken</h4>
+  <ul>
+   <li>Zeer <strong>grote koersschommelingen</strong> (soms tientallen procenten per dag).</li>
+   <li>Andere regelgeving en bescherming dan bij aandelen.</li>
+   <li>Geschikt voor wie het risico begrijpt en er maar een klein deel van het vermogen in steekt.</li>
+  </ul>
+  <p>Begin met aandelen en ETF's om de basis te leren; crypto is een aparte, risicovolle wereld.</p>`},
+ {id:'ordertypes',titel:'Ordertypes',html:`
+  <h4>Marktorder</h4>
+  <p>Direct kopen of verkopen tegen de beste beschikbare prijs. Snel, maar de prijs is niet gegarandeerd (vooral bij een gesloten beurs of weinig handel).</p>
+  <h4>Limietorder</h4>
+  <p>Je stelt een grensprijs in. Bij een koop wordt alleen uitgevoerd tegen jouw prijs of lager; bij een verkoop tegen jouw prijs of hoger. Voordeel: prijscontrole. Nadeel: kan onuitgevoerd blijven.</p>
+  <h4>Stoporder</h4>
+  <p>Wordt een marktorder zodra de koers jouw grenswaarde raakt. Vaak gebruikt om verlies te beperken. De uiteindelijke prijs is niet gegarandeerd.</p>
+  <h4>Stop-limietorder</h4>
+  <p>Wordt bij jouw grens een limietorder. Je hebt meer prijscontrole, maar er is kans dat de order niet wordt uitgevoerd als de koers snel door je limiet heen beweegt.</p>
+  <h4>Welke kies ik?</h4>
+  <ul>
+   <li>Langetermijn, klein bedrag, EUR: <strong>marktorder</strong> is meestal prima.</li>
+   <li>Prijs belangrijk of markt gesloten: <strong>limietorder</strong>.</li>
+   <li>Automatisch verlies beperken: <strong>stop(-limiet)order</strong>.</li>
+  </ul>`},
+ {id:'fractioneel',titel:'Fractioneel beleggen',html:`
+  <p>Een <strong>fractie</strong> is een deel van een aandeel of ETF. Je hoeft dus niet de prijs van een heel stuk te betalen.</p>
+  <h4>Waarom handig?</h4>
+  <ul>
+   <li>Je kunt vanaf een klein bedrag (bij Trading 212 Invest vanaf € 1) beleggen.</li>
+   <li>Je kunt een vast bedrag spreiden in plaats van losse hele stukken.</li>
+  </ul>
+  <h4>Aandachtspunten</h4>
+  <ul>
+   <li>Je bezit een deel, geen stemrecht (bij aandelen).</li>
+   <li>De koers beweegt even hard mee; een klein bedrag is niet minder risico.</li>
+  </ul>`},
+ {id:'fx',titel:'FX-kosten',html:`
+  <p>Bij beleggen in een andere valuta dan de euro (bijv. Amerikaanse aandelen in dollars) moet er worden gewisseld. Daarvoor rekent Trading 212 bij Invest tot <strong>0,15%</strong> valutawisselkosten (FX).</p>
+  <h4>Rekenvoorbeeld</h4>
+  <p>Koopt je voor € 100 een aandeel in USD, dan kan er ongeveer € 0,15 aan FX-kosten bijkomen. Verkoopt je het later weer, dan kan er nogmaals zo'n bedrag komen. Bij een klein budget telt dat relatief zwaar.</p>
+  <h4>Zo beperk je het</h4>
+  <ul>
+   <li>Beleg in producten in <strong>euro</strong> als je geen valutarisico wilt.</li>
+   <li>Gebruik <strong>multivaluta</strong> om vooraf valuta te wisselen (minder vaak omwisselen).</li>
+   <li>Handel niet onnodig vaak; elke wissel kan kosten met zich meebrengen.</li>
+  </ul>`},
+ {id:'multivaluta',titel:'Multivaluta',html:`
+  <p>Met <strong>multivaluta</strong> kun je naast euro ook andere valuta (zoals USD of GBP) op je rekening aanhouden.</p>
+  <h4>Waarom?</h4>
+  <ul>
+   <li>Je wisselt niet bij elke transactie automatisch om (minder FX-kosten).</li>
+   <li>Je kunt geld in de vreemde valuta laten staan voor een volgende transactie.</li>
+  </ul>
+  <h4>Aandachtspunten</h4>
+  <ul>
+   <li>Je houdt dan ook een <em>valutapositie</em> aan: de wisselkoers kan mee- of tegenvallen.</li>
+   <li>Er kunnen kosten zitten aan het wisselen zelf; wissel niet vaker dan nodig.</li>
+  </ul>`},
+ {id:'bescherming',titel:'Deposito- en beleggersbescherming',html:`
+  <h4>Geld op de rekening (deposito)</h4>
+  <p>Geld dat op je rekening staat, valt onder het <strong>depositogarantiestelsel</strong>: bij een omvallende bank tot € 100.000 per persoon per bank.</p>
+  <h4>Beleggingen (beleggersbescherming)</h4>
+  <p>Als de <strong>broker</strong> zelf in gebreke blijft (bijv. faillissement of fraude), vergoedt het beleggerscompensatiestelsel (EdW, Duitsland) tot <strong>90% van je vordering tot € 20.000</strong>.</p>
+  <h4>Belangrijk</h4>
+  <ul>
+   <li>Deze bescherming dekt <strong>geen koersverlies</strong>. Als je aandelen dalen, ben je dat geld kwijt.</li>
+   <li>Je effecten worden apart bewaard (bij een bewaarder), wat bescherming biedt bij problemen bij de broker.</li>
+  </ul>`},
+ {id:'handelstijden',titel:'Handelstijden',html:`
+  <p>Beurzen zijn niet altijd open. Buiten de openingstijden kun je wel order plaatsen, maar worden ze pas uitgevoerd als de markt opent (vaak tegen de openingsprijs).</p>
+  <h4>Indicatie (Nederlandse wintertijd)</h4>
+  <ul>
+   <li><strong>Amsterdam / Xetra:</strong> circa 09.00–17.30.</li>
+   <li><strong>VS regulier:</strong> circa 15.30–22.00; voorbeurs vanaf 03.00, nabeurs 22.00–02.00, nacht (beperkt) 02.00–03.00.</li>
+  </ul>
+  <p>Controleer de actuele tijden altijd in de app: zomer-/wintertijd en feestdagen kunnen afwijken.</p>
+  <h4>Let op</h4>
+  <p>Buiten reguliere uren is er minder handel en meer schommeling: de koop- en verkoopprijs liggen verder uit elkaar (grotere spread).</p>`},
+ {id:'beginnersfouten',titel:'Praktische beginnersfouten',html:`
+  <h4>1. Blind een "hot tip" volgen</h4>
+  <p>Koop alleen iets waarvan je zelf begrijpt waarom. Schrijf je <em>hypothese</em> op vóór de aankoop.</p>
+  <h4>2. Geen exitplan</h4>
+  <p>Bepaal vooraf bij welk percentage je winst neemt en bij welk percentage je verlies beperkt. Zonder plan reageer je op emotie.</p>
+  <h4>3. Te weinig spreiding</h4>
+  <p>Alles in één aandeel of sector vergroot het risico. Een brede ETF spreidt automatisch.</p>
+  <h4>4. Vergeten dat dividend geen gratis geld is</h4>
+  <p>Op de ex-dividenddag daalt de koers vaak met ongeveer het dividend.</p>
+  <h4>5. Valuta onderschatten</h4>
+  <p>Beleggen in USD kan rendement toevoegen of juist afsnoepen, en kost FX-kosten.</p>
+  <h4>6. Te vaak handelen</h4>
+  <p>Vaak handelen betekent vaak kosten en spread betalen. Minder, bewuster handelen is meestal beter.</p>
+  <h4>7. Resultaat vergelijken met de verkeerde maatstaf</h4>
+  <p>Vergelijk je resultaat met simpelweg een brede ETF kopen en niets doen.</p>`}
+];
+
+/* ---- Migratie & normalisatie (backwards compatibility) ---- */
+function normaliseerRegel(r){
+ const o = {...r};
+ o.id = String(o.id ?? Date.now()).replace(/\W/g,'') || String(Date.now());
+ for(const k of ['soort','datum','naam','volledigeNaam','beurs','type','platform','rekening','valuta','order','aantal','koers','kosten','bedrag','limietPrijs','winstPct','verliesPct','reden','plan','terugblik','tekst','bron','instrumentId','hypothese','leerdoel','houdperiode','evalHypothese','evalPlan','evalGeluk','evalLes']){
+  if(o[k] === undefined || o[k] === null) o[k] = '';
+ }
+ o.naam = String(o.naam||'').toUpperCase();
+ o.type = o.type || '';
+ if(!('eigenBudget' in o) || o.eigenBudget === undefined){
+  o.eigenBudget = o.rekening === 'Demo';
+ } else {
+  o.eigenBudget = (o.eigenBudget === true || o.eigenBudget === 'true' || o.eigenBudget === '1');
+ }
+ return o;
+}
+function normaliseerInstrument(i){
+ const o = {...i};
+ o.ticker = String(o.ticker||'').toUpperCase();
+ o.naam = o.naam || '';
+ o.beurs = o.beurs || '';
+ o.valuta = o.valuta || 'EUR';
+ o.type = o.type || '';
+ for(const k of ['isin','risico','houdperiode','notities','bronnen','dividendbeleid','replicatie','beheerstijl','ucits','ter','trackingDifference','aum','sector','land','dividendhistorie']){
+  if(o[k] === undefined || o[k] === null) o[k] = '';
+ }
+ return o;
+}
+// Bouw een basisinstrumentprofiel uit bestaande transacties (v6.2 -> v6.3).
+function instrumentUitRegels(){
+ for(const r of regels){
+  const tk = String(r.naam||'').toUpperCase();
+  if(!tk) continue;
+  if(!instrumenten[tk]){
+   instrumenten[tk] = normaliseerInstrument({
+    ticker: tk,
+    naam: r.volledigeNaam || BEKENDE_NAMEN[tk] || '',
+    beurs: r.beurs || '',
+    valuta: r.valuta || 'EUR',
+    type: r.type || ''
+   });
+  }
+ }
+}
+
+/* ---- Opslag ---- */
+function veiligZet(sleutel, waarde, foutmelding){
+ try { localStorage.setItem(sleutel, JSON.stringify(waarde)); return true; }
+ catch(e){ if(foutmelding) meld(foutmelding); return false; }
+}
+function leesJson(sleutel, fallback, magVlag){
+ try { const raw = localStorage.getItem(sleutel); if(raw === null) return fallback; return JSON.parse(raw); }
+ catch(e){ if(magVlag) magVlag.v = false; return fallback; }
+}
+function bewaarRegels(){ if(mag) veiligZet(SLEUTEL, regels, 'Opslaan van regels lukt niet. Maak nu een back-up.'); }
+function bewaarInstrumenten(){ veiligZet(K_INSTRUMENTEN, instrumenten, 'Opslaan van instrumenten lukt niet. Maak een back-up.'); }
+function bewaarPlatformen(){ if(pmag) veiligZet(K_PLATFORMEN, platformen, 'Opslaan van platformen lukt niet.'); }
+function bewaarTips(){ if(tmag) veiligZet(K_TIPS, tips, 'Opslaan van tips lukt niet.'); }
+function bewaarInstellingen(){ veiligZet(K_BUDGET, instellingen, 'Opslaan van instellingen lukt niet.'); }
+
+function laad(){
+ // regels (v6.2)
+ const vlag = {v:true};
+ const rawRegels = leesJson(SLEUTEL, [], vlag);
+ if(!vlag.v){ mag = false; meld('Opgeslagen gegevens zijn niet te lezen. Er wordt niets overschreven; maak een back-up.'); }
+ regels = Array.isArray(rawRegels) ? rawRegels.filter(r => r && typeof r === 'object').map(normaliseerRegel) : [];
+ // instellingen / budget (v6.2)
+ const b = leesJson(K_BUDGET, null);
+ if(b && typeof b === 'object'){
+  instellingen = {
+   eigenBudget: getal(b.eigenBudget) > 0 ? getal(b.eigenBudget) : 10,
+   platformSaldo: b.platformSaldo !== undefined ? getal(b.platformSaldo) : 5000,
+   standaardBroker: b.standaardBroker || 'Trading 212',
+   standaardValuta: b.standaardValuta || 'EUR'
+  };
+  // behoud eventuele onbekende velden (toekomstbestendig)
+  for(const k of Object.keys(b)) if(!(k in instellingen)) instellingen[k] = b[k];
+ }
+ // platformen (v6.2)
+ const p = leesJson(K_PLATFORMEN, null, null);
+ platformen = (p && typeof p === 'object') ? p : JSON.parse(JSON.stringify(DEFAULT_PLATFORM));
+ if(platformen['Trading 212'] && !platformen['Trading 212'][5]){
+  platformen['Trading 212'][5] = DEFAULT_PLATFORM['Trading 212'][5];
+ }
+ // tips (v6.2)
+ const STARTTIPS = [
+  ['Koop','Buiten reguliere handelstijden is er minder handel en meer schommeling, dus liggen koop- en verkoopprijs verder uit elkaar.','Helpcentrum Trading 212'],
+  ['Koop','Met een limietorder houd je de prijs in de hand. Hij kan wel onuitgevoerd blijven.'],
+  ['Koop','Kies in Invest een gewoon aandeel of ETF, geen CFD.'],
+  ['Koop','Bepaal vooraf wanneer je verkoopt, bij winst en bij verlies (en bereken vooraf wat dat in euro\u2019s betekent).'],
+  ['Koop','Let bij een klein budget extra op de valuta: bij aankoop buiten EUR rekent Trading 212 Invest 0,15% FX-kosten (tenzij je multivaluta gebruikt).','Voorwaarden Trading 212 Invest'],
+  ['Koop','Bij Trading 212 Invest is de minimale orderwaarde voor aandelen en ETF\u2019s € 1.','Voorwaarden Trading 212 Invest'],
+  ['Verkoop','Kijk terug: klopte je reden, of had ik geluk of pech?'],
+  ['Dividend','Op de ex-dividenddag daalt de koers vaak met ongeveer het dividend. Dividend is dus geen gratis geld.'],
+  ['Algemeen','Vaak handelen betekent vaak kosten betalen (zoals FX-kosten of spread).'],
+  ['Algemeen','Vergelijk je resultaat met simpelweg een brede ETF kopen en niets doen.']
+ ].map((t,i) => ({id:'t'+i, bij:t[0], tekst:t[1], bron:t[2]||''}));
+ const tRaw = leesJson(K_TIPS, null, null);
+ tips = Array.isArray(tRaw) ? tRaw : STARTTIPS;
+ // instrumenten (v6.3, nieuw)
+ const iRaw = leesJson(K_INSTRUMENTEN, null, null);
+ if(iRaw && typeof iRaw === 'object'){
+  instrumenten = {};
+  for(const [k,v] of Object.entries(iRaw)) instrumenten[String(k).toUpperCase()] = normaliseerInstrument(v);
+ }
+}
+function migreer(){
+ // Bouw ontbrekende instrumentprofielen uit bestaande transacties en sla ze op.
+ const voor = Object.keys(instrumenten).length;
+ instrumentUitRegels();
+ if(Object.keys(instrumenten).length !== voor) bewaarInstrumenten();
+}
+
+/* ---- Navigatie ---- */
+const PAGINA_INFO = {
+ dashboard:{titel:'Dashboard',sub:'Overzicht van je oefenbudget, portefeuille en voortgang'},
+ portfolio:{titel:'Portfolio',sub:'Huidige posities, sorteerbaar en doorzoekbaar'},
+ transacties:{titel:'Transacties',sub:'Nieuwe regels vastleggen en je dagboek'},
+ instrumenten:{titel:'Instrumentbibliotheek',sub:'Eén profiel per instrument — de bron van waarheid'},
+ trading212:{titel:'Trading 212 kennisbank',sub:'Vaste naslag over het platform, offline beschikbaar'},
+ leercentrum:{titel:'Leercentrum',sub:'Begrippen, uitleg en niveau'},
+ platformen:{titel:'Platformen',sub:'Broker-naslagwerk: entiteit, toezicht, dekking en kosten'},
+ instellingen:{titel:'Instellingen',sub:'Budget, standaardwaarden, back-ups en app-info'}
+};
+const RENDERERS = {};
+const scrollPos = {};
+function navigeer(id){
+ const oud = actievePagina;
+ if(oud && oud !== id) scrollPos[oud] = window.scrollY || window.pageYOffset || 0;
+ actievePagina = id;
+ $$('.page').forEach(p => p.hidden = (p.id !== 'page-'+id));
+ $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.p === id));
+ const info = PAGINA_INFO[id] || {};
+ $('#pagina-titel').textContent = info.titel || '';
+ $('#pagina-sub').textContent = info.sub || '';
+ try { (RENDERERS[id] || (()=>{}))(); }
+ catch(e){ meld('Fout bij laden van '+id+': '+e.message); if(window.console) console.error(e); }
+ // Scrollpositie per pagina behouden
+ window.scrollTo(0, scrollPos[id] || 0);
+ $('#scrim').classList.remove('toon');
+ $('#sidebar').classList.remove('open');
+}
+
+/* ---- Gedeelde cijfers ---- */
+function berekenCijfers(){
+ const stEigen = berekenPortefeuille(regels.filter(isEigen));
+ const stDemo = berekenPortefeuille(regels.filter(r => r.rekening === 'Demo'));
+ const stAlles = berekenPortefeuille(regels);
+ const startEigen = instellingen.eigenBudget;
+ const vrijEigen = startEigen - stEigen.openInleg + stEigen.gerealiseerd + stEigen.dividend;
+ const totaalWaardeEigen = vrijEigen + stEigen.marktWaarde;
+ const resultaatEigen = totaalWaardeEigen - startEigen;
+ const startPlatform = instellingen.platformSaldo;
+ const vrijPlatform = startPlatform - stDemo.openInleg + stDemo.gerealiseerd + stDemo.dividend;
+ return {stEigen, stDemo, stAlles, startEigen, vrijEigen, totaalWaardeEigen, resultaatEigen, startPlatform, vrijPlatform};
+}
+
+/* ---- Dashboard ---- */
+RENDERERS.dashboard = function renderDashboard(){
+ const c = berekenCijfers();
+ const posities = Object.values(c.stAlles.posities).filter(x => x.n > 1e-9);
+ const openPosities = posities.length;
+ const openOrders = regels.filter(r => r.soort === 'Koop' && r.datum && r.datum > nu()).length;
+ const leerdoelen = leerdoelenAfgerond();
+ const aantalTransacties = regels.filter(r => ['Koop','Verkoop','Dividend'].includes(r.soort)).length;
+ const pctIngezet = c.startEigen > 0 ? (c.stEigen.openInleg / c.startEigen) * 100 : 0;
+
+ $('#dash-kaarten').innerHTML = `
+  <div class="kpi accent"><span class="label">Eigen oefenbudget</span><span class="val">${eur(c.startEigen)}</span><span class="sub">Je beoogde startbedrag om realistisch te oefenen.</span></div>
+  <div class="kpi"><span class="label">Nog vrij budget</span><span class="val">${kleur(c.vrijEigen)}</span><span class="sub">Belegd: ${eur(c.stEigen.openInleg)} (${pct(pctIngezet)}) van je budget.</span></div>
+  <div class="kpi"><span class="label">Virtuele portefeuillewaarde</span><span class="val">${eur(c.totaalWaardeEigen)}</span><span class="sub">Vrij geld + belegde waarde (eigen budget).</span></div>
+  <div class="kpi"><span class="label">Resultaat t.o.v. start</span><span class="val">${kleur(c.resultaatEigen)}</span><span class="sub">${c.startEigen > 0 ? pct((c.resultaatEigen / c.startEigen) * 100) : '0,0%'} op je eigen budget.</span></div>
+  <div class="kpi"><span class="label">Open posities</span><span class="val">${openPosities}</span><span class="sub">Instrumenten met een openstaand aantal.</span></div>
+  <div class="kpi"><span class="label">Open orders</span><span class="val">${openOrders}</span><span class="sub">Koopregels met een datum in de toekomst (nog niet uitgevoerd).</span></div>
+  <div class="kpi"><span class="label">Transacties vastgelegd</span><span class="val">${aantalTransacties}</span><span class="sub">Kopen, verkopen en dividenden samen.</span></div>
+  <div class="kpi"><span class="label">Leerdoelen afgerond</span><span class="val">${leerdoelen.size}<span style="font-size:14px;color:var(--zacht)"> / ${LEERDOELEN.length}</span></span><span class="sub">Een doel is afgerond als je er een evaluatie aan koppelde.</span></div>`;
+
+ // Waarschuwing
+ const w = [];
+ if(c.vrijEigen < -0.005) w.push(`Je zit <strong>${eur(Math.abs(c.vrijEigen))}</strong> boven je eigen oefenbudget van ${eur(c.startEigen)}. In het echt zou je dit niet kunnen kopen zonder bij te storten.`);
+ else if(c.stEigen.openInleg > 0 && c.vrijEigen < 1) w.push(`Je hebt nog <strong>${eur(c.vrijEigen)}</strong> over binnen je eigen budget. Bij Trading 212 Invest geldt een minimale orderwaarde van € 1.`);
+ $('#dash-waarschuwing').innerHTML = w.length ? `<div class="waarschuwing">${w.join('<br>')}</div>` : '';
+
+ // Inzichten
+ const inz = [];
+ if(!regels.length){ inz.push('Er zijn nog geen regels. Begin met een <strong>Koop</strong> in Transacties om je eerste leerdoel vast te leggen.'); }
+ else {
+  if(openPosities){
+   const grootste = posities.slice().sort((a,b) => b.waarde - a.waarde)[0];
+   const totaalMarkt = posities.reduce((s,x) => s + x.waarde, 0);
+   const aandeel = totaalMarkt > 0 ? (grootste.waarde / totaalMarkt) * 100 : 0;
+   inz.push(`Grootste positie: <strong>${esc(grootste.naam)}</strong> — ${eur(grootste.waarde)} (${pct(aandeel)} van je belegde waarde).`);
+   if(aandeel > 40) inz.push(`Let op <strong>concentratierisico</strong>: meer dan 40% zit in één instrument. Spreiding verkleint dit risico.`);
+  }
+  const echt = regels.filter(r => r.rekening === 'Echt').length;
+  inz.push(`Regels: <strong>${regels.length}</strong> waarvan <strong>${echt}</strong> met echt geld en <strong>${regels.length - echt}</strong> in de oefenmodus (Demo).`);
+  if(leerdoelen.size) inz.push(`Afgeronde leerdoelen: ${[...leerdoelen].map(x => '<strong>'+esc(x)+'</strong>').join(', ')}.`);
+  else if(regels.some(r => r.leerdoel)) inz.push('Je hebt leerdoelen gekoppeld aan transacties. Rond ze af door bij een <strong>Verkoop</strong> de evaluatie in te vullen.');
+  const vreemdeValuta = regels.filter(r => (r.valuta && r.valuta !== 'EUR') && ['Koop','Verkoop'].includes(r.soort));
+  if(vreemdeValuta.length) inz.push(`Je hebt transacties in een andere valuta dan de euro. Let op <strong>FX-kosten</strong> en valutarisico.`);
+  const zonderExit = regels.filter(r => r.soort === 'Koop' && !heeftGetal(r.winstPct) && !heeftGetal(r.verliesPct));
+  if(zonderExit.length) inz.push(`${zonderExit.length} aankoop/aankopen zonder winstdoel of verliesgrens. Zonder exitplan reageer je al snel op emotie.`);
+ }
+ $('#dash-inzichten').innerHTML = inz.map(t => `<li>${t}</li>`).join('');
+
+ // Laatste activiteit
+ const laatste = opTijd(regels).reverse().slice(0,6);
+ $('#dash-activiteit').innerHTML = laatste.length
+  ? '<div class="scroll"><table>'+laatste.map(r => `<tr><td><small>${esc(datumKort(r.datum))}</small><br><span class="badge ${r.soort.toLowerCase()}">${esc(r.soort)}</span> <strong>${esc(r.naam||'—')}</strong>${r.leerdoel?'<br><small>Leerdoel: '+esc(r.leerdoel)+'</small>':''}</td></tr>`).join('')+'</table></div>'
+  : '<p style="color:var(--zacht)">Nog geen activiteit.</p>';
+};
+
+/* ---- Portfolio ---- */
+const PORT_KOLOMMEN = [
+ {k:'naam', t:'Ticker'}, {k:'volledigeNaam', t:'Naam'}, {k:'beurs', t:'Beurs'}, {k:'type', t:'Type'},
+ {k:'n', t:'Aantal'}, {k:'gemiddeldePrijs', t:'Gem. aankoopprijs'}, {k:'koers', t:'Laatste koers'},
+ {k:'waarde', t:'Waarde'}, {k:'papierWinst', t:'Papier W/V'}, {k:'winst', t:'Gerealiseerd'},
+ {k:'div', t:'Dividend'}, {k:'risico', t:'Risico'}, {k:'notitie', t:'Eigen notitie'}
+];
+RENDERERS.portfolio = function renderPortfolio(){
+ const weergave = $('#port-weergave').value;
+ const q = ($('#port-zoek').value || '').toLowerCase();
+ const gefilterd = regels.filter(r => {
+  if(weergave === 'eigen') return isEigen(r);
+  if(weergave === 'demo_all') return r.rekening === 'Demo';
+  if(weergave === 'echt') return r.rekening === 'Echt';
+  return true;
+ });
+ const st = berekenPortefeuille(gefilterd);
+ let rijen = Object.values(st.posities).filter(x => x.n > 1e-9 || x.winst !== 0 || x.div !== 0);
+ if(q) rijen = rijen.filter(x => [x.naam, x.volledigeNaam, x.beurs, x.type].join(' ').toLowerCase().includes(q));
+ const key = portSortering.key, asc = portSortering.asc;
+ rijen.sort((a,b) => {
+  let va = a[key], vb = b[key];
+  if(typeof va === 'string' || typeof vb === 'string'){ va = String(va||'').toLowerCase(); vb = String(vb||'').toLowerCase(); return va < vb ? (asc?-1:1) : va > vb ? (asc?1:-1) : 0; }
+  va = Number(va||0); vb = Number(vb||0); return asc ? va-vb : vb-va;
+ });
+ const kop = PORT_KOLOMMEN.map(c => `<th class="sorteer${c.k===key?(asc?' asc':' desc'):''}" data-k="${c.k}">${c.t}</th>`).join('');
+ const body = rijen.map(x => {
+  const badge = x.eigen ? '<span class="badge eigen">Eigen budget</span>' : (x.rekening === 'Demo' ? '<span class="badge">Buiten budget</span>' : '<span class="badge">Echt</span>');
+  const risico = x.risico ? `<span class="badge">${esc(x.risico)}/5</span>` : '<small>—</small>';
+  return `<tr>
+   <td><strong>${esc(x.naam)}</strong><br>${badge}</td>
+   <td>${esc(x.volledigeNaam||'—')}<br><small>${esc(x.platform)} · ${esc(x.rekening)}</small></td>
+   <td>${esc(x.beurs||'—')}</td>
+   <td>${esc(x.type||'—')}</td>
+   <td>${+x.n.toFixed(6)}</td>
+   <td>${eur(x.gemiddeldePrijs)}</td>
+   <td>${x.koers>0?eur(x.koers):'—'}</td>
+   <td>${eur(x.waarde)}</td>
+   <td>${kleur(x.papierWinst)}<br><small>${x.inleg>0?pct((x.papierWinst/x.inleg)*100):'0,0%'}</small></td>
+   <td>${kleur(x.winst)}</td>
+   <td>${eur(x.div)}</td>
+   <td>${risico}</td>
+   <td><small>${esc(x.notitie||'—')}</small></td>
+  </tr>`;
+ }).join('');
+ $('#port-tabel').innerHTML = rijen.length
+  ? `<table><thead><tr>${kop}</tr></thead><tbody>${body}</tbody></table>`
+  : '<p style="color:var(--zacht)">Nog geen posities in deze selectie. Begin met een Koop.</p>';
+ $('#port-samenvatting').innerHTML = rijen.length
+  ? `<div class="uitlegkader" style="margin-top:12px">Posities: <strong>${rijen.length}</strong> · Belegd: <strong>${eur(st.openInleg)}</strong> · Marktwaarde: <strong>${eur(st.marktWaarde)}</strong> · Papieren resultaat: <strong>${kleur(st.marktWaarde - st.openInleg)}</strong> · Gerealiseerd: <strong>${kleur(st.gerealiseerd)}</strong> · Dividend: <strong>${eur(st.dividend)}</strong></div>`
+  : '';
+};
+
+
+/* ---- Transacties (dagboek, tips, koppelingen) ---- */
+function vulInstrumentSelect(){
+ const sel = $('#f_instrument');
+ const huidig = sel.value;
+ const opties = Object.values(instrumenten).sort((a,b) => a.ticker.localeCompare(b.ticker,'nl'))
+  .map(i => `<option value="${esc(i.ticker)}">${esc(i.ticker)}${i.naam?' — '+esc(i.naam):''}</option>`).join('');
+ sel.innerHTML = '<option value="">— kies of typ hieronder —</option>' + opties;
+ if(instrumenten[huidig]) sel.value = huidig;
+}
+function vulNaamDatalist(){
+ const namen = [...new Set([...Object.keys(BEKENDE_NAMEN), ...Object.keys(instrumenten), ...Object.values(berekenPortefeuille(regels).posities).map(x => x.naam)])];
+ $('#namen').innerHTML = namen.filter(Boolean).map(n => `<option value="${esc(n)}">`).join('');
+}
+function renderLog(){
+ const q = ($('#log-zoek').value || '').toLowerCase();
+ const filter = $('#log-filter').value;
+ const l = opTijd(regels).reverse()
+  .filter(r => {
+   if(filter === 'eigen' && !isEigen(r)) return false;
+   if(filter === 'buiten' && !(r.rekening === 'Demo' && !isEigen(r))) return false;
+   if(filter === 'echt' && r.rekening !== 'Echt') return false;
+   return true;
+  })
+  .filter(r => {
+   if(!q) return true;
+   const verrijkt = {...r, volledigeNaam:volledigeNaam(r), instrumentNaam:(instrumenten[String(r.naam).toUpperCase()]?.naam)||''};
+   return Object.values(verrijkt).join(' ').toLowerCase().includes(q);
+  })
+  .map(r => {
+   const badge = r.rekening === 'Demo' ? (isEigen(r) ? '<span class="badge eigen">Eigen budget</span>' : '<span class="badge">Platform-demo</span>') : '<span class="badge">Echt</span>';
+   const og = orderGegevens(r);
+   let cijfers = '';
+   if(r.soort === 'Dividend'){ cijfers = '€ ' + esc(r.bedrag); }
+   else if(og.stukPrijs > 0 || og.n > 0){
+    cijfers = `${og.n>0?esc(r.aantal)+' × ':''}<strong>${eur(og.stukPrijs)}</strong> / stuk`;
+    if(og.orderBedrag > 0) cijfers += `<br><small>Orderwaarde: ${eur(og.orderBedrag)}</small>`;
+    if(og.c > 0) cijfers += `<br><small>Kosten: ${eur(og.c)}</small>`;
+    if(og.lim !== null && og.lim > 0) cijfers += `<br><small>Limiet: <strong>${eur(og.lim)}</strong> (${eur(og.n*og.lim)})</small>`;
+   }
+   const plan = [];
+   if(r.soort === 'Koop'){
+    if(og.wPct !== null) plan.push(`Winstdoel: <strong>+${pct(og.wPct,2)}</strong>${og.winstDoelBedrag!==null?' (<span class="plus">+'+eur(og.winstDoelBedrag)+'</span> bij '+eur(og.winstKoers)+')':''}`);
+    if(og.vPct !== null) plan.push(`Verliesgrens: <strong>-${pct(Math.abs(og.vPct),2)}</strong>${og.verliesGrensBedrag!==null?' (<span class="min">-'+eur(og.verliesGrensBedrag)+'</span> bij '+eur(og.verliesKoers)+')':''}`);
+   }
+   const evalDelen = [];
+   if(r.soort === 'Verkoop'){
+    if(r.evalHypothese) evalDelen.push('Hypothese juist: <strong>'+esc(r.evalHypothese)+'</strong>');
+    if(r.evalPlan) evalDelen.push('Plan gevolgd: <strong>'+esc(r.evalPlan)+'</strong>');
+    if(r.evalGeluk) evalDelen.push('Geluk: <strong>'+esc(r.evalGeluk)+'</strong>');
+    if(r.evalLes) evalDelen.push('Les: '+esc(r.evalLes));
+   }
+   const meta = [];
+   if(r.leerdoel) meta.push('Leerdoel: '+esc(r.leerdoel));
+   if(r.houdperiode) meta.push('Houdperiode: '+esc(r.houdperiode));
+   const tekstDelen = [...plan, ...meta,
+     r.hypothese ? 'Hypothese: '+esc(r.hypothese) : '',
+     ...evalDelen,
+     r.reden ? esc(r.reden) : '',
+     r.plan ? esc(r.plan) : '',
+     r.terugblik ? esc(r.terugblik) : '',
+     r.tekst ? esc(r.tekst) : '',
+     r.bron ? esc(r.bron) : ''
+    ].filter(Boolean);
+   const naamCel = `<strong>${esc(r.naam)}</strong>${volledigeNaam(r)?'<br><small>'+esc(volledigeNaam(r))+'</small>':''}${r.beurs?'<br><small>Beurs: <b>'+esc(r.beurs)+'</b></small>':''}`;
+   return `<tr><td>${esc(datumKort(r.datum))}</td><td>${esc(r.soort)} ${badge}<br><small>${esc([r.platform,r.order,r.valuta].filter(Boolean).join(', '))}</small>${r.type?'<br><small>'+esc(r.type)+'</small>':''}</td><td>${naamCel}</td><td>${cijfers}</td><td>${tekstDelen.join('<br>')}</td><td><button class="klein" data-w="${r.id}">Wijzig</button> <button class="klein" data-d="${r.id}">Wis</button></td></tr>`;
+  }).join('');
+ $('#log-tabel').innerHTML = l
+  ? `<table><thead><tr><th>Wanneer</th><th>Soort</th><th>Naam</th><th>Cijfers &amp; limieten</th><th>Plan, hypo &amp; evaluatie</th><th></th></tr></thead><tbody>${l}</tbody></table>`
+  : '<p style="color:var(--zacht)">Geen regels in deze selectie.</p>';
+}
+function renderTips(){
+ const q = ($('#tzoek').value || '').toLowerCase();
+ $('#tips-lijst').innerHTML = tips
+  .filter(t => (t.bij+' '+t.tekst+' '+(t.bron||'')).toLowerCase().includes(q))
+  .sort((a,b) => a.bij.localeCompare(b.bij,'nl'))
+  .map(t => `<li><b>${esc(t.bij)}:</b> ${esc(t.tekst)} <small>${esc(t.bron||'')}</small> <button type="button" class="klein" data-t="${esc(t.id)}">Wis</button></li>`).join('') || '<li>Nog geen tips.</li>';
+}
+RENDERERS.transacties = function(){
+ vulInstrumentSelect();
+ vulNaamDatalist();
+ renderLog();
+ renderTips();
+};
+
+/* ---- Instrumenten ---- */
+function instTypeToggle(){
+ const t = $('#inst-type').value;
+ $('#inst-etf').hidden = t !== 'ETF';
+ $('#inst-aandeel').hidden = t !== 'Aandeel';
+}
+function vulInstForm(i){
+ const f = $('#inst-form');
+ if(!f) return;
+ for(const k of ['ticker','naam','beurs','valuta','type','isin','risico','houdperiode','dividendbeleid','replicatie','beheerstijl','ucits','ter','trackingDifference','aum','sector','land','dividendhistorie','notities','bronnen']){
+  if(f[k]) f[k].value = i[k] || '';
+ }
+ $('#inst-verwijder').hidden = !i.ticker;
+ $('#inst-kop').textContent = i.ticker ? ('Profiel: '+i.ticker) : 'Instrumentprofiel';
+ instTypeToggle();
+}
+function leegInstForm(){ instKies=''; vulInstForm({}); $('#inst-kop').textContent='Nieuw instrumentprofiel'; }
+RENDERERS.instrumenten = function renderInstrumenten(){
+ // type-opties
+ if(!$$('#inst-type option').length){
+  $('#inst-type').innerHTML = '<option value="">— kies —</option>' + Object.keys(TYPES).map(t => `<option>${t}</option>`).join('');
+ }
+ // lijst
+ const q = ($('#inst-zoek').value || '').toLowerCase();
+ const posities = berekenPortefeuille(regels).posities;
+ const bezet = new Set(Object.values(posities).filter(x => x.n > 1e-9).map(x => String(x.naam).toUpperCase()));
+ const lijst = Object.values(instrumenten)
+  .filter(i => !q || [i.ticker,i.naam,i.beurs,i.type,i.sector].join(' ').toLowerCase().includes(q))
+  .sort((a,b) => a.ticker.localeCompare(b.ticker,'nl'));
+ $('#inst-lijst').innerHTML = lijst.length
+  ? '<table><thead><tr><th>Ticker</th><th>Naam</th><th>Beurs</th><th>Type</th><th>Valuta</th><th>Risico</th><th>Houdperiode</th><th></th></tr></thead><tbody>'+lijst.map(i => {
+    const inPort = bezet.has(i.ticker);
+    return `<tr><td><strong>${esc(i.ticker)}</strong>${inPort?' <span class="badge eigen">in portefeuille</span>':''}</td><td>${esc(i.naam||'—')}</td><td>${esc(i.beurs||'—')}</td><td>${esc(i.type||'—')}</td><td>${esc(i.valuta||'—')}</td><td>${esc(i.risico||'—')}</td><td>${esc(i.houdperiode||'—')}</td><td><button class="klein" data-inst="${esc(i.ticker)}">Bewerken</button></td></tr>`;
+   }).join('')+'</tbody></table>'
+  : '<p style="color:var(--zacht)">Nog geen instrumenten. Voeg ze toe of leg eerst een transactie vast.</p>';
+ // formulier bijwerken indien een keuze aanwezig
+ if(instKies && instrumenten[instKies]) vulInstForm(instrumenten[instKies]);
+ else if(!instKies) instTypeToggle();
+};
+
+
+/* ---- Platformen ---- */
+function ptoon(){
+ const w = platformen[$('#pkies').value] || [];
+ $('#pvelden').innerHTML = PV.map((t,i) => `<label class="breed">${t}<textarea rows="2">${esc(w[i]||'')}</textarea></label>`).join('');
+}
+function plijst(kies){
+ if(!Object.keys(platformen).length) platformen = JSON.parse(JSON.stringify(DEFAULT_PLATFORM));
+ const o = Object.keys(platformen).map(n => `<option>${esc(n)}</option>`).join('');
+ const fp = $('#f select[name="platform"]');
+ const h = fp ? fp.value : '';
+ $('#pkies').innerHTML = o;
+ if(fp){ fp.innerHTML = o; if(platformen[h]) fp.value = h; }
+ $('#pkies').value = (kies && platformen[kies]) ? kies : Object.keys(platformen)[0];
+ ptoon();
+}
+RENDERERS.platformen = function(){
+ plijst($('#pkies').value);
+};
+
+/* ---- Instellingen ---- */
+RENDERERS.instellingen = function renderInstellingen(){
+ $('#i_eigen').value = String(instellingen.eigenBudget).replace('.', ',');
+ $('#i_platform').value = String(instellingen.platformSaldo).replace('.', ',');
+ const namen = Object.keys(platformen).length ? Object.keys(platformen) : ['Trading 212'];
+ $('#i_broker').innerHTML = namen.map(n => `<option>${esc(n)}</option>`).join('');
+ if(namen.includes(instellingen.standaardBroker)) $('#i_broker').value = instellingen.standaardBroker;
+ $('#i_valuta').value = instellingen.standaardValuta || 'EUR';
+ let gebruik = 0;
+ for(const k of [SLEUTEL, K_BUDGET, K_PLATFORMEN, K_TIPS, K_INSTRUMENTEN]){
+  try { const v = localStorage.getItem(k); if(v) gebruik += v.length; } catch(e){}
+ }
+ $('#app-info').innerHTML = `
+  <tr><th>Versie</th><td>${esc(APP_VERSIE)}</td></tr>
+  <tr><th>Opslagsleutels</th><td><code>${esc(SLEUTEL)}</code>, <code>${esc(K_BUDGET)}</code>, <code>${esc(K_PLATFORMEN)}</code>, <code>${esc(K_TIPS)}</code>, <code>${esc(K_INSTRUMENTEN)}</code></td></tr>
+  <tr><th>Opslaggebruik</th><td>${(gebruik/1024).toFixed(1)} kB van je browseropslag</td></tr>
+  <tr><th>Regels</th><td>${regels.length}</td></tr>
+  <tr><th>Instrumenten</th><td>${Object.keys(instrumenten).length}</td></tr>
+  <tr><th>Platformen</th><td>${Object.keys(platformen).length}</td></tr>
+  <tr><th>Tips</th><td>${tips.length}</td></tr>`;
+ $('#versies').innerHTML = '<table><thead><tr><th>Versie</th><th>Omschrijving</th></tr></thead><tbody>'
+  +'<tr><td><strong>v6.3</strong></td><td>Leeromgeving + dagboek + kennisbank + broker-naslagwerk. Sidebar-navigatie, dashboard, portfolio met sortering, instrumentbibliotheek, Trading 212-kennisbank, leercentrum met niveaus, instellingenpagina. Volledig backwards compatible met v6.2.</td></tr>'
+  +'<tr><td>v6.2</td><td>Logboek met oefenbudget, tips, begrippen, platformen en JSON/CSV-export.</td></tr>'
+  +'</tbody></table>';
+};
+
+/* ---- Leercentrum ---- */
+let lcCat = '';
+function tekenRisico(k){
+ $('#lc-risico').innerHTML = '<table><thead><tr><th>Product</th><th>Risico</th><th>Schommeling</th></tr></thead><tbody>'
+  + [...RISICO].sort((a,b) => a[k]-b[k]).map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')
+  + '</tbody></table>';
+}
+function renderLeercentrum(){
+ if($('#lc-categorieen').dataset.gebouwd !== '1'){
+  $('#lc-categorieen').innerHTML = ['', ...CATS].map(c => `<button data-cat="${esc(c)}"${c===''?' class="active"':''}>${c===''?'Alle categorieën':esc(c)}</button>`).join('');
+  $('#lc-categorieen').dataset.gebouwd = '1';
+ }
+ const q = ($('#lc-zoek').value || '').toLowerCase();
+ const niveau = $('#lc-niveau').value;
+ const lijst = BEGRIPPEN.filter(b => (!lcCat || b.c === lcCat) && (!niveau || b.n === niveau) && (!q || (b.t + ' ' + b.u).toLowerCase().includes(q)))
+  .sort((a,b) => a.t.localeCompare(b.t,'nl'));
+ $('#lc-teller').textContent = `${lijst.length} begrip(pen) getoond`;
+ $('#lc-kaarten').innerHTML = lijst.length ? lijst.map(b => {
+  const nb = b.n === 'Beginner' ? 'niveau-b' : b.n === 'Gevorderd' ? 'niveau-g' : 'niveau-e';
+  return `<div class="know"><h4>${esc(b.t)}</h4><p>${esc(b.u)}</p><div class="meta"><span class="badge">${esc(b.c)}</span><span class="badge ${nb}">${esc(b.n)}</span></div></div>`;
+ }).join('') : '<p style="color:var(--zacht)">Niets gevonden. Pas je zoekterm of filter aan.</p>';
+ tekenRisico(1);
+}
+RENDERERS.leercentrum = renderLeercentrum;
+
+/* ---- Trading 212 kennisbank ---- */
+let kbActief = KB[0].id;
+function renderKB(){
+ if($('#kb-tabs').dataset.gebouwd !== '1'){
+  $('#kb-tabs').innerHTML = KB.map(k => `<button data-kb="${esc(k.id)}">${esc(k.titel)}</button>`).join('');
+  $('#kb-inhoud').innerHTML = KB.map(k => `<div class="card kb-pagina" id="kb-${esc(k.id)}">${k.html}</div>`).join('');
+  $('#kb-tabs').dataset.gebouwd = '1';
+ }
+ $$('#kb-tabs button').forEach(b => b.classList.toggle('active', b.dataset.kb === kbActief));
+ $$('.kb-pagina').forEach(p => p.classList.toggle('active', p.id === 'kb-'+kbActief));
+}
+RENDERERS.trading212 = renderKB;
+
+/* ---- Formulier ---- */
+const FORM = document.getElementById('f');
+// Robuuste veldtoegang: browsers ondersteunen form.<naam> native (legacy named
+// access). Deze shim zorgt dat FORM.<naam> ook werkt waar dat ontbreekt
+// (bijv. in testomgevingen), zonder de rest van de code te wijzigen.
+if(typeof FORM.soort === 'undefined'){
+ for(let i = 0; i < FORM.elements.length; i++){
+  const el = FORM.elements[i];
+  if(el.name && !(el.name in FORM)){
+   const nm = el.name;
+   Object.defineProperty(FORM, nm, {get(){ return FORM.elements.namedItem(nm); }, configurable:true});
+  }
+ }
+}
+function uitlegType(){ $('#tiptekst').textContent = TYPES[FORM.type.value] || 'Kies een type om de kenmerken te zien.'; }
+function velden(){
+ const s = FORM.soort.value;
+ $$('[data-v]').forEach(e => e.hidden = !e.dataset.v.split(' ').includes(s));
+ $('#lbl-eigen-budget').hidden = FORM.rekening.value !== 'Demo';
+ $('#uitleg').textContent = UITLEG[s] || '';
+ $('#ftips').innerHTML = tips.filter(t => t.bij === s).map(t => `<li>${esc(t.tekst)}</li>`).join('');
+ uitlegType();
+ updateLiveCheck();
+}
+function updateLiveCheck(){
+ const box = $('#live-check');
+ const s = FORM.soort.value;
+ if(s !== 'Koop' && s !== 'Verkoop'){ box.innerHTML = ''; return; }
+ const r = Object.fromEntries(new FormData(FORM));
+ const og = orderGegevens(r);
+ const eigen = FORM.rekening.value === 'Demo' && FORM.eigenBudget.checked;
+ const valuta = FORM.valuta.value;
+ const regelsCheck = [];
+ if(og.orderBedrag > 0){
+  const weging = instellingen.eigenBudget > 0 ? (og.totaal/instellingen.eigenBudget)*100 : 0;
+  regelsCheck.push(`Orderwaarde: <strong>${eur(og.orderBedrag)}</strong> (prijs 1 volledig stuk: <strong>${eur(og.stukPrijs)}</strong>)${og.c>0?` · incl. ${eur(og.c)} kosten = <strong>${eur(og.totaal)}</strong>`:''}${eigen?` — <strong>${pct(weging)}</strong> van je ${eur(instellingen.eigenBudget)} oefenbudget.`:''}`);
+  if(og.lim !== null && og.lim > 0) regelsCheck.push(`Ingestelde prijslimiet: <strong>${eur(og.lim)}</strong> per stuk (orderwaarde op limiet: <strong>${eur(og.n*og.lim)}</strong>).`);
+  if(s === 'Koop'){
+   const planDelen = [];
+   if(og.wPct !== null && og.winstDoelBedrag !== null) planDelen.push(`Winstdoel <strong>+${pct(og.wPct,2)}</strong> ≈ <strong class="plus">+${eur(og.winstDoelBedrag)}</strong> (koersdoel ca. ${eur(og.winstKoers)})`);
+   if(og.vPct !== null && og.verliesGrensBedrag !== null) planDelen.push(`Verliesgrens <strong>-${pct(Math.abs(og.vPct),2)}</strong> ≈ <strong class="min">-${eur(og.verliesGrensBedrag)}</strong> (ondergrens ca. ${eur(og.verliesKoers)})`);
+   if(planDelen.length) regelsCheck.push(`Planberekening op ${eur(og.orderBedrag)}: ${planDelen.join(' · ')}.`);
+   else regelsCheck.push(`Tip: vul bij <em>Winstdoel (%)</em> en <em>Verliesgrens (%)</em> je exit-percentages in zodat je direct het bedrag in euro\u2019s ziet.`);
+  }
+  if(og.orderBedrag < 1) regelsCheck.push(`Let op: bij Trading 212 Invest is de minimale handelswaarde voor aandelen en ETF\u2019s <strong>€ 1,00</strong>.`);
+  if(eigen && s === 'Koop' && og.totaal > instellingen.eigenBudget) regelsCheck.push(`Waarschuwing: deze enkele order (${eur(og.totaal)}) is al groter dan je volledige eigen oefenbudget (${eur(instellingen.eigenBudget)}).`);
+ }
+ if(valuta !== 'EUR'){
+  const fx = og.orderBedrag * 0.0015;
+  regelsCheck.push(`Valuta-check (${esc(valuta)}): Trading 212 rekent bij Invest tot <strong>0,15% FX-kosten</strong>${og.orderBedrag>0?` (ca. ${eur(fx)} op deze order)`:''}, tenzij je vooraf valuta wisselde via multivaluta.`);
+ }
+ if(FORM.type.value === 'CFD') regelsCheck.push(`Let op: je hebt <strong>CFD</strong> gekozen. Dit is een risicovol hefboomproduct en hoort niet bij de Invest-rekening.`);
+ box.innerHTML = regelsCheck.length ? `<div class="waarschuwing">${regelsCheck.join('<br>')}</div>` : '';
+}
+let bewerk = null;
+function leeg(){
+ FORM.reset();
+ bewerk = null;
+ FORM.datum.value = nu();
+ FORM.eigenBudget.checked = true;
+ FORM.instrument.value = '';
+ $('#form-kop').textContent = 'Nieuwe regel';
+ velden();
+}
+
+
+function vulBekendeNaam(){
+ const tk = FORM.naam.value.trim().toUpperCase();
+ const i = instrumenten[tk];
+ if(i){
+  if(i.naam && !FORM.volledigeNaam.value) FORM.volledigeNaam.value = i.naam;
+  if(i.beurs && !FORM.beurs.value) FORM.beurs.value = i.beurs;
+  if(i.type && !FORM.type.value) FORM.type.value = i.type;
+  if(i.valuta) FORM.valuta.value = i.valuta;
+ }
+ const match = regels.find(x => x.naam === tk);
+ if(match){
+  if(match.type && !FORM.type.value) FORM.type.value = match.type;
+  if(match.beurs && !FORM.beurs.value) FORM.beurs.value = match.beurs;
+  if(match.volledigeNaam && !FORM.volledigeNaam.value) FORM.volledigeNaam.value = match.volledigeNaam;
+ }
+ if(BEKENDE_NAMEN[tk] && !FORM.volledigeNaam.value) FORM.volledigeNaam.value = BEKENDE_NAMEN[tk];
+ uitlegType(); updateLiveCheck();
+}
+FORM.onsubmit = e => {
+ e.preventDefault();
+ const r = Object.fromEntries(new FormData(FORM));
+ const gekozenInst = String(r.instrument || '').toUpperCase();
+ delete r.instrument;
+ r.naam = String(r.naam || '').trim().toUpperCase();
+ if(!r.naam && gekozenInst) r.naam = gekozenInst;
+ r.instrumentId = gekozenInst || r.naam;
+ if(r.beurs) r.beurs = r.beurs.trim().toUpperCase();
+ if(r.volledigeNaam) r.volledigeNaam = r.volledigeNaam.trim();
+ r.eigenBudget = FORM.rekening.value === 'Demo' && FORM.eigenBudget.checked;
+ $$('[data-v]').forEach(el => { if(el.hidden) el.querySelectorAll('input,textarea,select').forEach(inp => { if(inp.name) r[inp.name] = ''; }); });
+ const nodig = {Koop:['aantal','koers'],Verkoop:['aantal','koers'],Dividend:['bedrag'],Koers:['koers'],Gebeurtenis:[]}[r.soort];
+ if(r.soort !== 'Gebeurtenis' && !r.naam) return meld('Vul de ticker / naam van het aandeel of de ETF in.');
+ if(nodig.some(v => !(getal(r[v]) > 0)) || !(getal(r.kosten) >= 0)) return meld('Vul een geldig getal in bij aantal, koers, bedrag en kosten.');
+ if(r.soort === 'Verkoop'){
+  const bezit = regels.filter(x => sleutelVan(x) === sleutelVan(r) && x.id !== bewerk && x.datum <= r.datum)
+   .reduce((s,x) => s + (x.soort === 'Koop' ? getal(x.aantal) : x.soort === 'Verkoop' ? -getal(x.aantal) : 0), 0);
+  if(getal(r.aantal) > bezit + 1e-9) return meld('Je verkoopt meer dan je op dat moment in dit (sub)account volgens het logboek hebt.');
+ }
+ r.id = bewerk || String(Date.now());
+ regels = regels.filter(x => x.id !== r.id).concat(r);
+ const tk = r.naam;
+ if(tk && !instrumenten[tk]){
+  instrumenten[tk] = normaliseerInstrument({ticker:tk, naam:r.volledigeNaam || BEKENDE_NAMEN[tk] || '', beurs:r.beurs || '', valuta:r.valuta || 'EUR', type:r.type || ''});
+  bewaarInstrumenten();
+ }
+ meld('Opgeslagen.');
+ leeg();
+ bewaarRegels();
+ vulNaamDatalist();
+ vulInstrumentSelect();
+ renderLog();
+};
+FORM.instrument.onchange = () => {
+ const tk = FORM.instrument.value;
+ if(!tk) return;
+ const i = instrumenten[tk];
+ if(!i) return;
+ FORM.naam.value = i.ticker;
+ if(i.naam) FORM.volledigeNaam.value = i.naam;
+ if(i.beurs) FORM.beurs.value = i.beurs;
+ if(i.type) FORM.type.value = i.type;
+ if(i.valuta) FORM.valuta.value = i.valuta;
+ uitlegType(); updateLiveCheck();
+};
+FORM.naam.onchange = vulBekendeNaam;
+FORM.naam.oninput = () => { const tk = FORM.naam.value.trim().toUpperCase(); const i = instrumenten[tk]; if(i && i.naam && !FORM.volledigeNaam.value) FORM.volledigeNaam.value = i.naam; else if(BEKENDE_NAMEN[tk] && !FORM.volledigeNaam.value) FORM.volledigeNaam.value = BEKENDE_NAMEN[tk]; };
+$('#log-tabel').onclick = e => {
+ const ds = e.target.dataset || {};
+ if(ds.d){
+  if(e.target.textContent === 'Wis'){ e.target.textContent = 'Zeker?'; return; }
+  regels = regels.filter(r => r.id !== ds.d); bewaarRegels(); renderLog();
+ }
+ if(ds.w){
+  const r = regels.find(x => x.id === ds.w);
+  if(!r) return;
+  leeg(); bewerk = ds.w;
+  for(const k in r){ if(FORM[k] && FORM[k].type !== 'checkbox') FORM[k].value = r[k]; }
+  FORM.instrument.value = (r.instrumentId && instrumenten[r.instrumentId]) ? r.instrumentId : (instrumenten[r.naam] ? r.naam : '');
+  if(!FORM.volledigeNaam.value && r.naam) FORM.volledigeNaam.value = BEKENDE_NAMEN[String(r.naam).toUpperCase()] || '';
+  FORM.eigenBudget.checked = isEigen(r);
+  $('#form-kop').textContent = 'Regel wijzigen';
+  velden();
+  FORM.scrollIntoView({behavior:'smooth'});
+ }
+};
+FORM.soort.onchange = velden;
+FORM.rekening.onchange = velden;
+FORM.type.onchange = () => { uitlegType(); updateLiveCheck(); };
+FORM.valuta.onchange = updateLiveCheck;
+FORM.eigenBudget.onchange = updateLiveCheck;
+['aantal','koers','kosten','winstPct','verliesPct','limietPrijs'].forEach(n => { FORM[n].oninput = updateLiveCheck; });
+$('#stop').onclick = leeg;
+$('#log-zoek').oninput = renderLog;
+$('#log-filter').onchange = renderLog;
+$('#port-zoek').oninput = () => renderPortfolio();
+$('#port-weergave').onchange = () => renderPortfolio();
+$('#port-tabel').onclick = e => { const k = e.target.dataset.k; if(!k) return; if(portSortering.key === k) portSortering.asc = !portSortering.asc; else { portSortering.key = k; portSortering.asc = true; } renderPortfolio(); };
+$('#tzoek').oninput = renderTips;
+$('#tbij_opslaan').onclick = () => { const tekst = $('#ttekst').value.trim(); if(!tekst) return meld('Typ eerst een tip.'); tips.push({id:'t'+Date.now(), bij:$('#tbij').value, tekst, bron:$('#tbron').value.trim()}); $('#ttekst').value = $('#tbron').value = ''; bewaarTips(); renderTips(); meld('Tip opgeslagen.'); };
+$('#tips-lijst').onclick = e => { const id = e.target.dataset.t; if(!id) return; if(e.target.textContent === 'Wis'){ e.target.textContent = 'Zeker?'; return; } tips = tips.filter(t => t.id !== id); bewaarTips(); renderTips(); };
+FORM.type.onchange = () => { uitlegType(); updateLiveCheck(); };
+
+
+/* ---- Instrumentformulier ---- */
+const INSTFORM = document.getElementById('inst-form');
+INSTFORM.onsubmit = e => {
+ e.preventDefault();
+ const o = Object.fromEntries(new FormData(INSTFORM));
+ o.ticker = String(o.ticker || '').trim().toUpperCase();
+ if(!o.ticker) return meld('Vul een ticker in.');
+ const bestond = !!instrumenten[o.ticker];
+ instrumenten[o.ticker] = normaliseerInstrument(o);
+ bewaarInstrumenten();
+ instKies = o.ticker;
+ meld('Instrumentprofiel ' + (bestond ? 'bijgewerkt' : 'opgeslagen') + '.');
+ renderInstrumenten();
+ vulInstrumentSelect();
+};
+$('#inst-type').onchange = instTypeToggle;
+$('#inst-nieuw').onclick = () => { leegInstForm(); INSTFORM.scrollIntoView({behavior:'smooth'}); };
+$('#inst-wis').onclick = leegInstForm;
+$('#inst-verwijder').onclick = () => {
+ if(!instKies || !instrumenten[instKies]) return;
+ if(!confirm('Profiel '+instKies+' verwijderen? Transacties blijven bestaan.')) return;
+ delete instrumenten[instKies]; bewaarInstrumenten(); meld('Profiel verwijderd.'); leegInstForm(); renderInstrumenten();
+};
+$('#inst-zoek').oninput = () => renderInstrumenten();
+$('#inst-lijst').onclick = e => { const tk = e.target.dataset.inst; if(!tk) return; instKies = tk; renderInstrumenten(); INSTFORM.scrollIntoView({behavior:'smooth'}); };
+
+/* ---- Platformformulier ---- */
+$('#pkies').onchange = ptoon;
+$('#pbewaar').onclick = () => { platformen[$('#pkies').value] = [...$('#pvelden').querySelectorAll('textarea')].map(t => t.value); bewaarPlatformen(); meld('Platform opgeslagen.'); plijst($('#pkies').value); };
+$('#pnieuw').onclick = e => {
+ const b = e.target;
+ if(!$('#pnaam')){ b.insertAdjacentHTML('beforebegin', '<input id="pnaam" placeholder="Naam, dan weer op Nieuw platform" style="width:auto">'); return; }
+ const n = $('#pnaam').value.trim();
+ if(n && !platformen[n]){ platformen[n] = []; bewaarPlatformen(); plijst(n); }
+ $('#pnaam').remove();
+};
+
+/* ---- Instellingen ---- */
+$('#i_opslaan').onclick = () => {
+ const e = getal($('#i_eigen').value), p = getal($('#i_platform').value);
+ if(!(e > 0) || !(p >= 0)) return meld('Vul een geldig positief bedrag in bij eigen oefenbudget.');
+ instellingen.eigenBudget = e;
+ instellingen.platformSaldo = p;
+ instellingen.standaardBroker = $('#i_broker').value;
+ instellingen.standaardValuta = $('#i_valuta').value;
+ bewaarInstellingen();
+ meld('Instellingen opgeslagen.');
+};
+$('#wis-opslag').onclick = () => {
+ if(!confirm('Alle lokaal opgeslagen gegevens wissen (regels, instrumenten, platformen, tips en instellingen)? Dit kan niet ongedaan worden gemaakt.')) return;
+ for(const k of [SLEUTEL, K_BUDGET, K_PLATFORMEN, K_TIPS, K_INSTRUMENTEN]){ try { localStorage.removeItem(k); } catch(err){} }
+ regels = [];
+ instrumenten = {};
+ platformen = JSON.parse(JSON.stringify(DEFAULT_PLATFORM));
+ tips = [];
+ instellingen = {eigenBudget:10, platformSaldo:5000, standaardBroker:'Trading 212', standaardValuta:'EUR'};
+ plijst();
+ const st = $('#wis-status');
+ if(st) st.innerHTML = '<div class="uitlegkader">Alle lokaal opgeslagen gegevens zijn gewist.</div>';
+ meld('LocalStorage gewist.');
+ navigeer(actievePagina);
+};
+
+/* ---- Back-up / export / import ---- */
+function download(naam, tekst){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([tekst], {type:'application/json'})); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
+function backupJson(){ return JSON.stringify({versie:APP_VERSIE, regels, instrumenten, platformen, tips, instellingen}, null, 1); }
+function maakBackup(){ download('logboek-' + nu().slice(0,10) + '.json', backupJson()); meld('Back-up gedownload.'); }
+function exportCsv(){
+ const k = ['datum','soort','naam','volledigeNaam','beurs','type','platform','rekening','eigenBudget','valuta','order','aantal','koers','kosten','bedrag','limietPrijs','winstPct','verliesPct','hypothese','leerdoel','houdperiode','reden','plan','terugblik','evalHypothese','evalPlan','evalGeluk','evalLes','tekst','bron'];
+ const cel = v => { v = String(v ?? ''); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+ download('logboek.csv', '\ufeff' + [k, ...opTijd(regels).map(r => k.map(x => r[x]))].map(rij => rij.map(cel).join(';')).join('\r\n'));
+}
+async function importeer(file){
+ try {
+  const data = JSON.parse(await file.text());
+  const n = Array.isArray(data) ? data : data.regels;
+  if(!Array.isArray(n) || !n.every(r => r && r.id && r.datum && r.soort)) throw new Error('ongeldig');
+  const m = new Map([...regels, ...n.map(normaliseerRegel)].map(r => [r.id, r]));
+  regels = [...m.values()]; mag = true;
+  if(data.instellingen && typeof data.instellingen === 'object'){ instellingen = {...instellingen, ...data.instellingen}; bewaarInstellingen(); }
+  if(data.platformen && typeof data.platformen === 'object'){ platformen = {...platformen, ...data.platformen}; bewaarPlatformen(); }
+  if(data.tips){ tips = [...new Map([...tips, ...data.tips].map(t => [String(t.id).replace(/\W/g,''), {...t, id:String(t.id).replace(/\W/g,'')}])).values()]; bewaarTips(); }
+  if(data.instrumenten && typeof data.instrumenten === 'object'){ for(const [kk,v] of Object.entries(data.instrumenten)) instrumenten[String(kk).toUpperCase()] = normaliseerInstrument(v); bewaarInstrumenten(); }
+  instrumentUitRegels();
+  bewaarRegels();
+  plijst();
+  $('#i_import-status').innerHTML = '<div class="uitlegkader">Gegevens samengevoegd. Regels: ' + regels.length + ', instrumenten: ' + Object.keys(instrumenten).length + '.</div>';
+  meld('Back-up samengevoegd.');
+  navigeer(actievePagina);
+ } catch(x){ meld('Dit is geen geldige back-up.'); $('#i_import-status').innerHTML = '<div class="waarschuwing">Dit bestand kon niet worden gelezen als back-up.</div>'; }
+}
+$('#json').onclick = maakBackup;
+$('#i_json').onclick = maakBackup;
+$('#top-backup').onclick = maakBackup;
+$('#csv').onclick = exportCsv;
+$('#i_csv').onclick = exportCsv;
+$('#imp').onchange = async e => { if(e.target.files[0]) await importeer(e.target.files[0]); e.target.value = ''; };
+$('#i_imp').onchange = async e => { if(e.target.files[0]) await importeer(e.target.files[0]); e.target.value = ''; };
+
+/* ---- Navigatie & overige handlers ---- */
+$('#nav').onclick = e => { const b = e.target.closest('button'); if(!b || !b.dataset.p) return; navigeer(b.dataset.p); };
+document.querySelector('.content').onclick = e => { const b = e.target.closest('[data-ga]'); if(b) navigeer(b.dataset.ga); };
+$('#menu-toggle').onclick = () => { $('#sidebar').classList.toggle('open'); $('#scrim').classList.toggle('toon'); };
+$('#scrim').onclick = () => { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('toon'); };
+$('#lc-zoek').oninput = renderLeercentrum;
+$('#lc-niveau').onchange = renderLeercentrum;
+$('#lc-categorieen').onclick = e => { const b = e.target.closest('button'); if(!b) return; lcCat = b.dataset.cat; $$('#lc-categorieen button').forEach(x => x.classList.toggle('active', x === b)); renderLeercentrum(); };
+$$('[data-s]').forEach(b => b.onclick = () => tekenRisico(+b.dataset.s));
+$('#kb-tabs').onclick = e => { const b = e.target.closest('button'); if(!b || !b.dataset.kb) return; kbActief = b.dataset.kb; renderKB(); };
+
+/* ---- Aliassen voor renderers (buiten RENDERERS aanroepbaar) ---- */
+const renderDashboard = RENDERERS.dashboard;
+const renderPortfolio = RENDERERS.portfolio;
+const renderInstrumenten = RENDERERS.instrumenten;
+const renderInstellingen = RENDERERS.instellingen;
+
+/* ---- Init ---- */
+function init(){
+ try { laad(); } catch(e){ meld('Laden mislukt: '+e.message); }
+ try { migreer(); } catch(e){ /* niet fataal */ }
+ // Selects vullen
+ FORM.type.innerHTML = '<option value="">Kies…</option>' + Object.keys(TYPES).map(t => `<option>${t}</option>`).join('');
+ $('#inst-type').innerHTML = '<option value="">— kies —</option>' + Object.keys(TYPES).map(t => `<option>${t}</option>`).join('');
+ plijst();
+ // Standaardwaarden toepassen
+ const fp = $('#f select[name="platform"]');
+ if(fp && platformen[instellingen.standaardBroker]) fp.value = instellingen.standaardBroker;
+ if(instellingen.standaardValuta) FORM.valuta.value = instellingen.standaardValuta;
+ leeg();
+ navigeer('dashboard');
+}
+init();
+</script>
+</body>
+</html>
+

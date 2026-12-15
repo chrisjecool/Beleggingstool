@@ -1,0 +1,20 @@
+# gitleaks-configuratie (release-audit / geheimenscan)
+#
+# Draaien:
+#   gitleaks detect --no-git -s . -c .gitleaks.toml -v
+#
+# We sluiten alleen mappen uit die geen eigen code/geheimen bevatten: de
+# ontwikkel-dependencies en de (niet-versiebeheerde) brokerdocumentatie.
+# Alle eigen bestanden (HTML, tools, tests, docs) worden volledig gescand.
+
+title = "Beleggingsleeromgeving"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Third-party dependencies en brokerdocumentatie bevatten geen eigen geheimen"
+paths = [
+    '''node_modules''',
+    '''Platformen''',
+]
