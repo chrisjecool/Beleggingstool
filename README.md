@@ -108,6 +108,10 @@ git restore <bestand>          # één bestand terugzetten
 > Let op: staan op deze pc scripts geblokkeerd (*"running scripts is disabled"*), voeg
 > dan `-NoProfile -ExecutionPolicy Bypass` toe, bijv.
 > `powershell -NoProfile -ExecutionPolicy Bypass -File tools\snapshot.ps1 -Message "..."`.
+>
+> **Werkafspraak in dit project:** na **elke wijzigingsronde** wordt automatisch een
+> snapshot gemaakt **en naar de privé remote (`origin`/`main`) gepusht**
+> (`tools/snapshot.ps1` + `git push`).
 
 - **Niet** in de repo: `Platformen/` (auteursrechtelijke brokerdocumentatie),
   `logboek-*.json` (persoonlijke back-ups), `node_modules/`, `_backups/`, `*.bak`,
@@ -128,6 +132,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+907bd83  docs: ExecutionPolicy-hint toegevoegd
 db110d2  chore: README snapshot-lijst geactiveerd
 405b93b  Beleggingsleeromgeving v6.3 - leeromgeving + kennisbank + privacy/security (local-first, self-contained)
 ```
