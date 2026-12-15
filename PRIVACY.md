@@ -7,8 +7,8 @@ tekst staat in de app onder **Instellingen → Privacy & veiligheid**.
 
 - **Geen cookies, geen analytics, geen tracking en geen advertenties.**
 - **Al je gegevens blijven in je eigen browser** (LocalStorage, geen cookies).
-- **De app stuurt niets naar buiten.** Er zijn geen externe verzoeken; het is één
-  zelfstandig HTML-bestand dat volledig offline werkt.
+- **De app stuurt niets naar buiten.** Er zijn geen externe verzoeken; het is een
+  statische web-app (`index.html` + eigen CSS/JS) die volledig offline werkt.
 - **De verantwoordelijke**: [TODO-OWNER: naam/e-mail van de eigenaar] — dit is een
   persoonlijk, niet-commercieel oefentooltje.
 

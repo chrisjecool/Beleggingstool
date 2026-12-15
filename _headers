@@ -1,21 +1,17 @@
 # Security headers voor Netlify én Cloudflare Pages (beide ondersteunen dit "_headers"-formaat).
 # Vercel gebruikt dezelfde waarden in vercel.json (zie SECURITY.md).
 #
-# BELANGRIJK: de app is één zelfstandig HTML-bestand met INGEBEDDE CSS en JavaScript.
-# Daardoor is 'unsafe-inline' nodig voor zowel script-src als style-src (er zijn geen
-# losse .js/.css-bestanden). Alle overige richtlijnen staan zo streng mogelijk:
-# geen externe hosts, geen fetch/XHR, geen objecten/frames. Dit is een bewuste,
-# gedocumenteerde versoepeling (zie SECURITY.md §4).
+# Sinds v6.3.1 is de app opgesplitst in index.html + css/styles.css + js/app.js.
+# Daardoor kan de CSP STRIKT zijn: geen 'unsafe-inline' (geen inline <style>/<script>
+# en geen inline style-attributen). Er zijn geen externe hosts en geen fetch/XHR.
 #
-# Dezelfde CSP staat ook als <meta http-equiv="Content-Security-Policy"> in het
-# HTML-bestand zelf, zodat de bescherming óók geldt als je het bestand lokaal
-# (file://) opent zonder host.
+# Dezelfde CSP staat ook als <meta http-equiv="Content-Security-Policy"> in index.html.
 #
 # LET OP: deze CSP is nog NIET live geverifieerd op een host. Controleer na deploy
 # met securityheaders.com en Mozilla Observatory.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: geolocation=(), camera=(), microphone=(), usb=(), payment=()
@@ -26,3 +22,10 @@
 # HTML heeft geen content-hashed bestandsnaam; altijd opnieuw controleren.
 /*.html
   Cache-Control: no-cache
+
+# Ook css/js: geen content-hashed namen → forceer revalidatie (geen stale fix).
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate

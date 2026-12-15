@@ -3,13 +3,32 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.3.1] — 2026-12-15
+
+### Gewijzigd — opgesplitst in losse bestanden + strikte CSP
+
+- **Opgesplitst** van één HTML-bestand naar **`index.html` + `css/styles.css` +
+  `js/app.js`** (beter onderhoudbaar, zoals het iRacing-project).
+- **Strikte Content-Security-Policy zonder `'unsafe-inline'`**: alle 47 inline
+  `style="..."`-attributen zijn vervangen door utility-klassen in `css/styles.css`;
+  CSS en JS staan nu extern. Dezelfde strikte CSP staat in `_headers` én als `<meta>`.
+- **Tests bijgewerkt** (`tests/security.test.mjs`, `tests/smoke.test.mjs`) om de nieuwe
+  structuur en de strikte CSP te bewaken; de smoke-test laadt `index.html` op een
+  http-origin met de identieke css/js.
+- Documentatie bijgewerkt: `README`, `SECURITY`, `TECHNISCH_ONTWERP`,
+  `ARCHITECTURE_DECISIONS` (ADR-008 herzien), `CREDITS`, `PRIVACY`, `MIGRATIE`.
+- **Werkafspraak** vastgelegd: na elke wijziging automatisch een snapshot + push naar de
+  privé remote (`origin`/`main`).
+- De single-file `beleggingslogboek_v6_3.html` is verwijderd;
+  `beleggingslogboek_v6_2.html` blijft als oude versie.
+
 ## [6.3] — 2026-12-15
 
 ### Toegevoegd — leeromgeving, dagboek, kennisbank en privacy/security
 
 - **Beleggingsleeromgeving (v6.3)** — refactor van het logboek naar leeromgeving +
-  handelsdagboek + kennisbank + broker-naslagwerk, in één zelfstandig HTML-bestand.
-  Zie `beleggingslogboek_v6_3.html`, `FUNCTIONEEL_ONTWERP.md`, `TECHNISCH_ONTWERP.md`,
+  handelsdagboek + kennisbank + broker-naslagwerk (in v6.3.1 opgesplitst in losse bestanden).
+  Zie `index.html`, `FUNCTIONEEL_ONTWERP.md`, `TECHNISCH_ONTWERP.md`,
   `DOMEINMODEL.md` en `MIGRATIE_V6_2_NAAR_V6_3.md`.
 - **Nieuwe structuur:** sidebar met Dashboard, Portfolio, Transacties, Instrumenten,
   Trading 212, Leercentrum, Platformen, Instellingen.
@@ -21,8 +40,8 @@ Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 
 ### Privacy & security (afgestemd op de iRacing-richtlijnen)
 
-- **CSP** toegevoegd als `<meta>` in het HTML-bestand én in `_headers`
-  (met gedocumenteerde `'unsafe-inline'`-uitzondering voor de single-file opzet).
+- **CSP** toegevoegd als `<meta>` én in `_headers`. In v6.3.1 vervangen door een
+  **strikte** CSP zonder `'unsafe-inline'` (zie de v6.3.1-sectie hierboven).
 - **In-app paneel** *Instellingen → Privacy & veiligheid*, inclusief
   **LocalStorage wissen**-knop.
 - Nieuwe bestanden: `SECURITY.md`, `PRIVACY.md`, `CREDITS.md`, `_headers`,

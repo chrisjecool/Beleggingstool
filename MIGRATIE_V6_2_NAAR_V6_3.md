@@ -1,6 +1,6 @@
 # Migratie v6.2 → v6.3
 
-Dit document beschrijft hoe bestaande gebruikers **zonder dataverlies** overstappen van `beleggingslogboek_v6_2.html` naar `beleggingslogboek_v6_3.html`.
+Dit document beschrijft hoe bestaande gebruikers **zonder dataverlies** overstappen van `beleggingslogboek_v6_2.html` naar de huidige versie (`index.html` + `css/styles.css` + `js/app.js`).
 
 De migratie is **automatisch** en **niet-destructief**.
 
@@ -85,7 +85,7 @@ Na de upgrade expliciet controleren:
 ## 7. Handmatige overstap (aanbevolen werkwijze)
 
 1. Open v6.2 → **Back-up maken** (.json). Bewaar dit bestand veilig.
-2. Open `beleggingslogboek_v6_3.html`.
+2. Open `index.html`.
 3. Controleer dat je bestaande regels al zichtbaar zijn (localStorage-migratie).
 4. Maak in v6.3 een **nieuwe back-up** (nu inclusief instrumenten).
 5. Verrijk naar wens de **Instrumentbibliotheek** (TER, replicatie, sector, enz.).

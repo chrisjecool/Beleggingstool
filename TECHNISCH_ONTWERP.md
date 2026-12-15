@@ -6,7 +6,7 @@ Dit document beschrijft **hoe** de applicatie is gebouwd. Voor het *wat* zie `FU
 
 ## 1. Uitgangspunten
 
-- **Eén bestand:** `beleggingslogboek_v6_3.html` met ingebedde CSS (`<style>`) en JavaScript (`<script>`).
+- **Statische bestandsset:** `index.html` + `css/styles.css` + `js/app.js` (sinds v6.3.1; geen build-stap).
 - **Geen build-stap, geen frameworks, geen externe bronnen.** Vanilla ES2020 in de browser.
 - **Local-first:** werkt volledig offline. Enige opslag is `localStorage`.
 - **Backwards compatible:** dezelfde opslagsleutels als v6.2 blijven in gebruik.
@@ -16,32 +16,29 @@ Dit document beschrijft **hoe** de applicatie is gebouwd. Voor het *wat* zie `FU
 ## 2. Bestandsopbouw
 
 ```
+index.html                # structuur + meta (strikte CSP); verwijst naar css/js
+css/styles.css            # alle opmaak + utility-klassen (geen inline styles)
+js/app.js                 # alle applicatielogica (klassiek script, geen modules)
+
+index.html (schets):
 <!doctype html>
 <html lang="nl">
 <head>
   <meta charset/viewport>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; ...">
   <title>
-  <style> ... CSS met CSS-variabelen (light/dark) ... </style>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <div class="app">
     <aside class="sidebar"> ... navigatie ... </aside>
     <div class="main">
       <header class="topbar"> ... paginatitel + acties ... </header>
-      <div class="content">
-        <section id="page-dashboard"  class="page"> ... </section>
-        <section id="page-portfolio"  class="page" hidden> ... </section>
-        <section id="page-transacties" class="page" hidden> ... </section>
-        <section id="page-instrumenten" class="page" hidden> ... </section>
-        <section id="page-trading212" class="page" hidden> ... </section>
-        <section id="page-leercentrum" class="page" hidden> ... </section>
-        <section id="page-platformen" class="page" hidden> ... </section>
-        <section id="page-instellingen" class="page" hidden> ... </section>
-      </div>
+      <div class="content"> ... 8 <section class="page"> ... </div>
     </div>
   </div>
   <div id="melding" role="status"> ... toast ... </div>
-  <script> ... applicatielogica ... </script>
+  <script src="js/app.js"></script>
 </body>
 </html>
 ```

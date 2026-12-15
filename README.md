@@ -2,20 +2,20 @@
 
 Een **persoonlijke beleggingsleeromgeving, handelsdagboek, kennisbank en broker-naslagwerk** voor beginnende beleggers die leren werken met **Trading 212 Invest**.
 
-De applicatie draait **volledig lokaal in de browser**: één HTML-bestand met ingebedde CSS en JavaScript. Geen backend, geen frameworks, geen afhankelijkheden, geen internetverbinding nodig.
+De applicatie draait **volledig lokaal in de browser**: een kleine statische bestandsset (`index.html` + `css/styles.css` + `js/app.js`), geopend via `index.html`. Geen backend, geen frameworks, geen runtime-afhankelijkheden en geen internetverbinding nodig.
 
 ---
 
 ## Snel starten
 
-1. Open `beleggingslogboek_v6_3.html` in een moderne browser (Chrome, Edge, Firefox).
+1. Open `index.html` in een moderne browser (Chrome, Edge, Firefox).
 2. Ga naar **Instellingen** of **Dashboard** en stel je **eigen oefenbudget** en **platform-oefensaldo** in.
 3. Leg je eerste transactie vast via **Transacties**.
 4. Bekijk je voortgang in **Dashboard** en **Portfolio**.
 5. Leer bij via **Trading212** (kennisbank) en **Leercentrum** (begrippen en uitleg).
 6. Maak regelmatig een **back-up** (.json) via **Instellingen**.
 
-> Tip: bewaar een kopie van dit HTML-bestand én je laatste JSON-back-up op een veilige plek (bijv. in deze map).
+> Tip: bewaar een kopie van de map (`index.html` + `css/` + `js/`) én je laatste JSON-back-up op een veilige plek.
 
 ---
 
@@ -24,7 +24,7 @@ De applicatie draait **volledig lokaal in de browser**: één HTML-bestand met i
 | Versie | Bestand | Omschrijving |
 |--------|---------|--------------|
 | v6.2 | `beleggingslogboek_v6_2.html` | Logboek met oefenbudget, tips, begrippen, platformen |
-| v6.3 | `beleggingslogboek_v6_3.html` | Leeromgeving + handelsdagboek + kennisbank + broker-naslagwerk (huidige versie) |
+| v6.3 | `index.html` + `css/` + `js/` | Leeromgeving + handelsdagboek + kennisbank + broker-naslagwerk (huidige versie; sinds v6.3.1 opgesplitst) |
 
 ---
 
@@ -48,7 +48,9 @@ De applicatie draait **volledig lokaal in de browser**: één HTML-bestand met i
 ```
 Beleggingstool/
 ├── beleggingslogboek_v6_2.html      Oude versie (blijft werken)
-├── beleggingslogboek_v6_3.html      Huidige versie (leeromgeving, self-contained)
+├── index.html                       Huidige versie — startpunt (strikte CSP)
+├── css/styles.css                   Opmaak (v6.3.1)
+├── js/app.js                        Applicatielogica (v6.3.1)
 ├── README.md                        Dit bestand
 ├── CHANGELOG.md                     Wijzigingen per versie
 ├── SECURITY.md                      Release-audit (scans, CSP, risico's)
@@ -132,6 +134,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging
 907bd83  docs: ExecutionPolicy-hint toegevoegd
 db110d2  chore: README snapshot-lijst geactiveerd
 405b93b  Beleggingsleeromgeving v6.3 - leeromgeving + kennisbank + privacy/security (local-first, self-contained)
@@ -159,7 +162,7 @@ in `vercel.json`). Zie `SECURITY.md` §4 voor de controlelijst.
 
 ## Publiceren & privacy
 
-- De **site** bestaat uit slechts het HTML-bestand; er staan **geen** e-mailadressen,
+- De **site** bestaat uit `index.html` + `css/` + `js/`; er staan **geen** e-mailadressen,
   API-keys of tokens in.
 - De **git-geschiedenis** bevat per commit een auteur + e-mail. Met de neutrale
   identiteit (zie boven) staat daar geen persoonlijk adres in. **Houd de remote

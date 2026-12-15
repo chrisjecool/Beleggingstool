@@ -1,8 +1,8 @@
 # Credits & herkomst
 
-De Beleggingsleeromgeving is **één zelfstandig HTML-bestand** zonder externe
-afhankelijkheden. Er worden **geen** third-party libraries, webfonts of
-afbeeldingen meegeleverd.
+De Beleggingsleeromgeving is een **statische web-app** (`index.html` + eigen
+`css/styles.css` + `js/app.js`) zonder externe afhankelijkheden. Er worden **geen**
+third-party libraries, webfonts of afbeeldingen meegeleverd.
 
 ## Techniek
 

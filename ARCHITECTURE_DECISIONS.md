@@ -25,12 +25,12 @@ Elke ADR beschrijft een besluit, de context, de keuze en de gevolgen. Formaat: *
 
 **Context.** Een backend zou synchronisatie en multi-device mogelijk maken, maar voegt hosting, onderhoud, beveiliging en kosten toe. De doelgroep is één beginnende belegger die lokaal oefent.
 
-**Besluit.** Geen backend. De applicatie is een statisch HTML-bestand.
+**Besluit.** Geen backend. De applicatie is een statische set bestanden (HTML/CSS/JS).
 
 **Status.** Geaccepteerd.
 
 **Gevolgen.**
-- (+) Eén bestand, overal te openen zonder installatie.
+- (+) Statische bestanden, overal te openen zonder installatie.
 - (+) Geen beveiligingsrisico's rond een server met persoonlijke financiële data.
 - (−) Geen cross-device synchronisatie (bewust geaccepteerd; de gebruiker beheert back-ups).
 
@@ -40,7 +40,7 @@ Elke ADR beschrijft een besluit, de context, de keuze en de gevolgen. Formaat: *
 
 **Context.** Frameworks (React/Vue) brengen een build-stap, afhankelijkheden en update-risico's mee. Het bestand moet jaren later nog werken, ook offline.
 
-**Besluit.** Vanilla HTML/CSS/JavaScript, in één bestand, met imperatieve rendering (`innerHTML` + event delegation).
+**Besluit.** Vanilla HTML/CSS/JavaScript (losse bestanden: `index.html`, `css/styles.css`, `js/app.js`), met imperatieve rendering (`innerHTML` + event delegation).
 
 **Status.** Geaccepteerd (voortgezet vanuit v6.2).
 
@@ -79,7 +79,7 @@ Elke ADR beschrijft een besluit, de context, de keuze en de gevolgen. Formaat: *
 **Gevolgen.**
 - (+) De gebruiker leert terwijl hij logt; betere beslissingen.
 - (+) Leerdoelen maken leren meetbaar (dashboard).
-- (−) Meer content in het bestand (acceptabel: het blijft één bestand).
+- (−) Meer content in de app (acceptabel: statische, lokale bestanden).
 
 ---
 
@@ -118,18 +118,24 @@ Elke ADR beschrijft een besluit, de context, de keuze en de gevolgen. Formaat: *
 
 ---
 
-## ADR-008 — Eén zelfstandig HTML-bestand
+## ADR-008 — Losse bestanden (HTML + CSS + JS) met strikte CSP
 
-**Context.** Distributie en gebruik moeten zo simpel mogelijk zijn: dubbelklikken en klaar.
+**Context.** In v6.3.0 zat alles in één bestand. Dat is draagbaar, maar vereist
+`'unsafe-inline'` in de CSP (inline `<style>`/`<script>` én inline `style`-attributen).
+Voor een privacy-/security-first project weegt een strikte CSP zwaarder.
 
-**Besluit.** CSS en JS blijven **ingebed** in het ene HTML-bestand. Geen losse `.css`/`.js`-bestanden, geen externe URL's, geen web-fonts.
+**Besluit.** Splitsen in `index.html` + `css/styles.css` + `js/app.js`: géén inline
+CSS/JS en géén inline `style`-attributen meer, geen externe URL's, geen web-fonts en
+geen frameworks. Dit **vervangt** het eerdere "één bestand"-besluit (v6.3.0).
 
-**Status.** Geaccepteerd (voortgezet vanuit v6.2).
+**Status.** Geaccepteerd (gewijzigd in v6.3.1).
 
 **Gevolgen.**
-- (+) Verplaatsbaar als één bestand; werkt vanaf USB, netwerkschijf of lokaal.
-- (+) Geen laadproblemen met relatieve paden.
-- (−) Groter bestand; minder makkelijk te splitsen in teamverband (niet relevant voor één gebruiker).
+- (+) Strikte CSP zonder `'unsafe-inline'` → betere XSS-wering (zie `SECURITY.md` §4).
+- (+) Beter onderhoudbaar (editor-ondersteuning, scheiding van concerns).
+- (−) Distributie is nu een mapje in plaats van één bestand. De app blijft volledig
+  offline werken; `index.html` verwijst relatief naar `css/` en `js/`, dus ook via
+  `file://` (dubbelklik) werkt het.
 
 ---
 

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Persoonlijke beleggingsleeromgeving, handelsdagboek en kennisbank voor Trading 212 Invest. Volledig offline, geen tracking, geen externe verzoeken.">
+<title>Beleggingsleeromgeving v6.3</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>Beleggingsleeromgeving</h1>
+      <small>Trading 212 Invest · oefenen &amp; leren · v6.3</small>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-p="dashboard"><span class="ico">📊</span> Dashboard</button>
+      <button data-p="portfolio"><span class="ico">📁</span> Portfolio</button>
+      <button data-p="transacties"><span class="ico">📝</span> Transacties</button>
+      <button data-p="instrumenten"><span class="ico">🔖</span> Instrumenten</button>
+      <button data-p="trading212"><span class="ico">🏦</span> Trading 212</button>
+      <button data-p="leercentrum"><span class="ico">🎓</span> Leercentrum</button>
+      <button data-p="platformen"><span class="ico">🧭</span> Platformen</button>
+      <button data-p="instellingen"><span class="ico">⚙️</span> Instellingen</button>
+    </nav>
+    <div class="sidebar-foot">
+      Alles blijft lokaal in deze browser.<br>Maak regelmatig een JSON-back-up.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      <div class="titles">
+        <h2 id="pagina-titel">Dashboard</h2>
+        <div class="sub" id="pagina-sub">Overzicht van je oefenbudget, portefeuille en voortgang</div>
+      </div>
+      <button class="klein" id="top-backup" title="JSON-back-up maken">⬇ Back-up</button>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page" id="page-dashboard">
+        <div class="cards" id="dash-kaarten"></div>
+        <div id="dash-waarschuwing"></div>
+
+        <div class="grid2 u-mt16">
+          <div class="card u-m0">
+            <h3>Belangrijkste inzichten</h3>
+            <ul class="inzichten" id="dash-inzichten"></ul>
+          </div>
+          <div class="card u-m0">
+            <h3>Laatste activiteit</h3>
+            <div id="dash-activiteit"></div>
+          </div>
+        </div>
+
+        <div class="card u-mt16">
+          <h3>Snel starten</h3>
+          <div class="rij u-mt0">
+            <button class="hoofd" data-ga="transacties">➕ Nieuwe transactie</button>
+            <button data-ga="instrumenten">🔖 Instrument toevoegen</button>
+            <button data-ga="trading212">🏦 Trading 212 naslag</button>
+            <button data-ga="leercentrum">🎓 Leren (begrippen)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PORTFOLIO ============ -->
+      <section class="page" id="page-portfolio" hidden>
+        <div class="uitlegkader">
+          <p>Overzicht van je posities op basis van je vastgelegde regels. Klik op een kolomkop om te sorteren. Posities worden per <strong>platform + rekening + budget</strong> apart gehouden.</p>
+        </div>
+        <div class="filter-balk u-mt12">
+          <label>Weergave
+            <select id="port-weergave">
+              <option value="eigen">Alleen eigen oefenbudget (Demo)</option>
+              <option value="demo_all">Alle Demo-regels (incl. buiten oefenbudget)</option>
+              <option value="echt">Alleen Echt geld</option>
+              <option value="alles">Alles gecombineerd</option>
+            </select>
+          </label>
+          <label>Zoeken
+            <input id="port-zoek" placeholder="Zoek ticker, naam, beurs of type">
+          </label>
+        </div>
+        <div class="scroll" id="port-tabel"></div>
+        <div id="port-samenvatting"></div>
+      </section>
+
+      <!-- ============ TRANSACTIES ============ -->
+      <section class="page" id="page-transacties" hidden>
+        <div class="card">
+          <h3 id="form-kop">Nieuwe regel</h3>
+          <div class="uitlegkader">
+            <p>Leg een handeling vast <strong>vóór</strong> of direct na uitvoering. Kies eerst een <em>Instrument</em> uit je bibliotheek, dan worden ticker, naam, beurs, type en valuta automatisch ingevuld. Vul je <em>hypothese</em> (waarom), <em>leerdoel</em> en <em>houdperiode</em> in — dat maakt van een order een leermoment.</p>
+          </div>
+          <form id="f">
+            <div class="velden u-mt12">
+              <label>Soort
+                <select name="soort"><option>Koop</option><option>Verkoop</option><option>Dividend</option><option>Koers</option><option>Gebeurtenis</option></select>
+                <span class="veld-uitleg">Koop/Verkoop van een product, Dividend-uitkering, Koersmeting of een Gebeurtenis.</span>
+              </label>
+              <label>Datum en tijd
+                <input type="datetime-local" name="datum" required>
+                <span class="veld-uitleg">Moment van de transactie (bepaalt de volgorde).</span>
+              </label>
+              <label data-v="Koop Verkoop Dividend Koers">Instrument (uit bibliotheek)
+                <select name="instrument" id="f_instrument"><option value="">— kies of typ hieronder —</option></select>
+                <span class="veld-uitleg">Kies een profiel; de velden hieronder worden automatisch gevuld.</span>
+              </label>
+              <label>Ticker / symbool
+                <input name="naam" list="namen" placeholder="bijv. NVDA of VWCE">
+                <span class="veld-uitleg">Korte beurscode; eerdere tickers verschijnen automatisch.</span>
+              </label>
+              <label data-v="Koop Verkoop Dividend Koers">Volledige naam van aandeel / ETF
+                <input name="volledigeNaam" placeholder="bijv. Nvidia of Vanguard FTSE All-World (Acc)">
+                <span class="veld-uitleg">Volledige naam van het bedrijf of fonds.</span>
+              </label>
+              <label data-v="Koop Verkoop Dividend Koers">Beurs (MIC / code)
+                <input name="beurs" list="beurzen" placeholder="bijv. XETR, NASDAQ, XAMS">
+                <span class="veld-uitleg">Handelsbeurs, zoals XETR (Xetra).</span>
+              </label>
+              <div data-v="Koop Verkoop Dividend Koers">
+                <span class="tip"><label class="u-inline" for="type">Type</label><button type="button" aria-label="Uitleg over het gekozen type">?</button><span class="tiptekst" id="tiptekst"></span></span>
+                <select id="type" name="type"></select>
+                <span class="veld-uitleg">Productcategorie (Aandeel, ETF, …). Klik op ? voor kenmerken.</span>
+              </div>
+              <label>Platform
+                <select name="platform"></select>
+                <span class="veld-uitleg">Broker/platform (te beheren onder Platformen).</span>
+              </label>
+              <label>Rekening
+                <select name="rekening"><option>Demo</option><option>Echt</option></select>
+                <span class="veld-uitleg"><strong>Demo</strong> = oefengeld; <strong>Echt</strong> = echt geld.</span>
+              </label>
+              <div id="lbl-eigen-budget" class="breed">
+                <label class="check-rij"><input type="checkbox" name="eigenBudget" checked>
+                  <span><strong>Onderdeel van eigen oefenbudget</strong> — aangevinkt: telt mee voor je oefenbudget én het platformsaldo. Uitgevinkt: telt alleen mee in het platform-oefensaldo.</span>
+                </label>
+              </div>
+              <label data-v="Koop Verkoop Dividend">Valuta van instrument
+                <select name="valuta"><option value="EUR">EUR (geen FX-kosten)</option><option value="USD">USD (let op FX / multivaluta)</option><option value="GBP">GBP (let op FX / VK-zegelrecht)</option><option value="Overig">Overige valuta</option></select>
+                <span class="veld-uitleg">Buiten EUR kan bij Invest tot 0,15% FX-kosten geven (multivaluta verlaagt dit).</span>
+              </label>
+              <label data-v="Koop Verkoop">Ordertype
+                <select name="order"><option>Marktorder</option><option>Limietorder</option><option>Stoporder</option><option>Stop-limietorder</option></select>
+                <span class="veld-uitleg">Markt = tegen actuele koers; Limiet = alleen tegen jouw grenskoers of beter.</span>
+              </label>
+            </div>
+            <div class="velden u-mt12">
+              <label data-v="Koop Verkoop">Aantal (mag een deel zijn)
+                <input name="aantal" inputmode="decimal" placeholder="bijv. 0,0169">
+                <span class="veld-uitleg">Aantal stuks of fractie; punt of komma mag.</span>
+              </label>
+              <label data-v="Koop Verkoop Koers">Koers per stuk / orderprijs in €
+                <input name="koers" inputmode="decimal" placeholder="bijv. 118,19">
+                <span class="veld-uitleg">Prijs per heel stuk in euro's op het moment van de regel.</span>
+              </label>
+              <label data-v="Koop Verkoop">Kosten in € (incl. FX / heffingen)
+                <input name="kosten" inputmode="decimal" placeholder="0">
+                <span class="veld-uitleg">Transactie-, FX- of overige kosten in euro's (0 indien n.v.t.).</span>
+              </label>
+              <label data-v="Dividend">Ontvangen bedrag in €
+                <input name="bedrag" inputmode="decimal">
+                <span class="veld-uitleg">Netto of bruto ontvangen dividenduitkering in euro's.</span>
+              </label>
+              <label data-v="Koop">Winstdoel (%) bij verkoop
+                <input name="winstPct" inputmode="decimal" placeholder="bijv. 3">
+                <span class="veld-uitleg">Bij welk percentage koerswinst wil je verkopen?</span>
+              </label>
+              <label data-v="Koop">Verliesgrens (%) bij verkoop
+                <input name="verliesPct" inputmode="decimal" placeholder="bijv. 3">
+                <span class="veld-uitleg">Bij welk percentage koersdaling grijp je in?</span>
+              </label>
+              <label data-v="Koop">Ingestelde koerslimiet / orderlimiet in €
+                <input name="limietPrijs" inputmode="decimal" placeholder="optioneel, bijv. 118,19">
+                <span class="veld-uitleg">Optioneel: limietprijs in €; leeg = koers gebruiken.</span>
+              </label>
+              <label data-v="Koop Verkoop">Verwachte houdperiode
+                <select name="houdperiode"><option value="">— kies —</option><option>1 dag</option><option>1 week</option><option>1 maand</option><option>3 maanden</option><option>1 jaar</option><option>5 jaar</option><option>Onbekend</option></select>
+                <span class="veld-uitleg">Hoe lang denk je dit aan te houden? Helpt bij het kiezen van je ordertype.</span>
+              </label>
+              <label data-v="Koop Verkoop">Leerdoel
+                <select name="leerdoel"><option value="">— kies —</option><option>Ordertype leren</option><option>ETF leren begrijpen</option><option>Valutarisico ervaren</option><option>Koersschommelingen volgen</option><option>Dividend onderzoeken</option><option>Eigen keuze</option></select>
+                <span class="veld-uitleg">Wat wil je met deze transactie leren? Het dashboard telt afgeronde leerdoelen.</span>
+              </label>
+              <label class="breed" data-v="Koop">Hypothese — waarom verwacht ik dat deze investering succesvol wordt?
+                <textarea name="hypothese" rows="2" placeholder="bijv. Het bedrijf groeit en de koers is nu relatief laag t.o.v. de sector."></textarea>
+                <span class="veld-uitleg">Schrijf vóór de aankoop op waarom je denkt dat dit werkt. Achteraf toets je of je gelijk had.</span>
+              </label>
+              <label class="breed" data-v="Koop Verkoop">Waarom doe ik dit? (wat test ik met deze order?)
+                <textarea name="reden" rows="2"></textarea>
+                <span class="veld-uitleg">Leg kort je beweegreden of leerdoel vast vóór je opslaat.</span>
+              </label>
+              <label class="breed" data-v="Koop">Verwachtingen &amp; exit-toelichting (hoe en wanneer voer ik mijn plan uit?)
+                <textarea name="plan" rows="2"></textarea>
+                <span class="veld-uitleg">Wat verwacht je en hoe houd je je winstdoel en verliesgrens in de gaten?</span>
+              </label>
+            </div>
+            <div class="velden u-mt12">
+              <div class="breed" data-v="Verkoop">
+                <div class="uitlegkader u-mt0">
+                  <p><strong>Evaluatie bij verkoop.</strong> Kijk eerlijk terug: was je hypothese juist, hield je je aan je plan, en speelde geluk een rol? Zo word je een betere belegger.</p>
+                </div>
+              </div>
+              <label data-v="Verkoop">Was de hypothese juist?
+                <select name="evalHypothese"><option value="">— kies —</option><option>Ja</option><option>Nee</option><option>Gedeeltelijk</option></select>
+              </label>
+              <label data-v="Verkoop">Plan gevolgd?
+                <select name="evalPlan"><option value="">— kies —</option><option>Ja</option><option>Nee</option></select>
+              </label>
+              <label data-v="Verkoop">Speelde geluk mee?
+                <select name="evalGeluk"><option value="">— kies —</option><option>Ja</option><option>Nee</option></select>
+              </label>
+              <label class="breed" data-v="Verkoop">Belangrijkste les
+                <textarea name="evalLes" rows="2" placeholder="bijv. Ik verkocht te vroeg; volgende keer wacht ik mijn winstdoel af."></textarea>
+              </label>
+              <label class="breed" data-v="Verkoop">Terugblik: klopte mijn reden, of had ik geluk of pech?
+                <textarea name="terugblik" rows="2"></textarea>
+                <span class="veld-uitleg">Evalueer of je analyse klopte of dat toeval/ruis de doorslag gaf.</span>
+              </label>
+              <label class="breed" data-v="Gebeurtenis">Wat gebeurde er?
+                <textarea name="tekst" rows="2"></textarea>
+                <span class="veld-uitleg">Beschrijf het nieuws, cijfers of marktvoorval dat je wilt onthouden.</span>
+              </label>
+              <label class="breed">Bron (link of naam)
+                <input name="bron">
+                <span class="veld-uitleg">Optioneel: waar komt de informatie vandaan (voorwaarden, KID, helpcentrum)?</span>
+              </label>
+            </div>
+            <div id="live-check"></div>
+            <p class="u-uitleg-zacht" id="uitleg"></p>
+            <ul class="u-ftips" id="ftips"></ul>
+            <div class="rij">
+              <button class="hoofd">Opslaan</button>
+              <button type="button" id="stop">Leegmaken</button>
+            </div>
+          </form>
+          <datalist id="namen"></datalist>
+          <datalist id="beurzen"><option value="XETR"><option value="XAMS"><option value="NASDAQ"><option value="NYSE"><option value="LSE"><option value="BIT"></datalist>
+        </div>
+
+        <div class="card">
+          <h3>Dagboek <small class="u-fw400">— alle regels, nieuwste bovenaan</small></h3>
+          <div class="filter-balk">
+            <label>Filter op budget / rekening
+              <select id="log-filter">
+                <option value="alles">Alle regels</option>
+                <option value="eigen">Alleen eigen oefenbudget</option>
+                <option value="buiten">Demo buiten eigen oefenbudget</option>
+                <option value="echt">Alleen Echt</option>
+              </select>
+            </label>
+            <label class="u-flex200">Zoeken op trefwoord
+              <input id="log-zoek" placeholder="Zoek op naam, soort, leerdoel of tekst">
+            </label>
+          </div>
+          <div class="scroll" id="log-tabel"></div>
+          <div class="rij">
+            <button id="json">⬇ Back-up maken (.json)</button>
+            <button id="csv">⬇ Exporteren naar Excel (CSV)</button>
+            <label class="u-m0">Back-up terugzetten (.json)
+              <input type="file" id="imp" accept=".json">
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tips en lessen</h3>
+          <div class="uitlegkader">
+            <p>Persoonlijke aandachtspunten. Tips gekoppeld aan een <em>Soort</em> (Koop, Verkoop, …) verschijnen automatisch bij het invullen van een nieuwe regel.</p>
+          </div>
+          <input class="u-mt10" id="tzoek" placeholder="Zoek een tip" aria-label="Zoek een tip">
+          <ul id="tips-lijst"></ul>
+          <div class="velden">
+            <label class="breed">Nieuwe tip of les
+              <textarea id="ttekst" rows="2"></textarea>
+            </label>
+            <label>Tonen bij
+              <select id="tbij"><option>Algemeen</option><option>Koop</option><option>Verkoop</option><option>Dividend</option><option>Koers</option><option>Gebeurtenis</option></select>
+              <span class="veld-uitleg">Kies Algemeen voor altijd zichtbaar, of een specifieke soort.</span>
+            </label>
+            <label>Bron
+              <input id="tbron">
+            </label>
+          </div>
+          <div class="rij"><button type="button" class="hoofd" id="tbij_opslaan">Tip opslaan</button></div>
+        </div>
+      </section>
+
+      <!-- ============ INSTRUMENTEN ============ -->
+      <section class="page" id="page-instrumenten" hidden>
+        <div class="uitlegkader">
+          <p>De <strong>Instrumentbibliotheek</strong> is je bron van waarheid: één profiel per product. Leg hier de vaste kenmerken vast (ticker, beurs, valuta, type) en — afhankelijk van het type — ETF- of aandeelkenmerken. Zo hoef je die niet bij elke transactie opnieuw in te voeren.</p>
+        </div>
+        <div class="card u-mt12">
+          <div class="rij u-rij-between">
+            <input class="u-maxw340" id="inst-zoek" placeholder="Zoek in bibliotheek (ticker, naam, sector)">
+            <button class="hoofd" id="inst-nieuw">➕ Nieuw instrument</button>
+          </div>
+          <div class="scroll u-mt12" id="inst-lijst"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="inst-kop">Instrumentprofiel</h3>
+          <form id="inst-form">
+            <div class="velden">
+              <label>Ticker / symbool *
+                <input name="ticker" placeholder="bijv. VWCE" required>
+                <span class="veld-uitleg">Unieke korte code (wordt je sleutel).</span>
+              </label>
+              <label>Volledige naam
+                <input name="naam" placeholder="bijv. Vanguard FTSE All-World (Acc)">
+              </label>
+              <label>Beurs (MIC)
+                <input name="beurs" list="beurzen" placeholder="bijv. XETR">
+              </label>
+              <label>Valuta
+                <select name="valuta"><option>EUR</option><option>USD</option><option>GBP</option><option>Overig</option></select>
+              </label>
+              <label>Type
+                <select name="type" id="inst-type"></select>
+              </label>
+              <label>ISIN (optioneel)
+                <input name="isin" placeholder="bijv. IE00BK5BQT80">
+              </label>
+              <label>Risicoscore (1–5)
+                <select name="risico"><option value="">— kies —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                <span class="veld-uitleg">Eigen inschatting: 1 = laag, 5 = zeer hoog.</span>
+              </label>
+              <label>Aanbevolen houdperiode
+                <select name="houdperiode"><option value="">— kies —</option><option>1 dag</option><option>1 week</option><option>1 maand</option><option>3 maanden</option><option>1 jaar</option><option>5 jaar</option><option>Onbekend</option></select>
+              </label>
+            </div>
+
+            <div class="velden u-mt12" id="inst-etf" hidden>
+              <h4 class="breed u-m0">ETF-kenmerken</h4>
+              <label>Dividendbeleid
+                <select name="dividendbeleid"><option value="">— kies —</option><option>Accumulerend (Acc)</option><option>Uitkerend (Dist)</option></select>
+              </label>
+              <label>Replicatiemethode
+                <select name="replicatie"><option value="">— kies —</option><option>Fysiek</option><option>Synthetisch</option></select>
+              </label>
+              <label>Beheerstijl
+                <select name="beheerstijl"><option value="">— kies —</option><option>Passief</option><option>Actief</option></select>
+              </label>
+              <label>UCITS
+                <select name="ucits"><option value="">— kies —</option><option>Ja</option><option>Nee</option></select>
+              </label>
+              <label>TER (% per jaar)
+                <input name="ter" placeholder="bijv. 0,22">
+              </label>
+              <label>Tracking difference (%)
+                <input name="trackingDifference" placeholder="bijv. -0,05">
+              </label>
+              <label>Fondsgrootte (AUM)
+                <input name="aum" placeholder="bijv. € 20 mld">
+              </label>
+            </div>
+
+            <div class="velden u-mt12" id="inst-aandeel" hidden>
+              <h4 class="breed u-m0">Aandeelkenmerken</h4>
+              <label>Sector
+                <input name="sector" placeholder="bijv. Technologie">
+              </label>
+              <label>Land
+                <input name="land" placeholder="bijv. Verenigde Staten">
+              </label>
+              <label>Dividendhistorie
+                <input name="dividendhistorie" placeholder="bijv. kwartaaldividend, jaren verhoogd">
+              </label>
+            </div>
+
+            <div class="velden u-mt12">
+              <label class="breed">Eigen notities
+                <textarea name="notities" rows="2" placeholder="Wat wil je onthouden over dit instrument?"></textarea>
+              </label>
+              <label class="breed">Bronnen (links of namen)
+                <textarea name="bronnen" rows="2" placeholder="KID, factsheet, helpcentrum, …"></textarea>
+              </label>
+            </div>
+            <div class="rij">
+              <button class="hoofd">Profiel opslaan</button>
+              <button type="button" id="inst-wis">Velden leegmaken</button>
+              <button type="button" id="inst-verwijder" hidden>Profiel verwijderen</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ TRADING 212 KENNISBANK ============ -->
+      <section class="page" id="page-trading212" hidden>
+        <div class="uitlegkader">
+          <p><strong>Trading 212 kennisbank.</strong> Vaste naslag over het platform, volledig offline beschikbaar. Kies een onderwerp. Deze uitleg is algemeen bedoeld om te leren — controleer actuele voorwaarden altijd in de app of op de website van Trading 212.</p>
+        </div>
+        <div class="tabs" id="kb-tabs"></div>
+        <div id="kb-inhoud"></div>
+      </section>
+
+      <!-- ============ LEERCENTRUM ============ -->
+      <section class="page" id="page-leercentrum" hidden>
+        <div class="uitlegkader">
+          <p><strong>Leercentrum.</strong> Kernbegrippen als kaarten. Zoek op een term of filter op categorie en niveau (Beginner / Gevorderd / Expert).</p>
+        </div>
+        <div class="filter-balk u-mt12">
+          <label class="u-flex220">Zoeken
+            <input id="lc-zoek" placeholder="Zoek een begrip of uitleg">
+          </label>
+          <label>Niveau
+            <select id="lc-niveau"><option value="">Alle niveaus</option><option>Beginner</option><option>Gevorderd</option><option>Expert</option></select>
+          </label>
+        </div>
+        <div class="pills" id="lc-categorieen"></div>
+        <p class="u-zacht" id="lc-teller"></p>
+        <div class="kb-grid" id="lc-kaarten"></div>
+
+        <div class="card u-mt20">
+          <h3>Risico en schommeling vergelijken</h3>
+          <p class="u-zacht13">Grove inschatting van 1 (laag) tot 5 (zeer hoog) — geen officiële score. Wat er in een product zit, maakt veel uit.</p>
+          <div class="rij">
+            <button type="button" data-s="1">Sorteer op risico</button>
+            <button type="button" data-s="2">Sorteer op schommeling</button>
+          </div>
+          <div class="scroll" id="lc-risico"></div>
+        </div>
+      </section>
+
+      <!-- ============ PLATFORMEN ============ -->
+      <section class="page" id="page-platformen" hidden>
+        <div class="uitlegkader">
+          <p>Broker-naslagwerk. Noteer per platform de juridische entiteit, toezichthouder, bewaarbanken, beschermingsregels, kosten en handelstijden, zodat je die niet opnieuw hoeft op te zoeken.</p>
+        </div>
+        <div class="card u-mt12">
+          <label class="u-maxw340">Platform
+            <select id="pkies"></select>
+          </label>
+          <div class="velden u-mt12" id="pvelden"></div>
+          <div class="rij">
+            <button type="button" class="hoofd" id="pbewaar">Platform opslaan</button>
+            <button type="button" id="pnieuw">Nieuw platform</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INSTELLINGEN ============ -->
+      <section class="page" id="page-instellingen" hidden>
+        <div class="card">
+          <h3>Oefenbudget &amp; startkader</h3>
+          <div class="uitlegkader">
+            <p>Een demo-rekening geeft vaak een groot virtueel saldo (bijv. € 5.000), terwijl je later misschien met een klein startbedrag (zoals € 10) begint. Met een <strong>eigen oefenbudget</strong> zie je hoe een klein budget zich gedraagt en vertekenen grote testorders je plan niet.</p>
+          </div>
+          <div class="velden u-mt12">
+            <label>Eigen oefenbudget in €
+              <input id="i_eigen" inputmode="decimal" value="10">
+              <span class="veld-uitleg">Je realistische startbedrag (standaard € 10).</span>
+            </label>
+            <label>Platform oefensaldo in € (T212 Practice)
+              <input id="i_platform" inputmode="decimal" value="5000">
+              <span class="veld-uitleg">Het totale virtuele oefengeld op de demo-rekening.</span>
+            </label>
+            <label>Standaard broker
+              <select id="i_broker"></select>
+            </label>
+            <label>Standaard valuta
+              <select id="i_valuta"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="Overig">Overig</option></select>
+            </label>
+          </div>
+          <div class="rij"><button class="hoofd" id="i_opslaan">Instellingen opslaan</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Back-ups</h3>
+          <p class="u-zacht135">Alle gegevens staan lokaal in deze browser. Maak regelmatig een JSON-back-up en bewaar die op een veilige plek (bijv. naast dit bestand).</p>
+          <div class="rij">
+            <button class="hoofd" id="i_json">⬇ Back-up maken (.json)</button>
+            <button id="i_csv">⬇ Exporteren naar Excel (CSV)</button>
+            <label class="u-m0">Back-up terugzetten (.json)
+              <input type="file" id="i_imp" accept=".json">
+            </label>
+          </div>
+          <div class="u-mt8" id="i_import-status"></div>
+        </div>
+
+        <div class="card">
+          <h3>Privacy &amp; veiligheid</h3>
+          <div class="uitlegkader">
+            <p><strong>Geen cookies, geen analytics, geen tracking en geen advertenties.</strong> Al je gegevens blijven in de <strong>LocalStorage</strong> van deze browser (geen cookies) en worden <strong>nergens</strong> naartoe gestuurd.</p>
+            <p>De app is <strong>één lokale web-app (eigen HTML + CSS + JS)</strong> dat volledig offline werkt en <strong>geen enkel extern verzoek</strong> doet. Alle invoer wordt geëscaped (XSS-bescherming) en er geldt een strikte Content-Security-Policy. Er worden <strong>geen geheimen</strong> opgeslagen.</p>
+            <p>Let op: LocalStorage is <strong>niet versleuteld</strong>; bewaar hier geen wachtwoorden. Maak regelmatig een JSON-back-up. De volledige verklaring staat in <code>PRIVACY.md</code> en <code>SECURITY.md</code> naast dit bestand.</p>
+            <p>Verantwoordelijke: <em>[TODO-OWNER: naam/e-mail]</em>.</p>
+          </div>
+          <div class="rij">
+            <button type="button" id="wis-opslag">🗑 LocalStorage wissen</button>
+          </div>
+          <div class="u-mt8" id="wis-status"></div>
+        </div>
+
+        <div class="card">
+          <h3>Applicatie-info</h3>
+          <div class="scroll"><table id="app-info"></table></div>
+        </div>
+
+        <div class="card">
+          <h3>Versiebeheer</h3>
+          <div class="scroll" id="versies"></div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+<div class="scrim" id="scrim"></div>
+<div id="melding" role="status"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
+

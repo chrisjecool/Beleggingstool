@@ -1,7 +1,7 @@
 # Security & release-audit
 
 Status van de beveiligings- en privacychecks voor de **Beleggingsleeromgeving**.
-Laatst uitgevoerd: **2026-12-15** (v6.3).
+Laatst uitgevoerd: **2026-12-15** (v6.3.1 — opgesplitst in losse bestanden, strikte CSP).
 
 Dit project volgt dezelfde strenge privacy- en securityrichtlijnen als het
 iRacing-project (`GridScheduler`): local-first, geen externe verzoeken, geen
@@ -12,26 +12,28 @@ security headers.
 
 | Check | Uitkomst |
 |---|---|
-| **Externe verzoeken in de app** | **geen** — 0 `http(s)://`-verwijzingen, geen `fetch`/`XHR`/`<script src>`/CDN; systeemlettertypen (geen web-fonts) |
+| **Structuur** | `index.html` + `css/styles.css` + `js/app.js` (sinds v6.3.1; geen inline CSS/JS) — bewaakt door `tests/security.test.mjs` |
+| **Externe verzoeken in de app** | **geen** — 0 `http(s)://`-verwijzingen, geen `fetch`/`XHR`/CDN; alleen lokale `js/app.js` en `css/styles.css`; systeemlettertypen (geen web-fonts) |
 | **Tracking/cookies** | **geen** — geen cookies, geen analytics, geen advertenties |
 | **Geheimenscan** (gitleaks) | config aanwezig (`.gitleaks.toml`); **gitleaks is op deze machine niet geïnstalleerd** — zie §2 om te draaien |
 | **XSS** | alle `innerHTML`-sinks lopen via `esc()` (escaping van `& < > " '`); CSV-export is injectie-beschermd (prefix `'`) |
-| **Security headers / CSP** | aangeleverd in `_headers` **en** als `<meta>`-CSP in het HTML-bestand — **nog niet live geverifieerd** (zie §4) |
+| **Security headers / CSP** | **strikt, geen `'unsafe-inline'`**: aangeleverd in `_headers` **en** als `<meta>`-CSP in `index.html` — **nog niet live geverifieerd** (zie §4) |
 | **Dev-server** (`server.py`) | gehardend (zie §5) — `python` is op deze machine niet aanwezig, dus niet uitgevoerd |
 | **Dependencies** | **0 runtime-dependencies** (de app is vanilla JS). Alleen `jsdom` als *dev*-dependency voor de tests |
 
-## 1. Externe verzoeken
+## 1. Structuur en externe verzoeken
 
-De app is één zelfstandig HTML-bestand. Gecontroleerd (regelscan op het bestand):
+Sinds v6.3.1 is de app opgesplitst in **`index.html` + `css/styles.css` + `js/app.js`**
+(geen inline CSS/JS meer). Gecontroleerd (regelscan op alle drie de bestanden):
 
 - `https?://` → **0 treffers**;
-- geen `fetch(`, geen `XMLHttpRequest`, geen `<script src>`, geen `<link ... href>`,
-  geen `@import`, geen `importScripts`;
+- geen `fetch(`, geen `XMLHttpRequest`, geen `importScripts`, geen `WebSocket`;
+- de enige `src`/`href`-verwijzingen zijn **lokaal** (`js/app.js`, `css/styles.css`);
 - lettertypen zijn systeemlettertypen (`Segoe UI`, `Bahnschrift`) — er worden **geen**
   externe of ingebedde web-fonts geladen.
 
-Gevolg: de app werkt volledig offline en kan achter een strikte CSP (behalve de
-inline-uitzondering in §4).
+Gevolg: de app werkt volledig offline en kan achter een **strikte CSP** zonder
+`'unsafe-inline'` (§4).
 
 ## 2. Geheimenscan (gitleaks)
 
@@ -63,12 +65,15 @@ HTML, of externe scripts. De CSV-export beschermt tegen formule-injectie in Exce
 
 `_headers` zet CSP, `X-Content-Type-Options`, `Referrer-Policy`,
 `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`
-en `X-Frame-Options`. Dezelfde CSP staat als `<meta>` in het HTML-bestand.
+en `X-Frame-Options`. Dezelfde CSP staat als `<meta>` in `index.html`.
 
-**Bewuste versoepeling:** omdat de app één bestand is met ingebedde CSS/JS, is
-`script-src 'unsafe-inline'` en `style-src 'unsafe-inline'` nodig. Alle overige
-richtlijnen zijn streng (`default-src 'self'`, `connect-src 'none'`,
-`object-src 'none'`, `frame-ancestors 'none'`, `form-action 'none'`).
+De CSP is **strikt**:
+`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self';
+font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';
+form-action 'none'; frame-ancestors 'none'; worker-src 'none'`.
+Er staat **geen** `'unsafe-inline'` of `'unsafe-eval'` in: de app heeft geen inline
+`<style>`/`<script>` en geen inline `style`-attributen (de test
+`tests/security.test.mjs` bewaakt dit).
 
 Na deploy zelf controleren: [securityheaders.com](https://securityheaders.com),
 [Mozilla Observatory](https://developer.mozilla.org/observatory), **Lighthouse**
@@ -100,7 +105,7 @@ Alleen voor lokaal gebruik; gepubliceerde app heeft geen server nodig. Gehardend
 |---|---|---|
 | **R-01** | De map `Platformen\` bevat auteursrechtelijke PDF's van Trading 212 (derden). | **Buiten versiebeheer** (`.gitignore`) en buiten de app. Publicatie van die bestanden vermijden. |
 | **R-02** | LocalStorage is **niet versleuteld**. | Geen geheimen/wachtwoorden in de app; regelmatig JSON-back-up; browserprofiel beveiligen. |
-| **R-03** | Single-file app ⇒ `'unsafe-inline'` in de CSP. | Gedocumenteerd (§4); alle overige richtlijnen streng. |
+| **R-03** | ~~Single-file app ⇒ `'unsafe-inline'` in de CSP~~ **opgelost in v6.3.1**: opgesplitst in losse bestanden ⇒ strikte CSP zonder `'unsafe-inline'`. | Zie §4; bewaakt door `tests/security.test.mjs`. |
 | **R-04** | De CSP is nog niet live getest. | Controlelijst in §4. |
 | **R-05** | In `security.txt` staat nog een `[TODO-OWNER]`-placeholder. | Invullen vóór publicatie. |
 
