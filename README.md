@@ -140,6 +140,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transactieformulier (score per aankoop); dagboek opgesplitst in losse kolommen
 3759f6c  feat(inzichten): nieuwe pagina Inzichten & leren; fix: hernoemen maakte duplicaat + ticker/beurs-splitsing; duidelijkere optionele velden
 8795c38  refactor: opsplitsen in index.html + css/styles.css + js/app.js met strikte CSP (geen unsafe-inline)
 47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging

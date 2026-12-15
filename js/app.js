@@ -763,23 +763,22 @@ function renderLog(){
    }
    const doelenCel = doelen.length ? doelen.join('<br>') : '—';
    const checkCel = checklistBadge(r);
-   const hypo = r.hypothese ? esc(r.hypothese) : '—';
-   const planTekst = r.plan ? esc(r.plan) : '—';
-   const reden = r.reden ? esc(r.reden) : '—';
+   const hypoTxt = r.hypothese || '';
+   const planTxt = r.plan || '';
+   const redenTxt = r.reden || '';
    const leerdoelCel = r.leerdoel || r.houdperiode ? `${r.leerdoel?esc(r.leerdoel):'—'}${r.houdperiode?'<br><small>'+esc(r.houdperiode)+'</small>':''}` : '—';
-   let evalCel = '—';
+   const ev = [];
    if(r.soort === 'Verkoop'){
-    const ev = [];
     if(r.evalHypothese) ev.push('Hypothese: <strong>'+esc(r.evalHypothese)+'</strong>');
     if(r.evalPlan) ev.push('Plan: <strong>'+esc(r.evalPlan)+'</strong>');
     if(r.evalGeluk) ev.push('Geluk: <strong>'+esc(r.evalGeluk)+'</strong>');
     if(r.evalLes) ev.push('Les: '+esc(r.evalLes));
     if(r.terugblik) ev.push(esc(r.terugblik));
-    evalCel = ev.length ? ev.join('<br>') : '—';
-   } else if(r.tekst){
-    evalCel = esc(r.tekst);
-   }
-   if(r.bron) evalCel += `<br><small>Bron: ${esc(r.bron)}</small>`;
+   } else if(r.tekst){ ev.push(esc(r.tekst)); }
+   if(r.bron) ev.push('<small>Bron: '+esc(r.bron)+'</small>');
+   const evalHtml = ev.length ? ev.join('<br>') : '—';
+   const evalTxt = [r.evalHypothese && 'Hypothese: '+r.evalHypothese, r.evalPlan && 'Plan: '+r.evalPlan, r.evalGeluk && 'Geluk: '+r.evalGeluk, r.evalLes && 'Les: '+r.evalLes, r.terugblik, r.tekst, r.bron && 'Bron: '+r.bron].filter(Boolean).join(' | ');
+   const txt = (plain, html) => `<td class="txt" title="${esc(plain)}"><div class="clamp">${html}</div></td>`;
    return `<tr>
     <td class="num">${esc(datumKort(r.datum))}</td>
     <td>${soortBadge}</td>
@@ -795,16 +794,16 @@ function renderLog(){
     <td class="num">${limietCel}</td>
     <td>${doelenCel}</td>
     <td>${checkCel}</td>
-    <td>${hypo}</td>
-    <td>${planTekst}</td>
-    <td>${reden}</td>
     <td>${leerdoelCel}</td>
-    <td>${evalCel}</td>
-    <td class="num"><button class="klein" data-w="${r.id}">Wijzig</button> <button class="klein" data-d="${r.id}">Wis</button></td>
+    ${txt(hypoTxt, hypoTxt ? esc(hypoTxt) : '—')}
+    ${txt(planTxt, planTxt ? esc(planTxt) : '—')}
+    ${txt(redenTxt, redenTxt ? esc(redenTxt) : '—')}
+    ${txt(evalTxt, evalHtml)}
+    <td class="acties"><button class="klein" data-w="${r.id}">Wijzig</button><br><button class="klein" data-d="${r.id}">Wis</button></td>
    </tr>`;
   }).join('');
  $('#log-tabel').innerHTML = l
-  ? `<table class="log-tabel"><thead><tr><th>Wanneer</th><th>Soort</th><th>Naam</th><th>Type</th><th>Platform</th><th>Rekening</th><th>Ordertype</th><th>Aantal</th><th>Koers</th><th>Bedrag</th><th>Kosten</th><th>Limiet</th><th>Doelen</th><th>Checklist</th><th>Hypothese</th><th>Plan</th><th>Reden</th><th>Leerdoel</th><th>Evaluatie</th><th></th></tr></thead><tbody>${l}</tbody></table>`
+  ? `<table class="log-tabel"><thead><tr><th>Wanneer</th><th>Soort</th><th>Naam</th><th>Type</th><th>Platform</th><th>Rekening</th><th>Ordertype</th><th>Aantal</th><th>Koers</th><th>Bedrag</th><th>Kosten</th><th>Limiet</th><th>Doelen</th><th>Checklist</th><th>Leerdoel</th><th class="txt">Hypothese</th><th class="txt">Plan</th><th class="txt">Reden</th><th class="txt">Evaluatie</th><th></th></tr></thead><tbody>${l}</tbody></table>`
   : '<p class="u-zacht">Geen regels in deze selectie.</p>';
 }
 function renderTips(){
