@@ -33,7 +33,8 @@ Sinds v6.3.1 is de app opgesplitst in **`index.html` + `css/styles.css` + `js/ap
   externe of ingebedde web-fonts geladen.
 
 Gevolg: de app werkt volledig offline en kan achter een **strikte CSP** zonder
-`'unsafe-inline'` (§4).
+`'unsafe-inline'` (§4). Ook de pagina **Prestaties** (koersgrafieken) doet geen
+extern verzoek: de koersdata komt via **CSV-import**, niet van internet.
 
 ## 2. Geheimenscan (gitleaks)
 

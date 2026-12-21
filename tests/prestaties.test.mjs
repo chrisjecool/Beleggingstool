@@ -1,0 +1,63 @@
+// Tests voor de Prestaties-pagina (CSV-import + relatieve sterkte).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const html = readFileSync(join(root, 'index.html'), 'utf8');
+const css = readFileSync(join(root, 'css', 'styles.css'), 'utf8');
+const jsSrc = readFileSync(join(root, 'js', 'app.js'), 'utf8');
+const runnable = html
+  .replace('<link rel="stylesheet" href="css/styles.css">', () => '<style>' + css + '</style>')
+  .replace('<script src="js/app.js"></script>', () => '<script>' + jsSrc + '</script>');
+
+let mod = null;
+try { mod = await import('jsdom'); } catch { mod = null; }
+const skip = mod ? false : 'jsdom niet geïnstalleerd (draai: npm install)';
+
+function start() {
+  const { JSDOM, VirtualConsole } = mod;
+  return new JSDOM(runnable, { url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
+}
+function laad(dom, csv) {
+  const doc = dom.window.document;
+  doc.querySelector('#nav button[data-p="prestaties"]').click();
+  doc.getElementById('prest-csv').value = csv;
+  doc.getElementById('prest-laden').click();
+  return doc;
+}
+
+test('breed CSV-formaat: grafiek, legenda en kerncijfers', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,BBB,URTH', '2026-01-01,100,100,100', '2026-01-02,110,105,102', '2026-01-03,120,110,104'].join('\n'));
+  assert.ok(/3 symbolen/.test(doc.getElementById('prest-status').textContent), 'symbolen niet herkend');
+  assert.ok(doc.querySelector('#prest-charts svg'), 'geen SVG-grafiek getekend');
+  assert.ok(doc.querySelector('#prest-charts .legend'), 'geen legenda');
+  const tabel = doc.getElementById('prest-tabel').innerHTML;
+  assert.ok(/AAA/.test(tabel) && /URTH/.test(tabel), 'kerncijfertabel onvolledig');
+  assert.ok(/20,0%/.test(tabel), 'rendement AAA onjuist');
+  assert.ok(/4,0%/.test(tabel), 'rendement benchmark onjuist');
+  assert.ok(/15,4%/.test(tabel), 'relatief verschil onjuist (verwacht +15,4%)');
+  // persistentie
+  const opgeslagen = JSON.parse(dom.window.localStorage.getItem('beleggingslogboek-marktdata'));
+  assert.equal(opgeslagen.symbols.length, 3, 'data niet opgeslagen');
+});
+
+test('lang CSV-formaat (datum,symbool,koers) wordt herkend', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['datum,symbool,koers', '2026-01-01,AAA,100', '2026-01-02,AAA,110', '2026-01-01,URTH,100', '2026-01-02,URTH,102'].join('\n'));
+  const status = doc.getElementById('prest-status').textContent;
+  assert.ok(/2 symbolen/.test(status), 'lang formaat niet herkend');
+  assert.ok(/2026-01-01/.test(status), 'datums niet genormaliseerd');
+});
+
+test('puntkomma-CSV met komma-decimals wordt herkend', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Datum;AAA;URTH', '01-01-2026;100,00;100,00', '02-01-2026;110,00;102,00'].join('\n'));
+  const status = doc.getElementById('prest-status').textContent;
+  assert.ok(/2 symbolen/.test(status), 'puntkomma-formaat niet herkend');
+  assert.ok(/2026-01-01/.test(status), 'komma-decimals/datum niet genormaliseerd');
+});

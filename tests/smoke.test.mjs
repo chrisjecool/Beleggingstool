@@ -64,7 +64,7 @@ test('DOM-smoke: app laadt (met externe css/js), navigeert en escapet invoer', {
   assert.equal(doc.querySelector('#pagina-titel').textContent, 'Dashboard', 'app.js niet uitgevoerd?');
   assert.ok(doc.querySelectorAll('#dash-kaarten .kpi').length >= 8, 'dashboard-kaarten ontbreken');
 
-  for (const p of ['inzichten', 'portfolio', 'transacties', 'instrumenten', 'trading212', 'leercentrum', 'platformen', 'instellingen']) {
+  for (const p of ['inzichten', 'prestaties', 'portfolio', 'transacties', 'instrumenten', 'trading212', 'leercentrum', 'platformen', 'instellingen']) {
     doc.querySelector('#nav button[data-p="' + p + '"]').click();
     assert.ok(!doc.querySelector('#page-' + p).hidden, p + ' niet zichtbaar');
     assert.equal((doc.querySelector('#melding').textContent || ''), '', 'foutmelding bij pagina ' + p);

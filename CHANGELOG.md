@@ -3,6 +3,21 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.0] — 2026-12-15
+
+### Toegevoegd — pagina "Prestaties" (relatieve sterkte t.o.v. een benchmark)
+- **Dependency-vrije SVG-grafiek** met de **relatieve prestatie** van je aandelen t.o.v.
+  één of twee benchmarks (bijv. URTH en QQQ): baseline op 0%, legenda en hover-details.
+- **CSV-import (plakken of uploaden)** — breed formaat (`Date,ASML,MSFT,URTH,QQQ`) of lang
+  formaat (`datum,symbool,koers`); komma- én puntkomma-CSV (met komma-decimals) worden
+  herkend. Data blijft **lokaal** (`localStorage`, sleutel `beleggingslogboek-marktdata`).
+- **Bediening:** benchmark(s), periode (30/90/180/365 datapunten of alles), aandelen
+  aan/uit zetten, en een **kerncijfertabel** (rendement per aandeel, benchmark en het
+  relatieve verschil).
+- **Privacy behouden.** De app haalt géén koersen van internet (geen externe verzoeken,
+  strikte CSP). Het ophalen van ruwe koersen doe je buiten de app (bijv. in je Colab-script
+  → `normalized_prices.csv`); de tool tekent en analyseert die data volledig offline.
+
 ## [6.3.4] — 2026-12-15
 
 ### Verbeterd

@@ -142,6 +142,11 @@ Eigen oefenbudget, platform-oefensaldo, standaard broker, standaard valuta, back
 gevolgd?, geluk?), je belangrijkste lessen, leerdoel-voortgang, een checklist vóór elke
 aankoop en reflectievragen na een verkoop.
 
+▪ **Prestaties** — relatieve sterkte van je aandelen t.o.v. een benchmark (URTH/QQQ).
+De app haalt zelf geen koersen op (privacy/local-first): je **importeert een CSV** met
+koersen en de tool tekent de grafiek (dependency-vrije SVG), met periodekeuze, benchmark-
+keuze en kerncijfers (rendement per aandeel + verschil t.o.v. de benchmark).
+
 ---
 
 ## 13. Backward compatibility (functioneel)

@@ -21,6 +21,7 @@
     <nav class="nav" id="nav">
       <button data-p="dashboard"><span class="ico">📊</span> Dashboard</button>
       <button data-p="inzichten"><span class="ico">💡</span> Inzichten &amp; leren</button>
+      <button data-p="prestaties"><span class="ico">📈</span> Prestaties</button>
       <button data-p="portfolio"><span class="ico">📁</span> Portfolio</button>
       <button data-p="transacties"><span class="ico">📝</span> Transacties</button>
       <button data-p="instrumenten"><span class="ico">🔖</span> Instrumenten</button>
@@ -98,6 +99,48 @@
         <div class="card u-mt16">
           <h3>Reflectievragen na een verkoop</h3>
           <div id="inz-reflectie"></div>
+        </div>
+      </section>
+
+      <!-- ============ PRESTATIES ============ -->
+      <section class="page" id="page-prestaties" hidden>
+        <div class="uitlegkader">
+          <p><strong>Prestaties vergelijken.</strong> De app haalt zelf géén koersen op (privacy &amp; local-first). Draai je script (bijv. in Colab) of exporteer koersen en <strong>plak of upload de CSV</strong> hier — daarna zie je de <strong>relatieve prestatie</strong> van je aandelen t.o.v. een benchmark (zoals URTH of QQQ). De data blijft lokaal in je browser.</p>
+        </div>
+
+        <div class="card u-mt16">
+          <h3>1. Koersdata importeren (CSV)</h3>
+          <p class="u-zacht">Formaten: <strong>breed</strong> (<code>Date,ASML,MSFT,URTH,QQQ</code>) of <strong>lang</strong> (<code>datum,symbool,koers</code>). Zowel komma- als puntkomma-CSV (met komma-decimals) wordt herkend.</p>
+          <textarea id="prest-csv" rows="6" placeholder="Date,ASML,URTH&#10;2026-01-02,100,100&#10;2026-01-03,102,101"></textarea>
+          <div class="rij">
+            <button class="hoofd" id="prest-laden">Data laden</button>
+            <label class="u-m0">…of upload een CSV-bestand<input type="file" id="prest-bestand" accept=".csv,.txt"></label>
+            <button id="prest-wissen">Data wissen</button>
+          </div>
+          <div id="prest-status"></div>
+        </div>
+
+        <div class="card u-mt16">
+          <h3>2. Toon prestaties</h3>
+          <div class="filter-balk">
+            <label>Benchmark 1
+              <select id="prest-bench1"></select>
+            </label>
+            <label>Benchmark 2 (optioneel)
+              <select id="prest-bench2"></select>
+            </label>
+            <label>Periode
+              <select id="prest-periode"><option value="30">30 datapunten</option><option value="90">90 datapunten</option><option value="180">180 datapunten</option><option value="365">365 datapunten</option><option value="0">Alles</option></select>
+            </label>
+          </div>
+          <p class="u-zacht">Klik een aandeel aan of uit om de lijnen te tonen:</p>
+          <div class="pills" id="prest-instrumenten"></div>
+          <div id="prest-charts"></div>
+        </div>
+
+        <div class="card u-mt16">
+          <h3>3. Kerncijfers over de periode</h3>
+          <div class="scroll" id="prest-tabel"></div>
         </div>
       </section>
 

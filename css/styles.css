@@ -191,3 +191,20 @@ small{color:var(--zacht)}
 .log-tabel thead th:last-child,.log-tabel tbody td:last-child{position:sticky;right:0;background:var(--vlak);box-shadow:-8px 0 8px -8px rgba(16,36,52,.3);z-index:2}
 .log-tabel tbody tr:hover td:last-child{background:var(--vlak2)}
 .log-tabel td.acties button{display:block}
+
+/* ---- Prestaties: grafieken (dependency-vrije SVG) ---- */
+.c0{--c:#0b6e75}.c1{--c:#c2691c}.c2{--c:#7a3ea1}.c3{--c:#17703c}.c4{--c:#b3362c}.c5{--c:#2b6cb0}.c6{--c:#9a5b00}.c7{--c:#0e8a92}
+.bb{--c:var(--zacht)}
+.ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sw{display:inline-block;width:12px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle}
+.grafiek{width:100%;height:auto;display:block}
+.gb{stroke:var(--lijn);stroke-width:1;stroke-dasharray:2 3}
+.at{fill:var(--zacht);font-size:11px}
+.baseline{stroke:var(--inkt);stroke-width:1.4;stroke-dasharray:5 4;opacity:.55}
+.cursor{stroke:var(--zacht);stroke-width:1;stroke-dasharray:3 3}
+.hover{cursor:crosshair}
+.chart-wrap{position:relative}
+.chart-tip{position:absolute;pointer-events:none;background:var(--vlak);border:1px solid var(--lijn);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:var(--schaduw);z-index:5;max-width:62%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 2px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.verborgen{display:none}

@@ -19,12 +19,13 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
-## Wat is er in v6.3.1 – v6.3.4 nieuw?
+## Wat is er in v6.3.1 – v6.4.0 nieuw?
 
 - **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
 - **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
 - **v6.3.3:** de **checklist vóór elke aankoop** zit nu in het transactieformulier (echte afvinkvakjes, score per aankoop) en het **dagboek heeft losse kolommen** i.p.v. samengevoegde cellen.
 - **v6.3.4:** het dagboek heeft **compacte rijen** (lange tekst ingekort met tooltip) en **altijd zichtbare Wijzig/Wis** (sticky kolom); checklist-punten zijn nu gelabeld als **invulveld of denk-check**; de live-check toont een **concentratie-hint** bij een aankoop.
+- **v6.4.0:** nieuwe pagina **Prestaties** — importeer een CSV met koersen (bv. `normalized_prices.csv` uit je Colab-script) en bekijk de **relatieve prestatie** van je aandelen t.o.v. URTH/QQQ met dependency-vrije SVG-grafieken + kerncijfers. Volledig offline.
 
 ## Versiehistorie
 
@@ -73,7 +74,7 @@ Beleggingstool/
 ├── .gitignore / .gitattributes      Versiebeheer-instellingen
 ├── server.py                        Gehardende lokale dev-server (optioneel)
 ├── package.json                     Dev-dependency (jsdom) + testscript
-├── tests/                           security.test.mjs, smoke.test.mjs, edit.test.mjs
+├── tests/                           security, smoke, edit, prestaties (node --test)
 ├── tools/                           init_git.ps1, snapshot.ps1, publish_remote.ps1
 ├── logboek-2026-12-14.json          Persoonlijke back-up — NIET in versiebeheer
 └── Platformen/                      Brokerdocumentatie (derden) — NIET in versiebeheer
@@ -141,6 +142,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+8786316  feat(risico): checklist-punten gelabeld als invulveld/denk-check + live concentratie-hint bij een aankoop
 97bcfe8  fix(dagboek): compacte rijen (lange tekst ingekort + tooltip) en Wijzig/Wis altijd zichtbaar (sticky kolom)
 e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transactieformulier (score per aankoop); dagboek opgesplitst in losse kolommen
 3759f6c  feat(inzichten): nieuwe pagina Inzichten & leren; fix: hernoemen maakte duplicaat + ticker/beurs-splitsing; duidelijkere optionele velden

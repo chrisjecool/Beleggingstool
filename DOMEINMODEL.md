@@ -173,7 +173,22 @@ Opgeslagen onder `beleggingslogboek-budget`. Onbekende velden blijven bewaard (t
 
 ---
 
-## 10. Volumetrie
+## 11. Marktdata (pagina Prestaties)
+
+Geïmporteerde koersdata (geen externe bron; CSV-import). Opgeslagen onder
+`beleggingslogboek-marktdata`.
+
+| Veld | Omschrijving |
+|------|--------------|
+| `symbols` | Lijst van tickers (inclusief benchmarks) |
+| `dates` | Gesorteerde lijst datums (ISO `YYYY-MM-DD`) |
+| `series` | Object `ticker → [koersen]` (uitgelijnd op `dates`) |
+| `formaat` | `breed` of `lang` (herkend uit de CSV) |
+| `geladen` | Tijdstip van import |
+
+De pagina **Prestaties** berekent hieruit de **relatieve sterkte** t.o.v. een benchmark:
+`rel(t) = (P_sym(t)/P_sym(0)) / (P_bench(t)/P_bench(0)) − 1`, weergegeven in procenten met
+de benchmark als 0%-lijn.
 
 - `regels`: naar verwachting honderden regels (menselijk ingevoerd) — geen prestatieprobleem.
 - `instrumenten`: tientallen profielen.
