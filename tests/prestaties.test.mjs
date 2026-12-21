@@ -61,3 +61,24 @@ test('puntkomma-CSV met komma-decimals wordt herkend', { skip }, () => {
   assert.ok(/2 symbolen/.test(status), 'puntkomma-formaat niet herkend');
   assert.ok(/2026-01-01/.test(status), 'komma-decimals/datum niet genormaliseerd');
 });
+
+test('long CSV met type en groep: metadata, symbolentabel en groepsgrafiek', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, [
+    'datum,symbool,koers,type,groep',
+    '2026-01-01,AAA,100,Aandeel,Tech',
+    '2026-01-02,AAA,120,Aandeel,Tech',
+    '2026-01-01,BBB,100,Aandeel,Energie',
+    '2026-01-02,BBB,110,Aandeel,Energie',
+    '2026-01-01,URTH,100,ETF,Wereld',
+    '2026-01-02,URTH,104,ETF,Wereld'
+  ].join('\n'));
+  assert.ok(/3 symbolen/.test(doc.getElementById('prest-status').textContent), 'symbolen niet herkend');
+  const sym = doc.getElementById('prest-symbolen').innerHTML;
+  assert.ok(/Tech/.test(sym) && /Energie/.test(sym), 'groepen niet in symbolentabel');
+  const pills = doc.getElementById('prest-groepen').innerHTML;
+  assert.ok(/Tech/.test(pills) && /Energie/.test(pills), 'groep-pills ontbreken');
+  assert.ok(doc.querySelector('#prest-groep-charts svg'), 'geen groepsgrafiek getekend');
+  // type-kolom in kerncijfers
+  assert.ok(/Aandeel/.test(doc.getElementById('prest-tabel').innerHTML), 'type-kolom ontbreekt');
+});

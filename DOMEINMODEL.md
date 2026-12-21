@@ -183,6 +183,7 @@ Geïmporteerde koersdata (geen externe bron; CSV-import). Opgeslagen onder
 | `symbols` | Lijst van tickers (inclusief benchmarks) |
 | `dates` | Gesorteerde lijst datums (ISO `YYYY-MM-DD`) |
 | `series` | Object `ticker → [koersen]` (uitgelijnd op `dates`) |
+| `meta` | Object `ticker → {type, groep}`; type ∈ Aandeel/ETF/Fonds/Index/Grondstof/Obligatie/Crypto/Overig, groep = vrije groepsnaam (bv. `Tech`) |
 | `formaat` | `breed` of `lang` (herkend uit de CSV) |
 | `geladen` | Tijdstip van import |
 

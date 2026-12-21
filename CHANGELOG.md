@@ -3,6 +3,17 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.1] — 2026-12-15
+
+### Toegevoegd
+- **Type en groep per symbool** op de pagina Prestaties. In de tabel *Symbolen & groepen*
+  stel je per symbool het **type** in (Aandeel/ETF/Fonds/Index/Grondstof/Obligatie/Crypto/
+  Overig) en de **groep**. Ze kunnen ook al in de CSV staan (kolommen `type` en `groep`).
+  Bekende ETF's/sector-ETF's/grondstoffen krijgen een slimme standaardwaarde.
+- **Groepen vergelijken:** elke groep is een **gelijkgewogen mandje**; één grafiek toont de
+  relatieve prestatie van groepen (bijv. *Tech* vs *Energie* vs *Goud*) t.o.v. de benchmark.
+- **Type- en groepkolom** in de kerncijfertabel.
+
 ## [6.4.0] — 2026-12-15
 
 ### Toegevoegd — pagina "Prestaties" (relatieve sterkte t.o.v. een benchmark)
