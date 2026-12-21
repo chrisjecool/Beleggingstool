@@ -143,6 +143,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+32761af  chore(git): CSV-databestanden niet versiebeheren (gitignore); Colab-uitvoer niet meer meecommitten
 7af0b44  feat(prestaties): type + groep per symbool en groepenvergelijking (gelijkgewogen mandjes) t.o.v. de benchmark
 47e6485  feat(prestaties): nieuwe pagina met relatieve sterkte-grafieken (CSV-import, dependency-vrije SVG, volledig offline)
 8786316  feat(risico): checklist-punten gelabeld als invulveld/denk-check + live concentratie-hint bij een aankoop
@@ -152,7 +153,6 @@ e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transa
 8795c38  refactor: opsplitsen in index.html + css/styles.css + js/app.js met strikte CSP (geen unsafe-inline)
 47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging
 907bd83  docs: ExecutionPolicy-hint toegevoegd
-db110d2  chore: README snapshot-lijst geactiveerd
 ```
 
 <!-- snapshots:end -->
@@ -172,6 +172,21 @@ De app is **statisch en heeft geen build-stap**:
 Zet de **security headers** live via het meegeleverde **`_headers`**-bestand
 (Netlify en Cloudflare Pages passen dit automatisch toe; Vercel: dezelfde waarden
 in `vercel.json`). Zie `SECURITY.md` §4 voor de controlelijst.
+
+### GitHub Pages
+
+- Zet de bron op **Deploy from a branch → `main` → `/ (root)`**, of gebruik de door
+  GitHub gegenereerde Pages-workflow. Het bestand **`.nojekyll`** staat in de repo zodat
+  de bestanden **as-is** worden geserveerd (anders slaat Jekyll o.a. `_headers` en
+  `.well-known/` over).
+- **Let op:** GitHub Pages **negeert het `_headers`-bestand** en ondersteunt geen eigen
+  response-headers. Op GitHub Pages geldt daarom alleen de **`<meta>`-CSP** uit
+  `index.html`. Wil je de volledige set headers (NOSNIFF, Referrer-Policy, HSTS, …),
+  gebruik dan Netlify of Cloudflare Pages.
+- De pagina is `noindex` (meta + `robots.txt`), dus zoekmachines indexeren hem niet.
+- Meldingen zoals `(node:…) [DEP0040] DeprecationWarning: punycode` en
+  *"Canceling since a higher priority waiting request exists"* komen uit **GitHub's eigen
+  Pages-acties** (niet uit deze repo) en zijn onschuldig.
 
 ---
 

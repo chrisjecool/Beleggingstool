@@ -3,6 +3,16 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.2] — 2026-12-15
+
+### Toegevoegd / opgehelderd
+- **`.nojekyll`** toegevoegd zodat **GitHub Pages** de bestanden **as-is** serveert
+  (zonder Jekyll; anders worden `_headers` en `.well-known/` overgeslagen).
+- Documentatie: GitHub Pages **negeert `_headers`** (daar geldt alleen de `<meta>`-CSP);
+  de `punycode`-`DEP0040`-waarschuwing en *"Canceling since a higher priority waiting
+  request exists"* komen uit **GitHub's eigen Pages-acties**, niet uit deze repo, en zijn
+  onschuldig. De app zelf heeft **0 runtime-dependencies**.
+
 ## [6.4.1] — 2026-12-15
 
 ### Toegevoegd

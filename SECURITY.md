@@ -80,6 +80,12 @@ Na deploy zelf controleren: [securityheaders.com](https://securityheaders.com),
 [Mozilla Observatory](https://developer.mozilla.org/observatory), **Lighthouse**
 en **OWASP ZAP baseline** (`zap-baseline.py -t <url>`).
 
+**GitHub Pages:** dit platform **negeert `_headers`** en ondersteunt geen eigen
+response-headers. Host je op GitHub Pages, dan geldt alleen de **`<meta>`-CSP** in
+`index.html` (die dekt script-/style-/connect-/frame-beperkingen). Voor de volledige
+headerset: Netlify of Cloudflare Pages. Het bestand `.nojekyll` staat in de repo zodat
+GitHub Pages de bestanden as-is serveert.
+
 ## 5. Review dev-server (`server.py`)
 
 Alleen voor lokaal gebruik; gepubliceerde app heeft geen server nodig. Gehardend:

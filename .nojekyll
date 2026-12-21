@@ -1,0 +1,3 @@
+# GitHub Pages: serveer de bestanden as-is (zonder Jekyll-verwerking).
+# Dit bestand is bewust (vrijwel) leeg; het bestaan ervan schakelt Jekyll uit,
+# zodat o.a. _headers en .well-known/ gewoon worden meegeleverd.
