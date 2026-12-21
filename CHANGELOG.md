@@ -3,6 +3,19 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.6] — 2026-12-15
+
+### Toegevoegd (pagina Prestaties — grafiekinteractie)
+- **Tijdlijn-schuifjes (x-as zoom).** Twee schuifjes (*van* / *tot*) bepalen het venster;
+  de x-as zoomt mee. Snelkeuzes: 1 maand · 3 maanden · 6 maanden · 1 jaar · Alles · Aangepast.
+- **Adaptieve x-as.** Aantal datumlabels en de notatie (MM-DD vs JJJJ-MM) passen zich aan de
+  lengte van het venster aan.
+- **Klikbare legenda = isoleren.** Klik een aandeel in de legenda (of op een lijn) om het te
+  belichten; andere lijnen én legenda-items worden **uitgegrijsd maar blijven staan**.
+  Nogmaals klikken heft de isolatie op; klikken naast alle lijnen wist de selectie.
+- **Hover toont de dichtstbijzijnde lijn eerst** (met pijltje), zodat je meteen ziet welk
+  aandeel bij een punt hoort.
+
 ## [6.4.5] — 2026-12-15
 
 ### Toegevoegd / verbeterd (pagina Prestaties)

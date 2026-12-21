@@ -85,7 +85,7 @@ let actievePagina = 'dashboard';
 let portSortering = {key:'waarde', asc:false};
 let instKies = '';
 let marktdata = null;                                  // {symbols, dates, series, formaat, geladen}
-const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', periode:180, modus:'relatief' };
+const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', periode:180, modus:'relatief', van:null, tot:null, belicht:new Set() };
 
 /* ---- Helpers ---- */
 const $ = s => document.querySelector(s);
@@ -682,22 +682,26 @@ function ffill(a){ let last=null; return a.map(v => { if(v===null || v===undefin
 function kortDatum(d){ return String(d||'').slice(5); }
 function venster(n, len){ return (n>0 && n<len) ? [len-n, len] : [0, len]; }
 function rendementPct(arr){ const a=arr.filter(Number.isFinite); if(a.length<2) return null; return (a[a.length-1]/a[0]-1)*100; }
-function relSterkte(series, sym, bench, n){
+function relSterkte(series, sym, bench, s0, s1){
  const A=series[sym], B=series[bench];
  if(!A || !B || A.length!==B.length || !A.length) return null;
- const [s0,s1]=venster(n, A.length);
  const a=A.slice(s0,s1), b=B.slice(s0,s1);
  const ja=a.find(Number.isFinite), jb=b.find(Number.isFinite);
  if(!Number.isFinite(ja) || !Number.isFinite(jb) || ja===0 || jb===0) return null;
  return a.map((v,i) => (Number.isFinite(v)&&Number.isFinite(b[i])) ? ((v/ja)/(b[i]/jb)-1)*100 : null);
 }
-function absReeks(series, sym, n){
+function absReeks(series, sym, s0, s1){
  const A = series[sym]; if(!A || !A.length) return null;
- const [s0,s1]=venster(n, A.length);
  const a = A.slice(s0,s1);
  const base = a.find(Number.isFinite);
  if(!Number.isFinite(base) || base===0) return null;
  return a.map(v => Number.isFinite(v) ? (v/base - 1)*100 : null);
+}
+// Actief venster op de tijdlijn: expliciet [van,tot] of anders de laatste `periode` datapunten.
+function vensterVan(){
+ const len = marktdata ? marktdata.dates.length : 0;
+ if(Number.isFinite(prestKeuze.van) && Number.isFinite(prestKeuze.tot) && prestKeuze.tot > prestKeuze.van) return [prestKeuze.van, Math.min(prestKeuze.tot + 1, len)];
+ return venster(+prestKeuze.periode, len);
 }
 function eindWaarde(arr){ if(!arr) return null; const v=[...arr].reverse().find(Number.isFinite); return Number.isFinite(v)?v:null; }
 const BEKENDE_ETF = new Set(['URTH','QQQ','SPY','VOO','VTI','ACWI','VT','VWCE','VWRL','VWRA','IWDA','IWM','EEM','VWO','IEMG','VGK','IEV','EWJ','MCHI','KWEB','EXSA','XLK','XLE','XLF','XLV','XLY','XLP','XLI','XLB','XLU','XLRE','XLC','SCHD','VYM','MTUM','QUAL','VTV','IWF','USMV','GLD','IAU','SLV','GDX','GDXJ','USO','BNO','UNG','DBC','PDBC','TLT','IEF','SHY','AGG','BND','LQD','HYG']);
@@ -782,6 +786,17 @@ function vulPrestSelects(){
  $('#prest-bench1').value = prestKeuze.bench1;
  if(prestKeuze.bench2 && syms.includes(prestKeuze.bench2)) $('#prest-bench2').value = prestKeuze.bench2; else prestKeuze.bench2='';
 }
+function vulPrestControls(){
+ if(!marktdata) return;
+ const len = marktdata.dates.length;
+ const [s0,s1] = vensterVan();
+ const vs = $('#prest-van'), ts = $('#prest-tot');
+ if(vs){ vs.min='0'; vs.max=String(len-1); vs.value=String(s0); }
+ if(ts){ ts.min='0'; ts.max=String(len-1); ts.value=String(s1-1); }
+ $('#prest-van-lbl').textContent = marktdata.dates[s0] || '—';
+ $('#prest-tot-lbl').textContent = marktdata.dates[Math.max(0,s1-1)] || '—';
+ $('#prest-periode').value = String(prestKeuze.periode);
+}
 function vulPrestMultiselect(){
  if(!marktdata){ $('#prest-ms-lijst').innerHTML=''; $('#prest-ms-knop').textContent='Aandelen kiezen…'; return; }
  const syms = marktdata.symbols;
@@ -804,36 +819,67 @@ function svgLijn(labels, series){
  const Y=v=>pad.t + (mx-v)*(H-pad.t-pad.b)/(mx-mn);
  let g='';
  for(let t=0;t<=5;t++){ const v=mn+(mx-mn)*t/5, y=Y(v); g+=`<line class="gb" x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W-pad.r}" y2="${y.toFixed(1)}"/><text class="at" x="${pad.l-8}" y="${(y+4).toFixed(1)}" text-anchor="end">${v.toFixed(0)}%</text>`; }
- let xt=''; const ticks=Math.min(6,n);
- for(let k=0;k<ticks;k++){ const i=Math.round(k*(n-1)/((ticks-1)||1)); xt+=`<text class="at" x="${X(i).toFixed(1)}" y="${H-12}" text-anchor="middle">${esc(kortDatum(labels[i]))}</text>`; }
+ // X-as: aantal labels en datumnotatie passen zich aan de lengte van het venster aan.
+ const ticks = Math.min(7, Math.max(2, Math.round(n/50)+1));
+ const fmtX = d => n > 240 ? String(d).slice(0,7) : String(d).slice(5);
+ let xt='';
+ for(let k=0;k<ticks;k++){ const i=Math.round(k*(n-1)/((ticks-1)||1)); xt+=`<text class="at" x="${X(i).toFixed(1)}" y="${H-12}" text-anchor="middle">${esc(fmtX(labels[i]))}</text>`; }
  let ln='';
- for(const s of series){ const pts=[]; s.waarden.forEach((v,i)=>{ if(Number.isFinite(v)) pts.push(X(i).toFixed(1)+','+Y(v).toFixed(1)); }); if(pts.length>1) ln+=`<polyline class="${s.kleur} ln" points="${pts.join(' ')}"/>`; }
+ for(const s of series){ const pts=[]; s.waarden.forEach((v,i)=>{ if(Number.isFinite(v)) pts.push(X(i).toFixed(1)+','+Y(v).toFixed(1)); }); if(pts.length>1) ln+=`<polyline class="${s.kleur} ln${s.gedimd?' gedimd':''}${s.actief?' actief':''}" data-sym="${esc(s.naam)}" points="${pts.join(' ')}"/>`; }
  const y0=Y(0);
- return `<div class="chart-wrap"><svg class="grafiek" viewBox="0 0 ${W} ${H}" role="img" aria-label="Relatieve prestatie">${g}<line class="baseline" x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W-pad.r}" y2="${y0.toFixed(1)}"/>${xt}${ln}<line class="cursor verborgen" x1="0" y1="${pad.t}" x2="0" y2="${H-pad.b}"/><rect class="hover" x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="transparent"/></svg><div class="chart-tip verborgen"></div></div>`;
+ return `<div class="chart-wrap" data-min="${mn}" data-max="${mx}"><svg class="grafiek" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prestatie">${g}<line class="baseline" x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W-pad.r}" y2="${y0.toFixed(1)}"/>${xt}${ln}<line class="cursor verborgen" x1="0" y1="${pad.t}" x2="0" y2="${H-pad.b}"/><rect class="hover" x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="transparent"/></svg><div class="chart-tip verborgen"></div></div>`;
+}
+// Belichting (isoleren van lijnen) via legenda of door op een lijn te klikken.
+function wisselBelicht(sym){ if(!prestKeuze.belicht) prestKeuze.belicht = new Set(); if(prestKeuze.belicht.has(sym)) prestKeuze.belicht.delete(sym); else prestKeuze.belicht.add(sym); tekenPrestaties(); }
+function zetBelicht(lijst){ prestKeuze.belicht = new Set(lijst); tekenPrestaties(); }
+// Legenda met klikbare items; niet-belichte lijnen worden uitgegrijsd (blijven staan).
+function legendHtml(series, bench, absoluut, isGroep){
+ const bel = prestKeuze.belicht || new Set();
+ const ls = [...series].sort((a,b)=>{ const va=eindWaarde(a.waarden), vb=eindWaarde(b.waarden); return (Number.isFinite(vb)?vb:-Infinity)-(Number.isFinite(va)?va:-Infinity); });
+ const mk = (key,label,sub,kleur) => `<button type="button" class="lg-item${(bel.size>0 && !bel.has(key))?' gedimd':''}" data-leg="${esc(key)}" title="Klik om te isoleren"><i class="${kleur} sw"></i>${esc(label)} <small>${sub}</small></button>`;
+ let h = ls.map(s => { const last=eindWaarde(s.waarden); const label = isGroep ? s.naam : naamVan(s.naam); return mk(s.naam, label, esc(s.naam)+' · '+(Number.isFinite(last)?pct(last,1):'—'), s.kleur); }).join('');
+ if(!absoluut) h += mk(bench, naamVan(bench), esc(bench)+' · 0,0%', 'bb');
+ return '<div class="legend">' + h + '</div>';
 }
 function koppelHover(card, meta){
- const W=920,pad={l:56,r:14};
+ const W=920,H=340,pad={l:56,r:14,t:14,b:34};
  const svg=card.querySelector('svg'); if(!svg) return;
+ const wrap=card.querySelector('.chart-wrap');
+ const mn=parseFloat(wrap.dataset.min), mx=parseFloat(wrap.dataset.max);
  const cursor=svg.querySelector('.cursor'), tip=card.querySelector('.chart-tip');
  const X=i=>pad.l + (meta.labels.length<=1?0:i*(W-pad.l-pad.r)/(meta.labels.length-1));
  const stap=(X(1)-X(0)) || 1;
- svg.addEventListener('mousemove', ev => {
+ const lbl = s => meta.groep ? s.naam : naamVan(s.naam);
+ const punt = (ev) => {
   const rect=svg.getBoundingClientRect();
   const px=(ev.clientX-rect.left)*(W/rect.width);
+  const py=(ev.clientY-rect.top)*(H/rect.height);
   let i=Math.round((px-pad.l)/stap); i=Math.max(0, Math.min(meta.labels.length-1, i));
+  const vCur = mx - (py - pad.t) * (mx-mn)/(H-pad.t-pad.b);
+  return {rect, i, vCur};
+ };
+ svg.addEventListener('mousemove', ev => {
+  const {rect, i, vCur} = punt(ev);
   const x=X(i);
   cursor.setAttribute('x1', x.toFixed(1)); cursor.setAttribute('x2', x.toFixed(1)); cursor.classList.remove('verborgen');
   tip.classList.remove('verborgen');
-  tip.innerHTML='<strong>'+esc(datumKort(meta.labels[i]))+'</strong>'+meta.series.map(s=>{ const v=s.waarden[i]; return `<br><i class="${s.kleur} sw"></i> ${esc(s.naam)}: <strong>${Number.isFinite(v)?pct(v,1):'—'}</strong>`; }).join('');
+  const rijen = meta.series.map(s => { const v=s.waarden[i]; return {s, v, d: Math.abs((Number.isFinite(v)?v:vCur)-vCur)}; }).sort((a,b)=>a.d-b.d);
+  tip.innerHTML = '<strong>'+esc(datumKort(meta.labels[i]))+'</strong>' + rijen.map((e,idx) => `<br>${idx===0?'<span class="tip-pijl">&#9656;</span>':''}<i class="${e.s.kleur} sw"></i> ${esc(lbl(e.s))}: <strong>${Number.isFinite(e.v)?pct(e.v,1):'—'}</strong>`).join('');
   tip.style.left = Math.min(Math.max(0, (x/W)*rect.width + 12), Math.max(0, rect.width-10))+'px';
   tip.style.top = '6px';
  });
  svg.addEventListener('mouseleave', () => { cursor.classList.add('verborgen'); tip.classList.add('verborgen'); });
+ svg.addEventListener('click', ev => {
+  const {i, vCur} = punt(ev);
+  let best=null, bd=Infinity;
+  for(const s of meta.series){ const v=s.waarden[i]; if(!Number.isFinite(v)) continue; const d=Math.abs(v-vCur); if(d<bd){ bd=d; best=s; } }
+  if(best && bd <= (mx-mn)*0.18) wisselBelicht(best.naam); else zetBelicht([]);
+ });
 }
 let prestSortering = { key:'rel', asc:false };
-function prestatieTabel(bench, n){
+function prestatieTabel(bench){
  if(!marktdata) return '';
- const [s0,s1]=venster(n, marktdata.dates.length);
+ const [s0,s1]=vensterVan();
  const rend = s => rendementPct((marktdata.series[s]||[]).slice(s0,s1));
  const rb = rend(bench);
  const meta = marktdata.meta || {};
@@ -856,27 +902,27 @@ function prestatieTabel(bench, n){
 }
 function tekenPrestaties(){
  if(!marktdata){ $('#prest-charts').innerHTML='<p class="u-zacht">Nog geen koersdata.</p>'; $('#prest-tabel').innerHTML=''; return; }
- vulPrestSelects(); vulPrestMultiselect(); vulPrestSymbolen();
+ vulPrestSelects(); vulPrestMultiselect(); vulPrestSymbolen(); vulPrestControls();
  const absoluut = prestKeuze.modus === 'absoluut';
  const benches=[prestKeuze.bench1, prestKeuze.bench2].filter(Boolean).filter((b,i,a)=>a.indexOf(b)===i);
  if(!benches.length){ $('#prest-charts').innerHTML='<p class="u-zacht">Kies minstens één benchmark.</p>'; $('#prest-tabel').innerHTML=''; return; }
- const n=+prestKeuze.periode;
- const [s0,s1]=venster(n, marktdata.dates.length);
+ const [s0,s1]=vensterVan();
  const labels=marktdata.dates.slice(s0,s1);
  let html=''; const meta=[];
  for(const bench of benches){
   const syms=[...prestKeuze.toon].filter(s => s!==bench);
   const series=[]; let ci=0;
   if(absoluut){
-   for(const s of syms){ const w=absReeks(marktdata.series, s, n); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
-   const wb=absReeks(marktdata.series, bench, n); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
+   for(const s of syms){ const w=absReeks(marktdata.series, s, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
+   const wb=absReeks(marktdata.series, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
   } else {
-   for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, n); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
+   for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
   }
   if(!series.length){ html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>Geen data</h3><p class="u-zacht">Geen data voor de gekozen aandelen in deze periode.</p></div>`; continue; }
-  const legendSeries=[...series].sort((a,b)=>{ const va=eindWaarde(a.waarden), vb=eindWaarde(b.waarden); return (Number.isFinite(vb)?vb:-Infinity)-(Number.isFinite(va)?va:-Infinity); });
-  const legend='<div class="legend">'+legendSeries.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(naamVan(s.naam))} <small>${esc(s.naam)} · ${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(naamVan(bench))} <small>${esc(bench)} · 0,0%</small></span>`)+'</div>';
-  const eindB = eindWaarde(absReeks(marktdata.series, bench, n));
+  const bel = prestKeuze.belicht || new Set();
+  series.forEach(s => { s.gedimd = bel.size>0 && !bel.has(s.naam); s.actief = bel.size>0 && bel.has(s.naam); });
+  const legend = legendHtml(series, bench, absoluut, false);
+  const eindB = eindWaarde(absReeks(marktdata.series, bench, s0, s1));
   const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
   const cap = absoluut
    ? `<p class="u-zacht">Eigen rendement sinds het begin van de periode (<strong>0% = start</strong>). ${context}</p>`
@@ -887,7 +933,7 @@ function tekenPrestaties(){
  }
  $('#prest-charts').innerHTML=html;
  [...$('#prest-charts').querySelectorAll('[data-bench]')].forEach((card,i)=>{ if(meta[i]) koppelHover(card, meta[i]); });
- $('#prest-tabel').innerHTML = prestatieTabel(benches[0], n);
+ $('#prest-tabel').innerHTML = prestatieTabel(benches[0]);
  tekenGroepen();
 }
 function vulPrestSymbolen(){
@@ -927,21 +973,21 @@ function tekenGroepen(){
  if(!bench || !marktdata.series[bench]){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Kies eerst een benchmark.</p>'; return; }
  const synth = { [bench]: marktdata.series[bench] };
  for(const g of prestKeuze.groepen){ const r = groepReeks(g); if(r) synth[g]=r; }
- const n = +prestKeuze.periode;
- const [s0,s1]=venster(n, marktdata.dates.length);
+ const [s0,s1]=vensterVan();
  const labels = marktdata.dates.slice(s0,s1);
  const absoluut = prestKeuze.modus === 'absoluut';
  const series=[]; let ci=0;
  if(absoluut){
-  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=absReeks(synth, g, n); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
-  const wb=absReeks(synth, bench, n); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
+  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=absReeks(synth, g, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+  const wb=absReeks(synth, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
  } else {
-  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, n); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
  }
  if(!series.length){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Geen groepsdata voor deze periode.</p>'; return; }
- const legendSeries=[...series].sort((a,b)=>{ const va=eindWaarde(a.waarden), vb=eindWaarde(b.waarden); return (Number.isFinite(vb)?vb:-Infinity)-(Number.isFinite(va)?va:-Infinity); });
- const legend='<div class="legend">'+legendSeries.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(naamVan(bench))} <small>${esc(bench)} · 0,0%</small></span>`)+'</div>';
- const eindB = eindWaarde(absReeks(synth, bench, n));
+ const bel = prestKeuze.belicht || new Set();
+ series.forEach(s => { s.gedimd = bel.size>0 && !bel.has(s.naam); s.actief = bel.size>0 && bel.has(s.naam); });
+ const legend = legendHtml(series, bench, absoluut, true);
+ const eindB = eindWaarde(absReeks(synth, bench, s0, s1));
  const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
  const cap = absoluut
   ? `<p class="u-zacht">Eigen rendement sinds de start (<strong>0% = start</strong>). ${context}</p>`
@@ -949,7 +995,7 @@ function tekenGroepen(){
  const titel = absoluut ? `Groepen: absoluut rendement <small>(gelijkgewogen; laatste ${labels.length} datapunten)</small>` : `Groepen t.o.v. ${esc(bench)} <small>(gelijkgewogen mandjes; laatste ${labels.length} datapunten)</small>`;
  $('#prest-groep-charts').innerHTML = `<div class="card u-mt16" data-bench="__groepen__"><h3>${titel}</h3>${legend}${svgLijn(labels, series)}${cap}</div>`;
  const card = $('#prest-groep-charts').querySelector('[data-bench]');
- if(card) koppelHover(card, {labels, series});
+ if(card) koppelHover(card, {labels, series, groep:true});
 }
 RENDERERS.prestaties = function(){
  $('#prest-periode').value=String(prestKeuze.periode);
@@ -976,14 +1022,18 @@ $('#prest-bestand').onchange = async e => { const f=e.target.files[0]; if(!f) re
 $('#prest-wissen').onclick = () => { if(!confirm('Koersdata wissen?')) return; marktdata=null; try{ localStorage.removeItem(K_MARKTDATA); }catch(e){} prestKeuze.toon=null; meld('Koersdata gewist.'); RENDERERS.prestaties(); };
 $('#prest-bench1').onchange = () => { prestKeuze.bench1=$('#prest-bench1').value; prestKeuze.toon=null; tekenPrestaties(); };
 $('#prest-bench2').onchange = () => { prestKeuze.bench2=$('#prest-bench2').value; tekenPrestaties(); };
-$('#prest-periode').onchange = () => { prestKeuze.periode=+$('#prest-periode').value; tekenPrestaties(); };
+$('#prest-periode').onchange = () => { prestKeuze.periode=+$('#prest-periode').value; prestKeuze.van=null; prestKeuze.tot=null; tekenPrestaties(); };
+$('#prest-van').oninput = () => { if(!marktdata) return; const len=marktdata.dates.length; let v=+$('#prest-van').value; let t=+$('#prest-tot').value; if(v>=t) v=Math.max(0,t-1); prestKeuze.van=v; prestKeuze.tot=t; prestKeuze.periode=-1; tekenPrestaties(); };
+$('#prest-tot').oninput = () => { if(!marktdata) return; const len=marktdata.dates.length; let v=+$('#prest-van').value; let t=+$('#prest-tot').value; if(t<=v) t=Math.min(len-1,v+1); prestKeuze.van=v; prestKeuze.tot=t; prestKeuze.periode=-1; tekenPrestaties(); };
 $('#prest-modus').onchange = () => { prestKeuze.modus=$('#prest-modus').value; tekenPrestaties(); };
 $('#prest-ms-knop').onclick = () => { const p=$('#prest-ms-paneel'); p.classList.toggle('verborgen'); $('#prest-ms-knop').setAttribute('aria-expanded', p.classList.contains('verborgen')?'false':'true'); };
 $('#prest-ms-zoek').oninput = () => vulPrestMultiselect();
 $('#prest-ms-alles').onclick = () => { if(!prestKeuze.toon) prestKeuze.toon = new Set(); marktdata.symbols.forEach(s => prestKeuze.toon.add(s)); tekenPrestaties(); };
 $('#prest-ms-niets').onclick = () => { prestKeuze.toon = new Set(); tekenPrestaties(); };
 $('#prest-ms-lijst').onchange = e => { const s = e.target.dataset.sym; if(!s) return; if(!prestKeuze.toon) prestKeuze.toon = new Set(); if(e.target.checked) prestKeuze.toon.add(s); else prestKeuze.toon.delete(s); tekenPrestaties(); };
-$('#prest-tabel').onclick = e => { const k = e.target.dataset.pk; if(!k) return; if(prestSortering.key === k) prestSortering.asc = !prestSortering.asc; else { prestSortering.key = k; prestSortering.asc = false; } $('#prest-tabel').innerHTML = prestatieTabel(prestKeuze.bench1, +prestKeuze.periode); };
+$('#prest-tabel').onclick = e => { const k = e.target.dataset.pk; if(!k) return; if(prestSortering.key === k) prestSortering.asc = !prestSortering.asc; else { prestSortering.key = k; prestSortering.asc = false; } $('#prest-tabel').innerHTML = prestatieTabel(prestKeuze.bench1); };
+$('#prest-charts').onclick = e => { const b = e.target.closest('button[data-leg]'); if(!b) return; wisselBelicht(b.dataset.leg); };
+$('#prest-groep-charts').onclick = e => { const b = e.target.closest('button[data-leg]'); if(!b) return; wisselBelicht(b.dataset.leg); };
 $('#prest-symbolen').onchange = e => {
  const s = e.target.dataset.sym, veld = e.target.dataset.veld;
  if(!s || !veld || !marktdata) return;

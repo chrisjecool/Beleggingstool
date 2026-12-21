@@ -218,3 +218,12 @@ small{color:var(--zacht)}
 .ms-item:hover{background:var(--vlak2)}
 .ms-item input{width:auto;margin:0}
 .ms-item small{color:var(--zacht)}
+
+/* ---- Prestaties: lijndimmen/highlighten + klikbare legenda ---- */
+.ln.gedimd{opacity:.15}
+.ln.actief{stroke-width:3.5}
+.legend .lg-item{background:none;border:0;color:inherit;font:inherit;padding:2px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left}
+.legend .lg-item:hover{text-decoration:underline}
+.legend .lg-item.gedimd{opacity:.45}
+.legend .lg-item small{color:var(--zacht)}
+.tip-pijl{color:var(--accent);font-weight:700}

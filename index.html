@@ -136,11 +136,16 @@
               <select id="prest-bench2"></select>
             </label>
             <label>Periode
-              <select id="prest-periode"><option value="30">30 datapunten</option><option value="90">90 datapunten</option><option value="180">180 datapunten</option><option value="365">365 datapunten</option><option value="0">Alles</option></select>
+              <select id="prest-periode"><option value="-1">Aangepast (via schuifjes)</option><option value="30">1 maand</option><option value="90">3 maanden</option><option value="180">6 maanden</option><option value="365">1 jaar</option><option value="0">Alles</option></select>
             </label>
             <label>Weergave
               <select id="prest-modus"><option value="relatief">Relatief t.o.v. benchmark</option><option value="absoluut">Absoluut (eigen rendement)</option></select>
             </label>
+          </div>
+          <div class="u-mt8">
+            <label>Periode fijn afstellen: <strong id="prest-van-lbl">…</strong> t/m <strong id="prest-tot-lbl">…</strong> <small>(sleep de schuifjes; de x-as zoomt mee)</small></label>
+            <input type="range" id="prest-van" min="0" max="0" value="0" aria-label="Start van de periode">
+            <input type="range" id="prest-tot" min="0" max="0" value="0" aria-label="Einde van de periode">
           </div>
           <div class="uitlegkader">
             <p><strong>Wat betekenen de percentages?</strong> In de <strong>relatieve</strong> weergave is de benchmark de <strong>0%-lijn</strong>: <strong>+7%</strong> betekent dat dit aandeel/deze groep het <strong>7% beter</strong> deed dan de benchmark over de periode (samengesteld); −7% is 7% slechter. Wil je zien <em>of de markt als geheel steeg of daalde</em>, kies dan <strong>Absoluut</strong> — dan zie je het eigen rendement (0% = start) én dat van de benchmark.</p>

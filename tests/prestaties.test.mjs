@@ -126,3 +126,25 @@ test('kerncijfertabel is standaard gesorteerd op relatieve prestatie', { skip },
   assert.ok(posAAA < posBBB, 'niet gesorteerd op prestatie (beste eerst)');
   assert.ok(/sorteer/.test(t), 'sorteerbare koppen ontbreken');
 });
+
+test('tijdlijn-schuifjes verschuiven het venster (x-as zoomt mee)', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,URTH', '2026-01-01,100,100', '2026-01-02,110,102', '2026-01-03,120,104', '2026-01-04,130,106'].join('\n'));
+  assert.ok(/laatste 4 datapunten/.test(doc.getElementById('prest-charts').innerHTML), 'startvenster is niet de hele periode');
+  const van = doc.getElementById('prest-van'), tot = doc.getElementById('prest-tot');
+  van.value = '2'; tot.value = '3';
+  van.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  assert.ok(/laatste 2 datapunten/.test(doc.getElementById('prest-charts').innerHTML), 'venster niet aangepast door schuifje');
+  assert.ok(/2026-01-03/.test(doc.getElementById('prest-van-lbl').textContent), 'van-label niet bijgewerkt');
+});
+
+test('klik in de legenda isoleert een lijn (uitgrijsd, blijft in de legenda)', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,BBB,URTH', '2026-01-01,100,100,100', '2026-01-02,120,105,102'].join('\n'));
+  const btn = [...doc.querySelectorAll('#prest-charts .legend button[data-leg]')].find(b => b.dataset.leg === 'BBB');
+  assert.ok(btn, 'legenda-item voor BBB ontbreekt');
+  btn.click();
+  const html = doc.getElementById('prest-charts').innerHTML;
+  assert.ok(/gedimd/.test(html), 'geen gedimde lijn/legenda-item na isoleren');
+  assert.ok(/data-leg="BBB"/.test(html) && /data-leg="AAA"/.test(html), 'items mogen niet uit de legenda verdwijnen');
+});
