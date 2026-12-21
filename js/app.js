@@ -73,7 +73,7 @@ let actievePagina = 'dashboard';
 let portSortering = {key:'waarde', asc:false};
 let instKies = '';
 let marktdata = null;                                  // {symbols, dates, series, formaat, geladen}
-const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', periode:180 };
+const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', periode:180, modus:'relatief' };
 
 /* ---- Helpers ---- */
 const $ = s => document.querySelector(s);
@@ -679,6 +679,15 @@ function relSterkte(series, sym, bench, n){
  if(!Number.isFinite(ja) || !Number.isFinite(jb) || ja===0 || jb===0) return null;
  return a.map((v,i) => (Number.isFinite(v)&&Number.isFinite(b[i])) ? ((v/ja)/(b[i]/jb)-1)*100 : null);
 }
+function absReeks(series, sym, n){
+ const A = series[sym]; if(!A || !A.length) return null;
+ const [s0,s1]=venster(n, A.length);
+ const a = A.slice(s0,s1);
+ const base = a.find(Number.isFinite);
+ if(!Number.isFinite(base) || base===0) return null;
+ return a.map(v => Number.isFinite(v) ? (v/base - 1)*100 : null);
+}
+function eindWaarde(arr){ if(!arr) return null; const v=[...arr].reverse().find(Number.isFinite); return Number.isFinite(v)?v:null; }
 const BEKENDE_ETF = new Set(['URTH','QQQ','SPY','VOO','VTI','ACWI','VT','VWCE','VWRA','IWDA','IWM','EEM','VWO','IEMG','VGK','IEV','EWJ','MCHI','KWEB','XLK','XLE','XLF','XLV','XLY','XLP','XLI','XLB','XLU','XLRE','XLC','SCHD','VYM','MTUM','QUAL','VTV']);
 const BEKENDE_GRONDSTOF = new Set(['GLD','IAU','SLV','GDX','GDXJ','USO','BNO','DBC','PDBC','GSG','UNG','WEAT','CORN']);
 const BEKENDE_OBLIGATIE = new Set(['TLT','AGG','BND','IEF','SHY','LQD','HYG']);
@@ -804,6 +813,7 @@ function prestatieTabel(bench, n){
 function tekenPrestaties(){
  if(!marktdata){ $('#prest-charts').innerHTML='<p class="u-zacht">Nog geen koersdata.</p>'; $('#prest-tabel').innerHTML=''; return; }
  vulPrestSelects(); vulPrestPills(); vulPrestSymbolen();
+ const absoluut = prestKeuze.modus === 'absoluut';
  const benches=[prestKeuze.bench1, prestKeuze.bench2].filter(Boolean).filter((b,i,a)=>a.indexOf(b)===i);
  if(!benches.length){ $('#prest-charts').innerHTML='<p class="u-zacht">Kies minstens één benchmark.</p>'; $('#prest-tabel').innerHTML=''; return; }
  const n=+prestKeuze.periode;
@@ -813,10 +823,21 @@ function tekenPrestaties(){
  for(const bench of benches){
   const syms=[...prestKeuze.toon].filter(s => s!==bench);
   const series=[]; let ci=0;
-  for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, n); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
-  if(!series.length){ html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>t.o.v. ${esc(bench)}</h3><p class="u-zacht">Geen data voor de gekozen aandelen in deze periode.</p></div>`; continue; }
-  const legend='<div class="legend">'+series.map(s=>{ const last=[...s.waarden].reverse().find(Number.isFinite); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+`<span><i class="bb sw"></i>${esc(bench)} <small>0,0%</small></span></div>`;
-  html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>Relatieve prestatie t.o.v. ${esc(bench)} <small>(laatste ${labels.length} datapunten)</small></h3>${legend}${svgLijn(labels, series)}</div>`;
+  if(absoluut){
+   for(const s of syms){ const w=absReeks(marktdata.series, s, n); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
+   const wb=absReeks(marktdata.series, bench, n); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
+  } else {
+   for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, n); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
+  }
+  if(!series.length){ html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>Geen data</h3><p class="u-zacht">Geen data voor de gekozen aandelen in deze periode.</p></div>`; continue; }
+  const legend='<div class="legend">'+series.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(bench)} <small>0,0%</small></span>`)+'</div>';
+  const eindB = eindWaarde(absReeks(marktdata.series, bench, n));
+  const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
+  const cap = absoluut
+   ? `<p class="u-zacht">Eigen rendement sinds het begin van de periode (<strong>0% = start</strong>). ${context}</p>`
+   : `<p class="u-zacht"><strong>0% = net zo goed als ${esc(bench)}</strong>; <strong>+7% = 7% beter</strong> dan de benchmark over deze periode (samengesteld), −7% = 7% slechter. ${context}</p>`;
+  const titel = absoluut ? `Absoluut rendement <small>(laatste ${labels.length} datapunten)</small>` : `Relatieve prestatie t.o.v. ${esc(bench)} <small>(laatste ${labels.length} datapunten)</small>`;
+  html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>${titel}</h3>${legend}${svgLijn(labels, series)}${cap}</div>`;
   meta.push({labels, series});
  }
  $('#prest-charts').innerHTML=html;
@@ -864,16 +885,29 @@ function tekenGroepen(){
  const n = +prestKeuze.periode;
  const [s0,s1]=venster(n, marktdata.dates.length);
  const labels = marktdata.dates.slice(s0,s1);
+ const absoluut = prestKeuze.modus === 'absoluut';
  const series=[]; let ci=0;
- for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, n); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+ if(absoluut){
+  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=absReeks(synth, g, n); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+  const wb=absReeks(synth, bench, n); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
+ } else {
+  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, n); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+ }
  if(!series.length){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Geen groepsdata voor deze periode.</p>'; return; }
- const legend='<div class="legend">'+series.map(s=>{ const last=[...s.waarden].reverse().find(Number.isFinite); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+`<span><i class="bb sw"></i>${esc(bench)} <small>0,0%</small></span></div>`;
- $('#prest-groep-charts').innerHTML = `<div class="card u-mt16" data-bench="__groepen__"><h3>Groepen t.o.v. ${esc(bench)} <small>(gelijkgewogen mandjes; laatste ${labels.length} datapunten)</small></h3>${legend}${svgLijn(labels, series)}</div>`;
+ const legend='<div class="legend">'+series.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(bench)} <small>0,0%</small></span>`)+'</div>';
+ const eindB = eindWaarde(absReeks(synth, bench, n));
+ const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
+ const cap = absoluut
+  ? `<p class="u-zacht">Eigen rendement sinds de start (<strong>0% = start</strong>). ${context}</p>`
+  : `<p class="u-zacht"><strong>0% = net zo goed als ${esc(bench)}</strong>; <strong>+7% = 7% beter</strong> dan de benchmark (samengesteld). ${context}</p>`;
+ const titel = absoluut ? `Groepen: absoluut rendement <small>(gelijkgewogen; laatste ${labels.length} datapunten)</small>` : `Groepen t.o.v. ${esc(bench)} <small>(gelijkgewogen mandjes; laatste ${labels.length} datapunten)</small>`;
+ $('#prest-groep-charts').innerHTML = `<div class="card u-mt16" data-bench="__groepen__"><h3>${titel}</h3>${legend}${svgLijn(labels, series)}${cap}</div>`;
  const card = $('#prest-groep-charts').querySelector('[data-bench]');
  if(card) koppelHover(card, {labels, series});
 }
 RENDERERS.prestaties = function(){
  $('#prest-periode').value=String(prestKeuze.periode);
+ $('#prest-modus').value=prestKeuze.modus;
  if(!marktdata) laadMarktdata();
  if(!marktdata){
   $('#prest-status').innerHTML='<p class="u-zacht">Nog geen koersdata geladen.</p>';
@@ -897,6 +931,7 @@ $('#prest-wissen').onclick = () => { if(!confirm('Koersdata wissen?')) return; m
 $('#prest-bench1').onchange = () => { prestKeuze.bench1=$('#prest-bench1').value; prestKeuze.toon=null; tekenPrestaties(); };
 $('#prest-bench2').onchange = () => { prestKeuze.bench2=$('#prest-bench2').value; tekenPrestaties(); };
 $('#prest-periode').onchange = () => { prestKeuze.periode=+$('#prest-periode').value; tekenPrestaties(); };
+$('#prest-modus').onchange = () => { prestKeuze.modus=$('#prest-modus').value; tekenPrestaties(); };
 $('#prest-instrumenten').onclick = e => { const b=e.target.closest('button[data-sym]'); if(!b) return; const s=b.dataset.sym; if(prestKeuze.toon.has(s)) prestKeuze.toon.delete(s); else prestKeuze.toon.add(s); tekenPrestaties(); };
 $('#prest-symbolen').onchange = e => {
  const s = e.target.dataset.sym, veld = e.target.dataset.veld;

@@ -82,3 +82,21 @@ test('long CSV met type en groep: metadata, symbolentabel en groepsgrafiek', { s
   // type-kolom in kerncijfers
   assert.ok(/Aandeel/.test(doc.getElementById('prest-tabel').innerHTML), 'type-kolom ontbreekt');
 });
+
+test('weergave-schakelaar: relatief vs absoluut met context', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,URTH', '2026-01-01,100,100', '2026-01-02,110,102', '2026-01-03,120,104'].join('\n'));
+
+  // Relatief (standaard): uitleg over 0% = benchmark + absolute context van de benchmark.
+  const rel = doc.getElementById('prest-charts').innerHTML;
+  assert.ok(/net zo goed als/.test(rel), 'relatieve uitleg ontbreekt');
+  assert.ok(/4,0%/.test(rel), 'absolute context van de benchmark ontbreekt');
+
+  // Absoluut: eigen rendement + benchmark als lijn.
+  const sel = doc.getElementById('prest-modus');
+  sel.value = 'absoluut';
+  sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  const abs = doc.getElementById('prest-charts').innerHTML;
+  assert.ok(/Eigen rendement sinds het begin/.test(abs), 'absolute uitleg ontbreekt');
+  assert.ok(/URTH/.test(abs), 'benchmarklijn ontbreekt in absolute weergave');
+});

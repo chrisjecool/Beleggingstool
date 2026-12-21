@@ -3,6 +3,18 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.3] — 2026-12-15
+
+### Toegevoegd / verduidelijkt (pagina Prestaties)
+- **Weergave-schakelaar Relatief ↔ Absoluut.**
+  - *Relatief* (standaard): de benchmark is de **0%-lijn**; **+7%** = 7% **beter** dan de
+    benchmark over de periode (samengesteld), −7% = 7% slechter.
+  - *Absoluut*: **eigen rendement sinds de start** (0% = start), mét de benchmark als lijn —
+    zo zie je of de markt als geheel **steeg of daalde**.
+- **Contextregel** onder elke grafiek met het **absolute** rendement van de benchmark,
+  zodat je ook in de relatieve weergave weet of de markt steeg of daalde.
+- Duidelijke uitleg in de app over wat de percentages betekenen.
+
 ## [6.4.2] — 2026-12-15
 
 ### Toegevoegd / opgehelderd
