@@ -85,7 +85,7 @@ let actievePagina = 'dashboard';
 let portSortering = {key:'waarde', asc:false};
 let instKies = '';
 let marktdata = null;                                  // {symbols, dates, series, formaat, geladen}
-const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', periode:180, modus:'relatief', van:null, tot:null, belicht:new Set() };
+const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', gbench:'', periode:180, modus:'relatief', van:null, tot:null, belicht:new Set() };
 
 /* ---- Helpers ---- */
 const $ = s => document.querySelector(s);
@@ -778,24 +778,30 @@ function laadMarktdata(){ try{ const o=JSON.parse(localStorage.getItem(K_MARKTDA
 function bewaarMarktdata(){ veiligZet(K_MARKTDATA, marktdata, 'Opslaan van koersdata lukt niet.'); }
 function vulPrestSelects(){
  const syms = marktdata ? marktdata.symbols : [];
- const opties = syms.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
- $('#prest-bench1').innerHTML = opties;
- $('#prest-bench2').innerHTML = '<option value="">— geen —</option>' + opties;
- if(!syms.length) return;
+ const opties = syms.map(s => `<option value="${esc(s)}">${esc(s)}${naamVan(s) !== s ? ' — ' + esc(naamVan(s)) : ''}</option>`).join('');
+ if(!syms.length){
+  $$('[data-ctl="bench1"]').forEach(sel => sel.innerHTML = '');
+  $$('[data-ctl="bench2"]').forEach(sel => sel.innerHTML = '');
+  $$('[data-ctl="gbench"]').forEach(sel => sel.innerHTML = '');
+  return;
+ }
  if(!prestKeuze.bench1 || !syms.includes(prestKeuze.bench1)) prestKeuze.bench1 = syms.includes('URTH') ? 'URTH' : (syms.includes('QQQ') ? 'QQQ' : syms[0]);
- $('#prest-bench1').value = prestKeuze.bench1;
- if(prestKeuze.bench2 && syms.includes(prestKeuze.bench2)) $('#prest-bench2').value = prestKeuze.bench2; else prestKeuze.bench2='';
+ if(prestKeuze.bench2 && !syms.includes(prestKeuze.bench2)) prestKeuze.bench2 = '';
+ if(!prestKeuze.gbench || !syms.includes(prestKeuze.gbench)) prestKeuze.gbench = prestKeuze.bench1;
+ $$('[data-ctl="bench1"]').forEach(sel => { sel.innerHTML = opties; sel.value = prestKeuze.bench1; });
+ $$('[data-ctl="bench2"]').forEach(sel => { sel.innerHTML = '<option value="">— geen —</option>' + opties; sel.value = prestKeuze.bench2 || ''; });
+ $$('[data-ctl="gbench"]').forEach(sel => { sel.innerHTML = opties; sel.value = prestKeuze.gbench; });
 }
 function vulPrestControls(){
  if(!marktdata) return;
  const len = marktdata.dates.length;
  const [s0,s1] = vensterVan();
- const vs = $('#prest-van'), ts = $('#prest-tot');
- if(vs){ vs.min='0'; vs.max=String(len-1); vs.value=String(s0); }
- if(ts){ ts.min='0'; ts.max=String(len-1); ts.value=String(s1-1); }
- $('#prest-van-lbl').textContent = marktdata.dates[s0] || '—';
- $('#prest-tot-lbl').textContent = marktdata.dates[Math.max(0,s1-1)] || '—';
- $('#prest-periode').value = String(prestKeuze.periode);
+ $$('[data-ctl="van"]').forEach(el => { el.min='0'; el.max=String(len-1); el.value=String(s0); });
+ $$('[data-ctl="tot"]').forEach(el => { el.min='0'; el.max=String(len-1); el.value=String(s1-1); });
+ $$('[data-ctl="van-lbl"]').forEach(el => el.textContent = marktdata.dates[s0] || '—');
+ $$('[data-ctl="tot-lbl"]').forEach(el => el.textContent = marktdata.dates[Math.max(0,s1-1)] || '—');
+ $$('[data-ctl="periode"]').forEach(el => el.value = String(prestKeuze.periode));
+ $$('[data-ctl="modus"]').forEach(el => el.value = prestKeuze.modus);
 }
 function vulPrestMultiselect(){
  if(!marktdata){ $('#prest-ms-lijst').innerHTML=''; $('#prest-ms-knop').textContent='Aandelen kiezen…'; return; }
@@ -917,10 +923,10 @@ function tekenPrestaties(){
   const syms=[...prestKeuze.toon].filter(s => s!==bench);
   const series=[]; let ci=0;
   if(absoluut){
-   for(const s of syms){ const w=absReeks(marktdata.series, s, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
+   for(const s of syms){ const w=absReeks(marktdata.series, s, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%12)}); }
    const wb=absReeks(marktdata.series, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
   } else {
-   for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
+   for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%12)}); }
   }
   if(!series.length){ html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>Geen data</h3><p class="u-zacht">Geen data voor de gekozen aandelen in deze periode.</p></div>`; continue; }
   const bel = prestKeuze.belicht || new Set();
@@ -973,8 +979,8 @@ function tekenGroepen(){
  prestKeuze.groepen = new Set([...prestKeuze.groepen].filter(g => groepen.includes(g)));
  if(!prestKeuze.groepen.size) groepen.forEach(g => prestKeuze.groepen.add(g));
  $('#prest-groepen').innerHTML = groepen.map(g => `<button type="button" data-groep="${esc(g)}" class="${prestKeuze.groepen.has(g)?'active':''}">${esc(g)}</button>`).join('');
- const bench = prestKeuze.bench1;
- if(!bench || !marktdata.series[bench]){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Kies eerst een benchmark.</p>'; return; }
+ const bench = prestKeuze.gbench || prestKeuze.bench1;
+ if(!bench || !marktdata.series[bench]){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Kies eerst een benchmark (onder de grafiek).</p>'; return; }
  const synth = { [bench]: marktdata.series[bench] };
  for(const g of prestKeuze.groepen){ const r = groepReeks(g); if(r) synth[g]=r; }
  const [s0,s1]=vensterVan();
@@ -982,10 +988,10 @@ function tekenGroepen(){
  const absoluut = prestKeuze.modus === 'absoluut';
  const series=[]; let ci=0;
  if(absoluut){
-  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=absReeks(synth, g, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=absReeks(synth, g, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%12)}); }
   const wb=absReeks(synth, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
  } else {
-  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
+  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%12)}); }
  }
  if(!series.length){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Geen groepsdata voor deze periode.</p>'; return; }
  const bel = prestKeuze.belicht || new Set();
@@ -1018,18 +1024,34 @@ $('#prest-laden').onclick = () => {
  const data = parseMarktCSV($('#prest-csv').value);
  if(!data){ meld('Kon de CSV niet lezen (te weinig regels of geen herkenbare datum-/koerskolom).'); return; }
  marktdata = data; bewaarMarktdata();
- prestKeuze.toon=null; prestKeuze.bench1=''; prestKeuze.bench2='';
+ prestKeuze.toon=null; prestKeuze.bench1=''; prestKeuze.bench2=''; prestKeuze.gbench='';
  meld('Koersdata geladen: ' + data.symbols.length + ' symbolen, ' + data.dates.length + ' datums.');
  RENDERERS.prestaties();
 };
 $('#prest-bestand').onchange = async e => { const f=e.target.files[0]; if(!f) return; try{ $('#prest-csv').value = await f.text(); $('#prest-laden').click(); }catch(err){ meld('Bestand lezen mislukt.'); } e.target.value=''; };
 $('#prest-wissen').onclick = () => { if(!confirm('Koersdata wissen?')) return; marktdata=null; try{ localStorage.removeItem(K_MARKTDATA); }catch(e){} prestKeuze.toon=null; meld('Koersdata gewist.'); RENDERERS.prestaties(); };
-$('#prest-bench1').onchange = () => { prestKeuze.bench1=$('#prest-bench1').value; prestKeuze.toon=null; tekenPrestaties(); };
-$('#prest-bench2').onchange = () => { prestKeuze.bench2=$('#prest-bench2').value; tekenPrestaties(); };
-$('#prest-periode').onchange = () => { prestKeuze.periode=+$('#prest-periode').value; prestKeuze.van=null; prestKeuze.tot=null; tekenPrestaties(); };
-$('#prest-van').oninput = () => { if(!marktdata) return; const len=marktdata.dates.length; let v=+$('#prest-van').value; let t=+$('#prest-tot').value; if(v>=t) v=Math.max(0,t-1); prestKeuze.van=v; prestKeuze.tot=t; prestKeuze.periode=-1; tekenPrestaties(); };
-$('#prest-tot').oninput = () => { if(!marktdata) return; const len=marktdata.dates.length; let v=+$('#prest-van').value; let t=+$('#prest-tot').value; if(t<=v) t=Math.min(len-1,v+1); prestKeuze.van=v; prestKeuze.tot=t; prestKeuze.periode=-1; tekenPrestaties(); };
-$('#prest-modus').onchange = () => { prestKeuze.modus=$('#prest-modus').value; tekenPrestaties(); };
+// Besturing onder de grafiek: gedelegeerd via data-ctl, zodat beide blokken (losse aandelen én groepen) werken.
+document.getElementById('page-prestaties').addEventListener('change', e => {
+ if(!marktdata) return;
+ const c = e.target.dataset.ctl; if(!c) return;
+ if(c === 'bench1'){ prestKeuze.bench1 = e.target.value; prestKeuze.toon = null; tekenPrestaties(); }
+ else if(c === 'bench2'){ prestKeuze.bench2 = e.target.value; tekenPrestaties(); }
+ else if(c === 'gbench'){ prestKeuze.gbench = e.target.value; tekenPrestaties(); }
+ else if(c === 'periode'){ prestKeuze.periode = +e.target.value; prestKeuze.van = null; prestKeuze.tot = null; tekenPrestaties(); }
+ else if(c === 'modus'){ prestKeuze.modus = e.target.value; tekenPrestaties(); }
+});
+document.getElementById('page-prestaties').addEventListener('input', e => {
+ if(!marktdata) return;
+ const c = e.target.dataset.ctl; if(c !== 'van' && c !== 'tot') return;
+ const blok = e.target.closest('.chart-controls') || document;
+ const len = marktdata.dates.length;
+ let v = +blok.querySelector('[data-ctl="van"]').value;
+ let t = +blok.querySelector('[data-ctl="tot"]').value;
+ if(c === 'van' && v >= t) v = Math.max(0, t-1);
+ if(c === 'tot' && t <= v) t = Math.min(len-1, v+1);
+ prestKeuze.van = v; prestKeuze.tot = t; prestKeuze.periode = -1;
+ tekenPrestaties();
+});
 $('#prest-ms-knop').onclick = () => { const p=$('#prest-ms-paneel'); p.classList.toggle('verborgen'); $('#prest-ms-knop').setAttribute('aria-expanded', p.classList.contains('verborgen')?'false':'true'); };
 $('#prest-ms-zoek').oninput = () => vulPrestMultiselect();
 $('#prest-ms-alles').onclick = () => { if(!prestKeuze.toon) prestKeuze.toon = new Set(); marktdata.symbols.forEach(s => prestKeuze.toon.add(s)); tekenPrestaties(); };

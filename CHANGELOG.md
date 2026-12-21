@@ -3,6 +3,20 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.8] — 2026-12-15
+
+### Gewijzigd
+- **Besturing staat nu ónder elke grafiek.** Onder de grafiek van *losse aandelen* én onder
+  die van *groepen* staan nu de benchmark-keuze, periode (snelkeuze), weergave en de
+  **tijdlijn-schuifjes**. Beide blokken delen dezelfde instellingen (via `data-ctl`), dus je
+  kunt ze ook vanaf de groepen-grafiek aanpassen.
+- **Aparte benchmark voor groepen** (`gbench`), zodat je groepen tegen een andere index kunt
+  afzetten dan de losse aandelen (standaard dezelfde benchmark).
+- **Meer kleuren (12 i.p.v. 8)** voor de lijnen, zodat kleuren minder snel herhalen bij veel
+  symbolen.
+- **Geen limiet op het aantal symbolen:** de keuzelijst toont *alle* symbolen uit je CSV
+  (met zoekveld). Bij veel lijnen isoleer je via de legenda.
+
 ## [6.4.7] — 2026-12-15
 
 ### Opgelost / verbeterd

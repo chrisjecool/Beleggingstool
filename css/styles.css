@@ -193,7 +193,7 @@ small{color:var(--zacht)}
 .log-tabel td.acties button{display:block}
 
 /* ---- Prestaties: grafieken (dependency-vrije SVG) ---- */
-.c0{--c:#0b6e75}.c1{--c:#c2691c}.c2{--c:#7a3ea1}.c3{--c:#17703c}.c4{--c:#b3362c}.c5{--c:#2b6cb0}.c6{--c:#9a5b00}.c7{--c:#0e8a92}
+.c0{--c:#0b6e75}.c1{--c:#c2691c}.c2{--c:#7a3ea1}.c3{--c:#17703c}.c4{--c:#b3362c}.c5{--c:#2b6cb0}.c6{--c:#9a5b00}.c7{--c:#0e8a92}.c8{--c:#b03a7a}.c9{--c:#7a7a1f}.c10{--c:#4b4bd0}.c11{--c:#2f7d5b}
 .bb{--c:var(--zacht)}
 .ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .sw{display:inline-block;width:12px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle}
@@ -227,6 +227,12 @@ small{color:var(--zacht)}
 .legend .lg-item.gedimd{opacity:.45}
 .legend .lg-item small{color:var(--zacht)}
 .tip-pijl{color:var(--accent);font-weight:700}
+
+/* ---- Prestaties: besturing onder de grafiek ---- */
+.chart-controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;border-top:1px solid var(--lijn);padding-top:12px;margin-top:12px}
+.chart-controls label{margin:0;min-width:190px;flex:0 1 auto}
+.chart-controls label.breed{flex:1 1 100%}
+.chart-controls input[type=range]{width:100%;max-width:420px}
 
 /* ---- Prestaties: inklapbare symbolentabel + compacte scroll ---- */
 .prest-scroll{max-height:340px;overflow:auto}
