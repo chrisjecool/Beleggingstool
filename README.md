@@ -143,6 +143,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+7af0b44  feat(prestaties): type + groep per symbool en groepenvergelijking (gelijkgewogen mandjes) t.o.v. de benchmark
 47e6485  feat(prestaties): nieuwe pagina met relatieve sterkte-grafieken (CSV-import, dependency-vrije SVG, volledig offline)
 8786316  feat(risico): checklist-punten gelabeld als invulveld/denk-check + live concentratie-hint bij een aankoop
 97bcfe8  fix(dagboek): compacte rijen (lange tekst ingekort + tooltip) en Wijzig/Wis altijd zichtbaar (sticky kolom)
@@ -152,7 +153,6 @@ e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transa
 47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging
 907bd83  docs: ExecutionPolicy-hint toegevoegd
 db110d2  chore: README snapshot-lijst geactiveerd
-405b93b  Beleggingsleeromgeving v6.3 - leeromgeving + kennisbank + privacy/security (local-first, self-contained)
 ```
 
 <!-- snapshots:end -->

@@ -32,3 +32,6 @@ logboek-*.json
 # Third-party brokerdocumentatie (auteursrechtelijk materiaal van Trading 212 e.a.).
 # De app werkt volledig zonder deze map; daarom buiten versiebeheer (zie SECURITY.md, risico R-01).
 Platformen/
+
+# Gegenereerde/externe databestanden (koersdata, CSV-exports) — niet versiebeheren.
+*.csv
