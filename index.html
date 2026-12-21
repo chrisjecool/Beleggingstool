@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Persoonlijke beleggingsleeromgeving, handelsdagboek en kennisbank voor Trading 212 Invest. Volledig offline, geen tracking, geen externe verzoeken.">
 <title>Beleggingsleeromgeving v6.3</title>
-<link rel="stylesheet" href="css/styles.css?v=6.4.8">
+<link rel="stylesheet" href="css/styles.css?v=6.4.9">
 </head>
 <body>
 
@@ -154,13 +154,20 @@
             <label>Weergave
               <select id="prest-modus" data-ctl="modus"><option value="relatief">Relatief t.o.v. benchmark</option><option value="absoluut">Absoluut (eigen rendement)</option></select>
             </label>
-            <label class="breed">Periode fijn afstellen: <strong id="prest-van-lbl" data-ctl="van-lbl">…</strong> t/m <strong id="prest-tot-lbl" data-ctl="tot-lbl">…</strong> <small>(sleep de schuifjes; de x-as zoomt mee)</small>
-              <input type="range" id="prest-van" data-ctl="van" min="0" max="0" value="0" aria-label="Start van de periode">
-              <input type="range" id="prest-tot" data-ctl="tot" min="0" max="0" value="0" aria-label="Einde van de periode">
+            <label>Basis (0%-punt)
+              <select id="prest-basis" data-ctl="basis"><option value="venster">Begin van het venster (herberekent bij schuiven)</option><option value="start">Begin van de reeks (vaste waarden)</option></select>
+            </label>
+            <label class="breed">Periode fijn afstellen: <strong id="prest-van-lbl" data-ctl="van-lbl">…</strong> t/m <strong id="prest-tot-lbl" data-ctl="tot-lbl">…</strong> <small>(sleep de schuifjes of gebruik het muiswiel in de grafiek)</small>
+              <div class="schuifjes">
+                <input type="range" id="prest-van" data-ctl="van" min="0" max="0" value="0" aria-label="Start van de periode">
+                <input type="range" id="prest-tot" data-ctl="tot" min="0" max="0" value="0" aria-label="Einde van de periode">
+              </div>
             </label>
           </div>
           <div class="uitlegkader">
             <p><strong>Wat betekenen de percentages?</strong> In de <strong>relatieve</strong> weergave is de benchmark de <strong>0%-lijn</strong>: <strong>+7%</strong> betekent dat dit aandeel/deze groep het <strong>7% beter</strong> deed dan de benchmark over de periode (samengesteld); −7% is 7% slechter. Wil je zien <em>of de markt als geheel steeg of daalde</em>, kies dan <strong>Absoluut</strong> — dan zie je het eigen rendement (0% = start) én dat van de benchmark.</p>
+            <p><strong>Belangrijk — het 0%-punt.</strong> Standaard worden de lijnen <em>geherbaseerd op de eerste dag van het venster</em>. Verschuif je het begin, dan veranderen de waarden: ze betekenen dan "sinds die nieuwe startdatum". Wil je dat een datum <em>altijd dezelfde waarde</em> houdt, kies dan bij <strong>Basis</strong> voor <em>Begin van de reeks</em>.</p>
+            <p><strong>Zoomen:</strong> sleep de schuifjes óf gebruik het <strong>muiswiel in de grafiek</strong> om in/uit te zoomen rond de cursor.</p>
           </div>
         </div>
 
@@ -188,9 +195,14 @@
             <label>Weergave
               <select data-ctl="modus"><option value="relatief">Relatief t.o.v. benchmark</option><option value="absoluut">Absoluut (eigen rendement)</option></select>
             </label>
+            <label>Basis (0%-punt)
+              <select data-ctl="basis"><option value="venster">Begin van het venster (herberekent bij schuiven)</option><option value="start">Begin van de reeks (vaste waarden)</option></select>
+            </label>
             <label class="breed">Periode fijn afstellen: <strong data-ctl="van-lbl">…</strong> t/m <strong data-ctl="tot-lbl">…</strong>
-              <input type="range" data-ctl="van" min="0" max="0" value="0" aria-label="Start van de periode">
-              <input type="range" data-ctl="tot" min="0" max="0" value="0" aria-label="Einde van de periode">
+              <div class="schuifjes">
+                <input type="range" data-ctl="van" min="0" max="0" value="0" aria-label="Start van de periode">
+                <input type="range" data-ctl="tot" min="0" max="0" value="0" aria-label="Einde van de periode">
+              </div>
             </label>
           </div>
         </div>
@@ -656,7 +668,7 @@
 <div class="scrim" id="scrim"></div>
 <div id="melding" role="status"></div>
 
-<script src="js/app.js?v=6.4.8"></script>
+<script src="js/app.js?v=6.4.9"></script>
 </body>
 </html>
 

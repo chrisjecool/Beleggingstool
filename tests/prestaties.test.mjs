@@ -97,7 +97,7 @@ test('weergave-schakelaar: relatief vs absoluut met context', { skip }, () => {
   sel.value = 'absoluut';
   sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   const abs = doc.getElementById('prest-charts').innerHTML;
-  assert.ok(/Eigen rendement sinds het begin/.test(abs), 'absolute uitleg ontbreekt');
+  assert.ok(/Eigen rendement sinds de eerste dag van het venster/.test(abs), 'absolute uitleg ontbreekt');
   assert.ok(/URTH/.test(abs), 'benchmarklijn ontbreekt in absolute weergave');
 });
 
@@ -136,6 +136,24 @@ test('tijdlijn-schuifjes verschuiven het venster (x-as zoomt mee)', { skip }, ()
   van.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   assert.ok(/laatste 2 datapunten/.test(doc.getElementById('prest-charts').innerHTML), 'venster niet aangepast door schuifje');
   assert.ok(/2026-01-03/.test(doc.getElementById('prest-van-lbl').textContent), 'van-label niet bijgewerkt');
+});
+
+test('basis "begin van de reeks" houdt waarden stabiel bij verschuiven van het venster', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,URTH', '2026-01-01,100,100', '2026-02-01,200,100', '2026-03-01,150,100'].join('\n'));
+  const sel = doc.querySelector('#page-prestaties [data-ctl="basis"]');
+  assert.ok(sel, 'basis-keuze ontbreekt');
+  sel.value = 'start';
+  sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  let html = doc.getElementById('prest-charts').innerHTML;
+  assert.ok(/de eerste dag van de reeks/.test(html) && /2026-01-01/.test(html), 'basis-uitleg ontbreekt');
+  assert.ok(/50,0%/.test(html), 'verwacht 50,0% (150/100) bij vaste basis');
+  // venster verschuiven: waarde op 2026-03-01 mag NIET veranderen
+  const van = doc.querySelector('#page-prestaties [data-ctl="van"]');
+  van.value = '1';
+  van.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  html = doc.getElementById('prest-charts').innerHTML;
+  assert.ok(/50,0%/.test(html), 'waarde verandert onterecht bij verschuiven van het venster');
 });
 
 test('klik in de legenda isoleert een lijn (uitgrijsd, blijft in de legenda)', { skip }, () => {

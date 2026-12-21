@@ -233,6 +233,8 @@ small{color:var(--zacht)}
 .chart-controls label{margin:0;min-width:190px;flex:0 1 auto}
 .chart-controls label.breed{flex:1 1 100%}
 .chart-controls input[type=range]{width:100%;max-width:420px}
+.schuifjes{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.schuifjes input[type=range]{flex:1 1 260px;width:auto;max-width:none}
 
 /* ---- Prestaties: inklapbare symbolentabel + compacte scroll ---- */
 .prest-scroll{max-height:340px;overflow:auto}

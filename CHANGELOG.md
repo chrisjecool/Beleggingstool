@@ -3,6 +3,18 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.9] — 2026-12-15
+
+### Toegevoegd / verduidelijkt
+- **Basis (0%-punt) instelbaar.** Nieuwe keuze onder de grafiek: *Begin van het venster*
+  (standaard; herberekent als je het venster verschuift — net als het Colab-script) of
+  *Begin van de reeks* (vaste waarden: een datum houdt altijd hetzelfde percentage,
+  ongeacht het venster).
+- **Muiswiel-zoom in de grafiek:** scroll over de grafiek om in/uit te zoomen rond de cursor.
+- **Schuifjes naast elkaar** (binnen een flexibele rij) i.p.v. onder elkaar.
+- **Duidelijker uitleg** onder de grafiek over het 0%-punt, mét de basisdatum, en een
+  toelichting dat verschuiven van het venster de lijnen herbaseert.
+
 ## [6.4.8] — 2026-12-15
 
 ### Gewijzigd
