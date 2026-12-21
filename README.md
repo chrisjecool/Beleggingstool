@@ -19,7 +19,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
-## Wat is er in v6.3.1 – v6.4.3 nieuw?
+## Wat is er in v6.3.1 – v6.4.4 nieuw?
 
 - **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
 - **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
@@ -28,6 +28,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 - **v6.4.0:** nieuwe pagina **Prestaties** — importeer een CSV met koersen (bv. `normalized_prices.csv` uit je Colab-script) en bekijk de **relatieve prestatie** van je aandelen t.o.v. URTH/QQQ met dependency-vrije SVG-grafieken + kerncijfers. Volledig offline.
 - **v6.4.1:** **type** (Aandeel/ETF/Fonds/…/Grondstof) en **groep** per symbool (uit de CSV of zelf te bewerken), plus een **groepenvergelijking** (gelijkgewogen mandjes, bijv. Tech vs Energie/Grondstoffen) t.o.v. de benchmark.
 - **v6.4.3:** **weergave-schakelaar Relatief ↔ Absoluut** op Prestaties (relatief: 0% = benchmark; absoluut: eigen rendement + benchmarklijn) en een **contextregel** met het absolute rendement van de benchmark, zodat je ook ziet of de markt als geheel steeg of daalde.
+- **v6.4.4:** Prestaties-pagina **duidelijker gestructureerd** (1. importeren · 2. losse aandelen/ETF's · 3. symbolen indelen in groepen · 4. groepen vergelijken · kerncijfers) met uitleg over het verschil tussen losse aandelen en mandjes/groepen, en met een **datalist met gangbare groepsnamen**.
 
 ## Versiehistorie
 
@@ -144,6 +145,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+b3c81b2  feat(prestaties): weergave-schakelaar Relatief/Absoluut + contextregel (benchmark absoluut)
 fe5de74  chore(deploy): .nojekyll voor GitHub Pages + documentatie over Pages/headers
 32761af  chore(git): CSV-databestanden niet versiebeheren (gitignore); Colab-uitvoer niet meer meecommitten
 7af0b44  feat(prestaties): type + groep per symbool en groepenvergelijking (gelijkgewogen mandjes) t.o.v. de benchmark
@@ -153,7 +155,6 @@ fe5de74  chore(deploy): .nojekyll voor GitHub Pages + documentatie over Pages/he
 e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transactieformulier (score per aankoop); dagboek opgesplitst in losse kolommen
 3759f6c  feat(inzichten): nieuwe pagina Inzichten & leren; fix: hernoemen maakte duplicaat + ticker/beurs-splitsing; duidelijkere optionele velden
 8795c38  refactor: opsplitsen in index.html + css/styles.css + js/app.js met strikte CSP (geen unsafe-inline)
-47cb57e  docs: werkafspraak - automatische snapshot + push na elke wijziging
 ```
 
 <!-- snapshots:end -->

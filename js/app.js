@@ -852,7 +852,7 @@ function vulPrestSymbolen(){
  $('#prest-symbolen').innerHTML = '<table><thead><tr><th>Symbool</th><th>Type</th><th>Groep</th></tr></thead><tbody>'+marktdata.symbols.map(s => {
   const m = marktdata.meta[s] || {};
   const opties = types.map(t => `<option${m.type===t?' selected':''}>${t}</option>`).join('');
-  return `<tr><td><strong>${esc(s)}</strong></td><td><select data-sym="${esc(s)}" data-veld="type">${opties}</select></td><td><input data-sym="${esc(s)}" data-veld="groep" value="${esc(m.groep||'')}" placeholder="bv. Tech"></td></tr>`;
+  return `<tr><td><strong>${esc(s)}</strong></td><td><select data-sym="${esc(s)}" data-veld="type">${opties}</select></td><td><input data-sym="${esc(s)}" data-veld="groep" list="prest-groepnamen" value="${esc(m.groep||'')}" placeholder="bv. Tech"></td></tr>`;
  }).join('')+'</tbody></table>';
 }
 function groepReeks(groep){
@@ -873,7 +873,7 @@ function tekenGroepen(){
  if(!marktdata){ $('#prest-groepen').innerHTML=''; $('#prest-groep-charts').innerHTML=''; return; }
  const meta = marktdata.meta || {};
  const groepen = [...new Set(marktdata.symbols.map(s => (meta[s]||{}).groep).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl'));
- if(!groepen.length){ $('#prest-groepen').innerHTML=''; $('#prest-groep-charts').innerHTML='<p class="u-zacht">Nog geen groepen. Vul bij <strong>Symbolen &amp; groepen</strong> een groep in (bijv. Tech, Energie, Goud).</p>'; return; }
+ if(!groepen.length){ $('#prest-groepen').innerHTML=''; $('#prest-groep-charts').innerHTML='<p class="u-zacht">Nog geen groepen. Vul bij <strong>stap 3 (Symbolen indelen in groepen)</strong> een groep in — bijv. <em>Tech</em>, <em>Energie</em> of <em>Goud</em>.</p>'; return; }
  if(!prestKeuze.groepen) prestKeuze.groepen = new Set(groepen);
  prestKeuze.groepen = new Set([...prestKeuze.groepen].filter(g => groepen.includes(g)));
  if(!prestKeuze.groepen.size) groepen.forEach(g => prestKeuze.groepen.add(g));

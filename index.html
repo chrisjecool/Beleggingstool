@@ -105,12 +105,17 @@
       <!-- ============ PRESTATIES ============ -->
       <section class="page" id="page-prestaties" hidden>
         <div class="uitlegkader">
-          <p><strong>Prestaties vergelijken.</strong> De app haalt zelf géén koersen op (privacy &amp; local-first). Draai je script (bijv. in Colab) of exporteer koersen en <strong>plak of upload de CSV</strong> hier — daarna zie je de <strong>relatieve prestatie</strong> van je aandelen t.o.v. een benchmark (zoals URTH of QQQ). De data blijft lokaal in je browser.</p>
+          <p><strong>Prestaties vergelijken.</strong> De app haalt zelf géén koersen op (privacy &amp; local-first). Draai je script (bijv. in Colab) en <strong>plak of upload de CSV</strong> hier. Je vergelijkt dan op twee niveaus:</p>
+          <ul>
+            <li><strong>Losse aandelen/ETF's</strong> (stap 2) — elke lijn is één ticker.</li>
+            <li><strong>Groepen/markten</strong> (stap 4) — elke lijn is een <em>mandje</em> van meerdere tickers (bijv. alle Tech-aandelen samen).</li>
+          </ul>
+          <p>Welke tickers je kunt vergelijken hangt <strong>volledig af van je CSV</strong>: NVDA of ORCL verschijnen pas als je die in Colab ophaalt. De data blijft lokaal in je browser.</p>
         </div>
 
         <div class="card u-mt16">
           <h3>1. Koersdata importeren (CSV)</h3>
-          <p class="u-zacht">Formaten: <strong>breed</strong> (<code>Date,ASML,MSFT,URTH,QQQ</code>) of <strong>lang</strong> (<code>datum,symbool,koers</code>). Zowel komma- als puntkomma-CSV (met komma-decimals) wordt herkend.</p>
+          <p class="u-zacht">Formaten: <strong>breed</strong> (<code>Date,ASML,MSFT,URTH,QQQ</code>) of <strong>lang</strong> (<code>datum,symbool,koers[,type,groep]</code>). Zowel komma- als puntkomma-CSV (met komma-decimals) wordt herkend. <strong>Hoe meer tickers je in Colab ophaalt, hoe meer je hier kunt vergelijken.</strong></p>
           <textarea id="prest-csv" rows="6" placeholder="Date,ASML,URTH&#10;2026-01-02,100,100&#10;2026-01-03,102,101"></textarea>
           <div class="rij">
             <button class="hoofd" id="prest-laden">Data laden</button>
@@ -121,7 +126,8 @@
         </div>
 
         <div class="card u-mt16">
-          <h3>2. Toon prestaties</h3>
+          <h3>2. Aandelen &amp; ETF's vergelijken (losse symbolen)</h3>
+          <p class="u-zacht">Elke lijn is <strong>één los aandeel of ETF</strong> uit je CSV, afgezet tegen de benchmark(s).</p>
           <div class="filter-balk">
             <label>Benchmark 1
               <select id="prest-bench1"></select>
@@ -139,26 +145,27 @@
           <div class="uitlegkader">
             <p><strong>Wat betekenen de percentages?</strong> In de <strong>relatieve</strong> weergave is de benchmark de <strong>0%-lijn</strong>: <strong>+7%</strong> betekent dat dit aandeel/deze groep het <strong>7% beter</strong> deed dan de benchmark over de periode (samengesteld); −7% is 7% slechter. Wil je zien <em>of de markt als geheel steeg of daalde</em>, kies dan <strong>Absoluut</strong> — dan zie je het eigen rendement (0% = start) én dat van de benchmark.</p>
           </div>
-          <p class="u-zacht">Klik een aandeel aan of uit om de lijnen te tonen:</p>
+          <p class="u-zacht">Klik een symbool aan of uit om de lijnen te tonen:</p>
           <div class="pills" id="prest-instrumenten"></div>
           <div id="prest-charts"></div>
         </div>
 
         <div class="card u-mt16">
-          <h3>Symbolen &amp; groepen</h3>
-          <p class="u-zacht">Bekijk en pas per symbool het <strong>type</strong> en de <strong>groep</strong> aan. Je kunt ze ook al in de CSV meegeven (kolommen <code>type</code> en <code>groep</code>). Groepen gebruik je hieronder om markten met elkaar te vergelijken.</p>
+          <h3>3. Symbolen indelen in groepen (type &amp; groep)</h3>
+          <p class="u-zacht">Geef elk symbool een <strong>type</strong> (Aandeel/ETF/Grondstof/…) en een <strong>groep</strong>. Die groepen gebruik je in <strong>stap 4</strong> om markten te vergelijken. Je kunt type en groep ook al in de CSV meegeven (kolommen <code>type</code> en <code>groep</code>) — dan staat het hier al voor je ingevuld.</p>
           <div class="scroll" id="prest-symbolen"></div>
+          <datalist id="prest-groepnamen"><option value="Tech"></option><option value="Communicatie"></option><option value="Consument cyclisch"></option><option value="Consument basis"></option><option value="Gezondheidszorg"></option><option value="Financials"></option><option value="Industrie"></option><option value="Energie"></option><option value="Materialen"></option><option value="Nutsbedrijven"></option><option value="Vastgoed"></option><option value="Wereld"></option><option value="VS"></option><option value="Europa"></option><option value="Opkomende markten"></option><option value="Goud"></option><option value="Zilver"></option><option value="Olie"></option><option value="Gas"></option><option value="Obligaties"></option><option value="Crypto"></option></datalist>
         </div>
 
         <div class="card u-mt16">
-          <h3>Groepen vergelijken</h3>
-          <p class="u-zacht">Elke groep is een <strong>gelijkgewogen mandje</strong> van de symbolen in die groep — handig om bijvoorbeeld <em>Tech</em> met <em>Energie</em> of <em>Goud</em> te vergelijken (t.o.v. de benchmark).</p>
+          <h3>4. Groepen vergelijken (mandjes van meerdere aandelen)</h3>
+          <p class="u-zacht">Elke lijn is het <strong>gelijkgewogen gemiddelde</strong> van alle symbolen met die groep — dus géén los aandeel, maar een <em>markt/mandje</em>. Zo vergelijk je bijv. <em>Tech</em> met <em>Energie</em> of <em>Goud</em>, t.o.v. de benchmark. Groepen vul je in bij stap 3.</p>
           <div class="pills" id="prest-groepen"></div>
           <div id="prest-groep-charts"></div>
         </div>
 
         <div class="card u-mt16">
-          <h3>3. Kerncijfers over de periode</h3>
+          <h3>Kerncijfers over de periode</h3>
           <div class="scroll" id="prest-tabel"></div>
         </div>
       </section>

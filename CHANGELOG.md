@@ -3,6 +3,18 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.4] — 2026-12-15
+
+### Verduidelijkt (pagina Prestaties)
+- **Duidelijker secties en volgorde:** 1. Koersdata importeren · 2. **Aandelen & ETF's
+  vergelijken (losse symbolen)** · 3. **Symbolen indelen in groepen** · 4. **Groepen
+  vergelijken (mandjes)** · Kerncijfers.
+- Uitleg in de app over het verschil tussen **losse aandelen** (elke lijn = één ticker) en
+  **groepen** (elke lijn = een gelijkgewogen mandje van meerdere tickers).
+- Vermelding dat je beschikbare symbolen **volledig afhangen van de CSV** (NVDA/ORCL pas na
+  toevoegen in Colab), en dat meer tickers in Colab = meer vergelijkingsmateriaal.
+- **Datalist met gangbare groepsnamen** bij het invullen van de groep (Tech, Energie, Goud, …).
+
 ## [6.4.3] — 2026-12-15
 
 ### Toegevoegd / verduidelijkt (pagina Prestaties)
