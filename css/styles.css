@@ -227,3 +227,9 @@ small{color:var(--zacht)}
 .legend .lg-item.gedimd{opacity:.45}
 .legend .lg-item small{color:var(--zacht)}
 .tip-pijl{color:var(--accent);font-weight:700}
+
+/* ---- Prestaties: inklapbare symbolentabel + compacte scroll ---- */
+.prest-scroll{max-height:340px;overflow:auto}
+details.card>summary{font-size:15px;font-family:Bahnschrift,"Segoe UI",sans-serif;margin:-4px 0}
+details.card[open]>summary{margin-bottom:4px}
+.legend+.u-zacht{margin-top:2px}

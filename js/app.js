@@ -839,7 +839,8 @@ function legendHtml(series, bench, absoluut, isGroep){
  const mk = (key,label,sub,kleur) => `<button type="button" class="lg-item${(bel.size>0 && !bel.has(key))?' gedimd':''}" data-leg="${esc(key)}" title="Klik om te isoleren"><i class="${kleur} sw"></i>${esc(label)} <small>${sub}</small></button>`;
  let h = ls.map(s => { const last=eindWaarde(s.waarden); const label = isGroep ? s.naam : naamVan(s.naam); return mk(s.naam, label, esc(s.naam)+' · '+(Number.isFinite(last)?pct(last,1):'—'), s.kleur); }).join('');
  if(!absoluut) h += mk(bench, naamVan(bench), esc(bench)+' · 0,0%', 'bb');
- return '<div class="legend">' + h + '</div>';
+ const wis = bel.size>0 ? ' <button type="button" class="klein" data-wis="1">Selectie wissen</button>' : '';
+ return '<div class="legend">' + h + '</div><p class="u-zacht">Klik op een aandeel in de legenda of op een lijn in de grafiek om te isoleren; nogmaals klikken heft het op.' + wis + '</p>';
 }
 function koppelHover(card, meta){
  const W=920,H=340,pad={l:56,r:14,t:14,b:34};
@@ -870,10 +871,13 @@ function koppelHover(card, meta){
  });
  svg.addEventListener('mouseleave', () => { cursor.classList.add('verborgen'); tip.classList.add('verborgen'); });
  svg.addEventListener('click', ev => {
-  const {i, vCur} = punt(ev);
+  const {rect, i, vCur} = punt(ev);
+  if(!Number.isFinite(vCur)) return;
+  const px=(ev.clientX-rect.left)*(W/rect.width);
+  if(px < pad.l || px > W-pad.r){ if((prestKeuze.belicht||new Set()).size) zetBelicht([]); return; }
   let best=null, bd=Infinity;
   for(const s of meta.series){ const v=s.waarden[i]; if(!Number.isFinite(v)) continue; const d=Math.abs(v-vCur); if(d<bd){ bd=d; best=s; } }
-  if(best && bd <= (mx-mn)*0.18) wisselBelicht(best.naam); else zetBelicht([]);
+  if(best) wisselBelicht(best.naam);
  });
 }
 let prestSortering = { key:'rel', asc:false };
@@ -1032,8 +1036,8 @@ $('#prest-ms-alles').onclick = () => { if(!prestKeuze.toon) prestKeuze.toon = ne
 $('#prest-ms-niets').onclick = () => { prestKeuze.toon = new Set(); tekenPrestaties(); };
 $('#prest-ms-lijst').onchange = e => { const s = e.target.dataset.sym; if(!s) return; if(!prestKeuze.toon) prestKeuze.toon = new Set(); if(e.target.checked) prestKeuze.toon.add(s); else prestKeuze.toon.delete(s); tekenPrestaties(); };
 $('#prest-tabel').onclick = e => { const k = e.target.dataset.pk; if(!k) return; if(prestSortering.key === k) prestSortering.asc = !prestSortering.asc; else { prestSortering.key = k; prestSortering.asc = false; } $('#prest-tabel').innerHTML = prestatieTabel(prestKeuze.bench1); };
-$('#prest-charts').onclick = e => { const b = e.target.closest('button[data-leg]'); if(!b) return; wisselBelicht(b.dataset.leg); };
-$('#prest-groep-charts').onclick = e => { const b = e.target.closest('button[data-leg]'); if(!b) return; wisselBelicht(b.dataset.leg); };
+$('#prest-charts').onclick = e => { if(e.target.closest('[data-wis]')){ zetBelicht([]); return; } const b = e.target.closest('button[data-leg]'); if(!b) return; wisselBelicht(b.dataset.leg); };
+$('#prest-groep-charts').onclick = e => { if(e.target.closest('[data-wis]')){ zetBelicht([]); return; } const b = e.target.closest('button[data-leg]'); if(!b) return; wisselBelicht(b.dataset.leg); };
 $('#prest-symbolen').onchange = e => {
  const s = e.target.dataset.sym, veld = e.target.dataset.veld;
  if(!s || !veld || !marktdata) return;

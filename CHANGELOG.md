@@ -3,6 +3,19 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.7] — 2026-12-15
+
+### Opgelost / verbeterd
+- **Cache-busting (belangrijkste fix).** `index.html` verwijst nu met `?v=6.4.7` naar
+  `css/styles.css` en `js/app.js`. Hierdoor verdwijnen de klachten dat *schuifjes,
+  legenda-klik en lijn-klik* niet werkten: de browser gebruikte een **oude `js/app.js` uit
+  de cache** (op GitHub Pages worden `_headers` genegeerd, dus revalidatie werkte daar niet).
+- **Klikken is nu voorspelbaar.** In de grafiek klik je altijd op de **dichtstbijzijnde
+  lijn** (isoleren); naast het tekengebied klikken wist de selectie. In de legenda kun je
+  items aan/uit zetten, en er is een **"Selectie wissen"**-knop.
+- **Sectie 3 is inklapbaar.** *Symbolen indelen in groepen* zit nu in een `<details>`-blok
+  (klik om uit/in te klappen) en de tabel scrolt binnen een vaste hoogte (max. 340px).
+
 ## [6.4.6] — 2026-12-15
 
 ### Toegevoegd (pagina Prestaties — grafiekinteractie)

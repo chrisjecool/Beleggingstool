@@ -30,8 +30,8 @@ test('JS doet geen netwerkverzoeken (geen fetch/XHR/importScripts)', () => {
 test('alleen lokale verwijzingen; geen externe scripts/styles/iframes/objecten', () => {
   assert.equal((html.match(/(src|href)="(https?:)?\/\//g) || []).length, 0, 'externe URL gevonden');
   assert.ok(!/<iframe|<object|<embed/i.test(html), 'geen iframe/object/embed toegestaan');
-  assert.ok(/<script src="js\/app\.js"><\/script>/.test(html), 'verwacht lokale scriptverwijzing');
-  assert.ok(/<link rel="stylesheet" href="css\/styles\.css">/.test(html), 'verwacht lokale stylesheetverwijzing');
+  assert.ok(/<script src="js\/app\.js(\?[^"]*)?"><\/script>/.test(html), 'verwacht lokale scriptverwijzing');
+  assert.ok(/<link rel="stylesheet" href="css\/styles\.css(\?[^"]*)?">/.test(html), 'verwacht lokale stylesheetverwijzing');
 });
 
 test('geen eval-achtige constructies of inline event-handlers in de HTML', () => {

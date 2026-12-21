@@ -11,8 +11,8 @@ const html = readFileSync(join(root, 'index.html'), 'utf8');
 const css = readFileSync(join(root, 'css', 'styles.css'), 'utf8');
 const jsSrc = readFileSync(join(root, 'js', 'app.js'), 'utf8');
 const runnable = html
-  .replace('<link rel="stylesheet" href="css/styles.css">', () => '<style>' + css + '</style>')
-  .replace('<script src="js/app.js"></script>', () => '<script>' + jsSrc + '</script>');
+  .replace(/<link rel="stylesheet" href="css\/styles\.css[^>]*>/, () => '<style>' + css + '</style>')
+  .replace(/<script src="js\/app\.js[^>]*><\/script>/, () => '<script>' + jsSrc + '</script>');
 
 let mod = null;
 try { mod = await import('jsdom'); } catch { mod = null; }

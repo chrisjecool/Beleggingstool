@@ -21,8 +21,8 @@ const jsSrc = readFileSync(join(root, 'js', 'app.js'), 'utf8');
 // Voor de test laden we de IDENTIEKE css/js inline op een http-origin (jsdom laadt
 // file://-resources niet betrouwbaar en heeft bij file:// geen localStorage).
 const runnable = html
-  .replace('<link rel="stylesheet" href="css/styles.css">', () => '<style>' + css + '</style>')
-  .replace('<script src="js/app.js"></script>', () => '<script>' + jsSrc + '</script>');
+  .replace(/<link rel="stylesheet" href="css\/styles\.css[^>]*>/, () => '<style>' + css + '</style>')
+  .replace(/<script src="js\/app\.js[^>]*><\/script>/, () => '<script>' + jsSrc + '</script>');
 
 let mod = null;
 try { mod = await import('jsdom'); } catch { mod = null; }

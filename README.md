@@ -19,7 +19,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
-## Wat is er in v6.3.1 – v6.4.6 nieuw?
+## Wat is er in v6.3.1 – v6.4.7 nieuw?
 
 - **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
 - **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
@@ -31,6 +31,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 - **v6.4.4:** Prestaties-pagina **duidelijker gestructureerd** (1. importeren · 2. losse aandelen/ETF's · 3. symbolen indelen in groepen · 4. groepen vergelijken · kerncijfers) met uitleg over het verschil tussen losse aandelen en mandjes/groepen, en met een **datalist met gangbare groepsnamen**.
 - **v6.4.5:** **keuzelijst met checkboxes** (met zoekveld) voor het kiezen van aandelen; **namen** i.p.v. alleen tickers (naam-kolom uit de CSV + ingebouwde lookup voor ~200 bekende aandelen/ETF's); **sorteerbare kerncijfertabel** (standaard op prestatie) en een op prestatie gesorteerde legenda.
 - **v6.4.6:** **grafiekinteractie**: tijdlijn-**schuifjes** (x-as zoomt mee) met snelkeuzes, **adaptieve x-as**, **klikbare legenda/klik op een lijn om te isoleren** (uitgrijsd, blijft staan) en hover die de dichtstbijzijnde lijn eerst toont.
+- **v6.4.7:** **cache-busting** (`?v=` op css/js, zodat je browser niet een oude `app.js` blijft gebruiken), voorspelbaar klikken (dichtstbijzijnde lijn + "Selectie wissen"-knop) en een **inklappbare** sectie 3 met begrensde tabelhoogte.
 
 ## Versiehistorie
 
@@ -147,6 +148,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+48ea843  feat(prestaties): tijdlijn-schuifjes (x-as zoom), klikbare legenda/isoleren, adaptieve x-as, hover dichtstbijzijnde lijn
 a02a422  feat(prestaties): keuzelijst met checkboxes, namen (CSV + lookup), sorteerbare kerncijfertabel
 8813a23  docs(prestaties): duidelijker secties (losse aandelen vs groepen) + groepsnamen-datalist
 b3c81b2  feat(prestaties): weergave-schakelaar Relatief/Absoluut + contextregel (benchmark absoluut)
@@ -156,7 +158,6 @@ fe5de74  chore(deploy): .nojekyll voor GitHub Pages + documentatie over Pages/he
 47e6485  feat(prestaties): nieuwe pagina met relatieve sterkte-grafieken (CSV-import, dependency-vrije SVG, volledig offline)
 8786316  feat(risico): checklist-punten gelabeld als invulveld/denk-check + live concentratie-hint bij een aankoop
 97bcfe8  fix(dagboek): compacte rijen (lange tekst ingekort + tooltip) en Wijzig/Wis altijd zichtbaar (sticky kolom)
-e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transactieformulier (score per aankoop); dagboek opgesplitst in losse kolommen
 ```
 
 <!-- snapshots:end -->

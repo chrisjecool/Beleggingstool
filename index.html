@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Persoonlijke beleggingsleeromgeving, handelsdagboek en kennisbank voor Trading 212 Invest. Volledig offline, geen tracking, geen externe verzoeken.">
 <title>Beleggingsleeromgeving v6.3</title>
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=6.4.7">
 </head>
 <body>
 
@@ -165,12 +165,14 @@
           <div id="prest-charts"></div>
         </div>
 
-        <div class="card u-mt16">
-          <h3>3. Symbolen indelen in groepen (type &amp; groep)</h3>
-          <p class="u-zacht">Geef elk symbool een <strong>type</strong> (Aandeel/ETF/Grondstof/…) en een <strong>groep</strong>. Die groepen gebruik je in <strong>stap 4</strong> om markten te vergelijken. Je kunt type en groep ook al in de CSV meegeven (kolommen <code>type</code> en <code>groep</code>) — dan staat het hier al voor je ingevuld.</p>
-          <div class="scroll" id="prest-symbolen"></div>
-          <datalist id="prest-groepnamen"><option value="Tech"></option><option value="Communicatie"></option><option value="Consument cyclisch"></option><option value="Consument basis"></option><option value="Gezondheidszorg"></option><option value="Financials"></option><option value="Industrie"></option><option value="Energie"></option><option value="Materialen"></option><option value="Nutsbedrijven"></option><option value="Vastgoed"></option><option value="Wereld"></option><option value="VS"></option><option value="Europa"></option><option value="Opkomende markten"></option><option value="Goud"></option><option value="Zilver"></option><option value="Olie"></option><option value="Gas"></option><option value="Obligaties"></option><option value="Crypto"></option></datalist>
-        </div>
+        <details class="card u-mt16">
+          <summary><strong>3. Symbolen indelen in groepen (type &amp; groep)</strong> <small>— klik om uit/in te klappen</small></summary>
+          <div class="u-mt12">
+            <p class="u-zacht">Geef elk symbool een <strong>type</strong> (Aandeel/ETF/Grondstof/…) en een <strong>groep</strong>. Die groepen gebruik je in <strong>stap 4</strong> om markten te vergelijken. Je kunt type en groep ook al in de CSV meegeven (kolommen <code>type</code> en <code>groep</code>) — dan staat het hier al voor je ingevuld.</p>
+            <div class="scroll prest-scroll" id="prest-symbolen"></div>
+            <datalist id="prest-groepnamen"><option value="Tech"></option><option value="Communicatie"></option><option value="Consument cyclisch"></option><option value="Consument basis"></option><option value="Gezondheidszorg"></option><option value="Financials"></option><option value="Industrie"></option><option value="Energie"></option><option value="Materialen"></option><option value="Nutsbedrijven"></option><option value="Vastgoed"></option><option value="Wereld"></option><option value="VS"></option><option value="Europa"></option><option value="Opkomende markten"></option><option value="Goud"></option><option value="Zilver"></option><option value="Olie"></option><option value="Gas"></option><option value="Obligaties"></option><option value="Crypto"></option><option value="Luchtvaart"></option><option value="Dividend"></option><option value="Factoren"></option></datalist>
+          </div>
+        </details>
 
         <div class="card u-mt16">
           <h3>4. Groepen vergelijken (mandjes van meerdere aandelen)</h3>
@@ -640,7 +642,7 @@
 <div class="scrim" id="scrim"></div>
 <div id="melding" role="status"></div>
 
-<script src="js/app.js"></script>
+<script src="js/app.js?v=6.4.7"></script>
 </body>
 </html>
 
