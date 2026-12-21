@@ -100,3 +100,29 @@ test('weergave-schakelaar: relatief vs absoluut met context', { skip }, () => {
   assert.ok(/Eigen rendement sinds het begin/.test(abs), 'absolute uitleg ontbreekt');
   assert.ok(/URTH/.test(abs), 'benchmarklijn ontbreekt in absolute weergave');
 });
+
+test('naam-kolom, keuzelijst met checkboxes en namen', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, [
+    'datum,symbool,koers,type,groep,naam',
+    '2026-01-01,AAA,100,Aandeel,Tech,Alpha Corp',
+    '2026-01-02,AAA,120,Aandeel,Tech,Alpha Corp',
+    '2026-01-01,URTH,100,ETF,Wereld,iShares MSCI World',
+    '2026-01-02,URTH,104,ETF,Wereld,iShares MSCI World'
+  ].join('\n'));
+  assert.ok(/Alpha Corp/.test(doc.getElementById('prest-symbolen').innerHTML), 'naam niet in symbolentabel');
+  assert.ok(/Alpha Corp/.test(doc.getElementById('prest-charts').innerHTML), 'naam niet in legenda');
+  doc.getElementById('prest-ms-knop').click();
+  assert.ok(doc.querySelectorAll('#prest-ms-lijst input[type=checkbox]').length >= 2, 'geen checkboxes');
+  assert.ok(/Alpha Corp/.test(doc.getElementById('prest-ms-lijst').innerHTML), 'naam niet in keuzelijst');
+});
+
+test('kerncijfertabel is standaard gesorteerd op relatieve prestatie', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,BBB,URTH', '2026-01-01,100,100,100', '2026-01-02,120,105,102'].join('\n'));
+  const t = doc.getElementById('prest-tabel').innerHTML;
+  const posAAA = t.indexOf('AAA'), posBBB = t.indexOf('BBB');
+  assert.ok(posAAA >= 0 && posBBB >= 0, 'rijen ontbreken in de tabel');
+  assert.ok(posAAA < posBBB, 'niet gesorteerd op prestatie (beste eerst)');
+  assert.ok(/sorteer/.test(t), 'sorteerbare koppen ontbreken');
+});

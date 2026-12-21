@@ -55,9 +55,21 @@ const UITLEG = {
  Gebeurtenis:'Nieuws dat koersen kan bewegen, zoals kwartaalcijfers of een rentebesluit.'
 };
 const BEKENDE_NAMEN = {
- 'VWCE':'Vanguard FTSE All-World (Acc)','NVDA':'Nvidia','NVD':'Nvidia','AAPL':'Apple',
- 'TSLA':'Tesla','MSFT':'Microsoft','AMZN':'Amazon','GOOGL':'Alphabet (Class A)',
- 'GOOG':'Alphabet (Class C)','META':'Meta Platforms','ASML':'ASML Holding'
+ 'VWCE':'Vanguard FTSE All-World (Acc)','VWRL':'Vanguard FTSE All-World (Dist)','IWDA':'iShares Core MSCI World','ACWI':'iShares MSCI ACWI','URTH':'iShares MSCI World','VT':'Vanguard Total World',
+ 'SPY':'SPDR S&P 500','VOO':'Vanguard S&P 500','VTI':'Vanguard Total US','QQQ':'Invesco Nasdaq-100','IWM':'iShares Russell 2000','EEM':'iShares MSCI Emerging Markets','VWO':'Vanguard FTSE Emerging','IEMG':'iShares Core MSCI EM','VGK':'Vanguard FTSE Europe','IEV':'iShares Europe','EWJ':'iShares MSCI Japan','MCHI':'iShares MSCI China','KWEB':'KraneShares China Internet','EXSA':'iShares STOXX Europe 600',
+ 'XLK':'Tech Select Sector','XLE':'Energie Select Sector','XLF':'Financials Select Sector','XLV':'Gezondheidszorg Select Sector','XLY':'Consument cyclisch Select Sector','XLP':'Consument basis Select Sector','XLI':'Industrie Select Sector','XLB':'Materialen Select Sector','XLU':'Nutsbedrijven Select Sector','XLRE':'Vastgoed Select Sector','XLC':'Communicatie Select Sector',
+ 'GLD':'SPDR Gold Shares','IAU':'iShares Gold Trust','SLV':'iShares Silver Trust','GDX':'VanEck Gold Miners','GDXJ':'VanEck Junior Gold Miners','USO':'United States Oil Fund','BNO':'United States Brent Oil','UNG':'United States Natural Gas','DBC':'Invesco DB Commodity','PDBC':'Invesco Optimum Yield',
+ 'TLT':'iShares 20+ Year Treasury','IEF':'iShares 7-10 Year Treasury','SHY':'iShares 1-3 Year Treasury','AGG':'iShares Core US Aggregate Bond','BND':'Vanguard Total Bond','LQD':'iShares iBoxx IG Corporate','HYG':'iShares iBoxx High Yield',
+ 'SCHD':'Schwab US Dividend Equity','VYM':'Vanguard High Dividend Yield','MTUM':'iShares Momentum','QUAL':'iShares Quality','VTV':'Vanguard Value','IWF':'iShares Russell 1000 Growth','USMV':'iShares Min Vol',
+ 'NVDA':'Nvidia','NVD':'Nvidia','AMD':'AMD','INTC':'Intel','TSM':'TSMC','AVGO':'Broadcom','QCOM':'Qualcomm','TXN':'Texas Instruments','MU':'Micron','ASML':'ASML','AMAT':'Applied Materials','ORCL':'Oracle','CRM':'Salesforce','ADBE':'Adobe','SAP':'SAP','NOW':'ServiceNow','IBM':'IBM','INTU':'Intuit','SNOW':'Snowflake','PLTR':'Palantir','ARM':'Arm Holdings','MSFT':'Microsoft','AAPL':'Apple','AMZN':'Amazon','GOOGL':'Alphabet (Class A)','GOOG':'Alphabet (Class C)','META':'Meta Platforms','NFLX':'Netflix','TSLA':'Tesla','SHOP':'Shopify','UBER':'Uber','ABNB':'Airbnb','BKNG':'Booking','SPOT':'Spotify','PYPL':'PayPal','COIN':'Coinbase',
+ 'JPM':'JPMorgan Chase','BAC':'Bank of America','WFC':'Wells Fargo','GS':'Goldman Sachs','MS':'Morgan Stanley','C':'Citigroup','V':'Visa','MA':'Mastercard','BLK':'BlackRock','SCHW':'Charles Schwab','AXP':'American Express','ING':'ING','INGA':'ING','ABN':'ABN AMRO','BNP':'BNP Paribas','SAN':'Santander','UBS':'UBS','ISP':'Intesa Sanpaolo','BBVA':'BBVA','ALV':'Allianz',
+ 'XOM':'Exxon Mobil','CVX':'Chevron','SHELL':'Shell','SHEL':'Shell','BP':'BP','TTE':'TotalEnergies','COP':'ConocoPhillips','SLB':'Schlumberger','ENI':'Eni','OCI':'OCI',
+ 'JNJ':'Johnson & Johnson','PFE':'Pfizer','MRK':'Merck','LLY':'Eli Lilly','ABBV':'AbbVie','NVO':'Novo Nordisk','AZN':'AstraZeneca','GILD':'Gilead','AMGN':'Amgen','UNH':'UnitedHealth','BAY':'Bayer','PHIA':'Philips','NOVN':'Novartis','ROG':'Roche',
+ 'KO':'Coca-Cola','PEP':'PepsiCo','PG':'Procter & Gamble','WMT':'Walmart','COST':'Costco','MCD':'McDonald\u2019s','NKE':'Nike','SBUX':'Starbucks','DIS':'Disney','HD':'Home Depot','LOW':'Lowe\u2019s','BUD':'AB InBev','HEIA':'Heineken','NESN':'Nestl\u00e9',
+ 'BA':'Boeing','CAT':'Caterpillar','GE':'GE Aerospace','HON':'Honeywell','LMT':'Lockheed Martin','RTX':'RTX','DE':'Deere','AIR':'Airbus','WKL':'Wolters Kluwer','SIE':'Siemens','DSY':'Dassault Syst\u00e8mes',
+ 'AF':'Air France-KLM','DAL':'Delta Air Lines','UAL':'United Airlines','LUV':'Southwest','RYA':'Ryanair','IAG':'IAG',
+ 'BAS':'BASF','BHP':'BHP','RIO':'Rio Tinto','FCX':'Freeport-McMoRan','NEM':'Newmont','ENEL':'Enel','IBE':'Iberdrola','NEE':'NextEra','DUK':'Duke Energy',
+ 'ADYEN':'Adyen','PRX':'Prosus','ASM':'ASM International','BESI':'Besi','UMG':'Universal Music','MC':'LVMH','OR':'L\u2019Or\u00e9al','RMS':'Herm\u00e8s','BMW':'BMW','MBG':'Mercedes-Benz','VOW3':'Volkswagen','F':'Ford','GM':'General Motors','STLA':'Stellantis','TEF':'Telef\u00f3nica'
 };
 const PV = ['Bedrijf en vestiging','Toezichthouder en vergunning','Banken voor mijn geld','Bescherming','Kosten','Ordertypes en handelstijden','Contact en klantenservice','Waar bewaar ik de documenten','Vragen en afwijkingen','Laatst gecontroleerd'];
 const DEFAULT_PLATFORM = {'Trading 212':['Trading 212 EU GmbH, Ratingen (Duitsland)','BaFin, nummer 10109603','J.P. Morgan SE en Sparkasse (verzamelrekening)','Bank valt om: tot € 100.000. Trading 212 in gebreke: 90% tot € 20.000 (EdW). Geen dekking van koersverlies.','Geen commissie op aandelen en ETF\u2019s; 0,15% bij valutawissel (te verlagen/vermijden via multivaluta). Min. orderwaarde € 1.','Ordertypes: markt, limiet, stop, stop-limiet. Nederlandse wintertijd: Amsterdam en Xetra 9.00\u201317.30; VS regulier 15.30\u201322.00, voorbeurs vanaf 03.00, nabeurs 22.00\u201302.00, nacht (beperkt) 02.00\u201303.00. Controleer de tijden in de app.','EdW (compensatie): mail@e-d-w.de','','Welke bank(en) krijgen mijn geld, en gaat er iets naar geldmarktfondsen?','13-12-2026']};
@@ -688,12 +700,27 @@ function absReeks(series, sym, n){
  return a.map(v => Number.isFinite(v) ? (v/base - 1)*100 : null);
 }
 function eindWaarde(arr){ if(!arr) return null; const v=[...arr].reverse().find(Number.isFinite); return Number.isFinite(v)?v:null; }
-const BEKENDE_ETF = new Set(['URTH','QQQ','SPY','VOO','VTI','ACWI','VT','VWCE','VWRA','IWDA','IWM','EEM','VWO','IEMG','VGK','IEV','EWJ','MCHI','KWEB','XLK','XLE','XLF','XLV','XLY','XLP','XLI','XLB','XLU','XLRE','XLC','SCHD','VYM','MTUM','QUAL','VTV']);
+const BEKENDE_ETF = new Set(['URTH','QQQ','SPY','VOO','VTI','ACWI','VT','VWCE','VWRL','VWRA','IWDA','IWM','EEM','VWO','IEMG','VGK','IEV','EWJ','MCHI','KWEB','EXSA','XLK','XLE','XLF','XLV','XLY','XLP','XLI','XLB','XLU','XLRE','XLC','SCHD','VYM','MTUM','QUAL','VTV','IWF','USMV','GLD','IAU','SLV','GDX','GDXJ','USO','BNO','UNG','DBC','PDBC','TLT','IEF','SHY','AGG','BND','LQD','HYG']);
 const BEKENDE_GRONDSTOF = new Set(['GLD','IAU','SLV','GDX','GDXJ','USO','BNO','DBC','PDBC','GSG','UNG','WEAT','CORN']);
 const BEKENDE_OBLIGATIE = new Set(['TLT','AGG','BND','IEF','SHY','LQD','HYG']);
-const SECTOR_GROEP = {'XLK':'Tech','QQQ':'Tech','XLE':'Energie','XLF':'Financials','XLV':'Gezondheidszorg','XLY':'Consument cyclisch','XLP':'Consument basis','XLI':'Industrie','XLB':'Materialen','XLU':'Nutsbedrijven','XLRE':'Vastgoed','XLC':'Communicatie','GLD':'Goud','IAU':'Goud','GDX':'Goudmijnen','GDXJ':'Goudmijnen','SLV':'Zilver','USO':'Olie','BNO':'Olie','UNG':'Gas'};
+const SECTOR_GROEP = {'XLK':'Tech','QQQ':'Tech','XLE':'Energie','XLF':'Financials','XLV':'Gezondheidszorg','XLY':'Consument cyclisch','XLP':'Consument basis','XLI':'Industrie','XLB':'Materialen','XLU':'Nutsbedrijven','XLRE':'Vastgoed','XLC':'Communicatie','GLD':'Goud','IAU':'Goud','GDX':'Goudmijnen','GDXJ':'Goudmijnen','SLV':'Zilver','USO':'Olie','BNO':'Olie','UNG':'Gas','URTH':'Wereld','IWDA':'Wereld','VWCE':'Wereld','VWRL':'Wereld','ACWI':'Wereld','VT':'Wereld','SPY':'VS','VOO':'VS','VTI':'VS','IWM':'VS','EEM':'Opkomende markten','VWO':'Opkomende markten','IEMG':'Opkomende markten','VGK':'Europa','IEV':'Europa','EXSA':'Europa','EWJ':'Japan','MCHI':'China','KWEB':'China','TLT':'Obligaties','IEF':'Obligaties','SHY':'Obligaties','AGG':'Obligaties','BND':'Obligaties','LQD':'Obligaties','HYG':'Obligaties','SCHD':'Dividend','VYM':'Dividend','MTUM':'Factoren','QUAL':'Factoren','VTV':'Factoren','IWF':'Factoren','USMV':'Factoren'};
+// Bekende aandelen → standaardgroep (sector-benadering; zelf aan te passen in de app).
+const STOCK_GROEP = {
+ 'GOOGL':'Communicatie','GOOG':'Communicatie','META':'Communicatie','NFLX':'Communicatie','DIS':'Communicatie','SPOT':'Communicatie','UMG':'Communicatie','TEF':'Communicatie',
+ 'AMZN':'Consument cyclisch','TSLA':'Consument cyclisch','SHOP':'Consument cyclisch','ABNB':'Consument cyclisch','BKNG':'Consument cyclisch','HD':'Consument cyclisch','LOW':'Consument cyclisch','NKE':'Consument cyclisch','SBUX':'Consument cyclisch','MCD':'Consument cyclisch','MC':'Consument cyclisch','RMS':'Consument cyclisch','BMW':'Consument cyclisch','MBG':'Consument cyclisch','VOW3':'Consument cyclisch','F':'Consument cyclisch','GM':'Consument cyclisch','STLA':'Consument cyclisch','PRX':'Consument cyclisch',
+ 'KO':'Consument basis','PEP':'Consument basis','PG':'Consument basis','WMT':'Consument basis','COST':'Consument basis','BUD':'Consument basis','HEIA':'Consument basis','NESN':'Consument basis','OR':'Consument basis',
+ 'JPM':'Financials','BAC':'Financials','WFC':'Financials','GS':'Financials','MS':'Financials','C':'Financials','V':'Financials','MA':'Financials','BLK':'Financials','SCHW':'Financials','AXP':'Financials','ING':'Financials','INGA':'Financials','ABN':'Financials','BNP':'Financials','SAN':'Financials','UBS':'Financials','ISP':'Financials','BBVA':'Financials','ALV':'Financials','PYPL':'Financials','COIN':'Financials',
+ 'XOM':'Energie','CVX':'Energie','SHELL':'Energie','SHEL':'Energie','BP':'Energie','TTE':'Energie','COP':'Energie','SLB':'Energie','ENI':'Energie','OCI':'Energie',
+ 'JNJ':'Gezondheidszorg','PFE':'Gezondheidszorg','MRK':'Gezondheidszorg','LLY':'Gezondheidszorg','ABBV':'Gezondheidszorg','NVO':'Gezondheidszorg','AZN':'Gezondheidszorg','GILD':'Gezondheidszorg','AMGN':'Gezondheidszorg','UNH':'Gezondheidszorg','BAY':'Gezondheidszorg','PHIA':'Gezondheidszorg','NOVN':'Gezondheidszorg','ROG':'Gezondheidszorg',
+ 'NVDA':'Tech','NVD':'Tech','AMD':'Tech','INTC':'Tech','TSM':'Tech','AVGO':'Tech','QCOM':'Tech','TXN':'Tech','MU':'Tech','ASML':'Tech','AMAT':'Tech','ORCL':'Tech','CRM':'Tech','ADBE':'Tech','SAP':'Tech','NOW':'Tech','IBM':'Tech','INTU':'Tech','SNOW':'Tech','PLTR':'Tech','ARM':'Tech','MSFT':'Tech','AAPL':'Tech','ADYEN':'Tech','ASM':'Tech','BESI':'Tech',
+ 'BA':'Industrie','CAT':'Industrie','GE':'Industrie','HON':'Industrie','LMT':'Industrie','RTX':'Industrie','DE':'Industrie','AIR':'Industrie','WKL':'Industrie','SIE':'Industrie','DSY':'Industrie','UBER':'Industrie',
+ 'AF':'Luchtvaart','DAL':'Luchtvaart','UAL':'Luchtvaart','LUV':'Luchtvaart','RYA':'Luchtvaart','IAG':'Luchtvaart',
+ 'BAS':'Materialen','BHP':'Materialen','RIO':'Materialen','FCX':'Materialen','NEM':'Materialen',
+ 'ENEL':'Nutsbedrijven','IBE':'Nutsbedrijven','NEE':'Nutsbedrijven','DUK':'Nutsbedrijven'
+};
 function standaardType(sym){ if(BEKENDE_GRONDSTOF.has(sym)) return 'Grondstof'; if(BEKENDE_OBLIGATIE.has(sym)) return 'Obligatie'; if(BEKENDE_ETF.has(sym)) return 'ETF'; return 'Aandeel'; }
-function standaardGroep(sym){ return SECTOR_GROEP[sym] || ''; }
+function standaardGroep(sym){ return STOCK_GROEP[sym] || SECTOR_GROEP[sym] || ''; }
+function naamVan(sym){ return (marktdata && marktdata.meta && marktdata.meta[sym] && marktdata.meta[sym].naam) || BEKENDE_NAMEN[sym] || sym; }
 function parseMarktCSV(tekst){
  const regels = String(tekst||'').replace(/\r/g,'').split('\n').filter(l => l.trim() !== '');
  if(regels.length < 2) return null;
@@ -718,6 +745,7 @@ function parseMarktCSV(tekst){
  const iC = hl.findIndex(h => ['close','koers','price','laatste','adj close','adjusted close'].includes(h));
  const iT = hl.findIndex(h => ['type','soort','assetclass','asset class','klasse'].includes(h));
  const iG = hl.findIndex(h => ['groep','group','sector','categorie','category','markt','thema','theme'].includes(h));
+ const iN = hl.findIndex(h => ['naam','name','bedrijf','fund','fonds','omschrijving'].includes(h));
  let symbols=[], dates=[], series={}, formaat, meta={};
  if(iD>=0 && iS>=0 && iC>=0){
   formaat='lang'; const map={}, dset=new Set();
@@ -725,7 +753,7 @@ function parseMarktCSV(tekst){
    const d=datum(row[iD]); const s=String(row[iS]||'').toUpperCase(); const c=num(row[iC]);
    if(!d||!s||c===null) continue;
    (map[s] ??= {}); map[s][d]=c; dset.add(d);
-   if(iT>=0 || iG>=0){ meta[s]=meta[s]||{}; if(iT>=0 && row[iT]) meta[s].type=String(row[iT]).trim(); if(iG>=0 && row[iG]) meta[s].groep=String(row[iG]).trim(); }
+   if(iT>=0 || iG>=0 || iN>=0){ meta[s]=meta[s]||{}; if(iT>=0 && row[iT]) meta[s].type=String(row[iT]).trim(); if(iG>=0 && row[iG]) meta[s].groep=String(row[iG]).trim(); if(iN>=0 && row[iN]) meta[s].naam=String(row[iN]).trim(); }
   }
   symbols=Object.keys(map); dates=[...dset].sort();
   for(const s of symbols) series[s]=dates.map(d => map[s][d] !== undefined ? map[s][d] : null);
@@ -739,7 +767,7 @@ function parseMarktCSV(tekst){
  }
  if(!symbols.length || dates.length<2) return null;
  for(const s of symbols) series[s]=ffill(series[s]);
- for(const s of symbols){ meta[s]=meta[s]||{}; if(!meta[s].type) meta[s].type=standaardType(s); if(!meta[s].groep) meta[s].groep=standaardGroep(s); }
+ for(const s of symbols){ meta[s]=meta[s]||{}; if(!meta[s].type) meta[s].type=standaardType(s); if(!meta[s].groep) meta[s].groep=standaardGroep(s); if(!meta[s].naam) meta[s].naam=BEKENDE_NAMEN[s]||''; }
  return {symbols, dates, series, meta, formaat, geladen: nu()};
 }
 function laadMarktdata(){ try{ const o=JSON.parse(localStorage.getItem(K_MARKTDATA)||'null'); marktdata = (o && o.series && o.dates) ? o : null; }catch(e){ marktdata=null; } }
@@ -754,12 +782,17 @@ function vulPrestSelects(){
  $('#prest-bench1').value = prestKeuze.bench1;
  if(prestKeuze.bench2 && syms.includes(prestKeuze.bench2)) $('#prest-bench2').value = prestKeuze.bench2; else prestKeuze.bench2='';
 }
-function vulPrestPills(){
- if(!marktdata){ $('#prest-instrumenten').innerHTML=''; return; }
+function vulPrestMultiselect(){
+ if(!marktdata){ $('#prest-ms-lijst').innerHTML=''; $('#prest-ms-knop').textContent='Aandelen kiezen…'; return; }
  const syms = marktdata.symbols;
  if(!prestKeuze.toon) prestKeuze.toon = new Set(syms.filter(s => s!==prestKeuze.bench1 && s!==prestKeuze.bench2));
  prestKeuze.toon = new Set([...prestKeuze.toon].filter(s => syms.includes(s)));
- $('#prest-instrumenten').innerHTML = syms.map(s => `<button type="button" data-sym="${esc(s)}" class="${prestKeuze.toon.has(s)?'active':''}">${esc(s)}</button>`).join('');
+ const q = ($('#prest-ms-zoek').value || '').toLowerCase();
+ const lijst = syms.filter(s => !q || (s + ' ' + naamVan(s)).toLowerCase().includes(q));
+ $('#prest-ms-lijst').innerHTML = lijst.length
+  ? lijst.map(s => `<label class="ms-item"><input type="checkbox" data-sym="${esc(s)}"${prestKeuze.toon.has(s)?' checked':''}><span>${esc(naamVan(s))} <small>${esc(s)}</small></span></label>`).join('')
+  : '<p class="u-zacht">Niets gevonden.</p>';
+ $('#prest-ms-knop').textContent = 'Aandelen kiezen (' + prestKeuze.toon.size + ' van ' + syms.length + ' geselecteerd)';
 }
 function svgLijn(labels, series){
  const W=920,H=340,pad={l:56,r:14,t:14,b:34}, n=labels.length;
@@ -797,22 +830,33 @@ function koppelHover(card, meta){
  });
  svg.addEventListener('mouseleave', () => { cursor.classList.add('verborgen'); tip.classList.add('verborgen'); });
 }
+let prestSortering = { key:'rel', asc:false };
 function prestatieTabel(bench, n){
  if(!marktdata) return '';
  const [s0,s1]=venster(n, marktdata.dates.length);
  const rend = s => rendementPct((marktdata.series[s]||[]).slice(s0,s1));
  const rb = rend(bench);
  const meta = marktdata.meta || {};
- const rijen = [...prestKeuze.toon].filter(s => s!==bench && marktdata.series[s]).map(s => {
+ const data = [...prestKeuze.toon].filter(s => s!==bench && marktdata.series[s]).map(s => {
   const rs=rend(s); const rel=(Number.isFinite(rs)&&Number.isFinite(rb))?(((rs/100+1)/(rb/100+1))-1)*100:null;
   const m = meta[s] || {};
-  return `<tr><td>${esc(s)}</td><td>${esc(m.type||'—')}</td><td>${esc(m.groep||'—')}</td><td class="num">${Number.isFinite(rs)?pct(rs,1):'—'}</td><td class="num">${Number.isFinite(rb)?pct(rb,1):'—'}</td><td class="num">${Number.isFinite(rel)?((rel>=0?'+':'')+pct(rel,1)):'—'}</td></tr>`;
- }).join('');
- return `<table><thead><tr><th>Aandeel</th><th>Type</th><th>Groep</th><th>Rendement periode</th><th>Benchmark ${esc(bench)}</th><th>Verschil (rel.)</th></tr></thead><tbody>${rijen || '<tr><td colspan="6">Geen aandelen geselecteerd.</td></tr>'}</tbody></table>`;
+  return { s, naam:naamVan(s), type:m.type||'', groep:m.groep||'', rs, rel };
+ });
+ const key = prestSortering.key, asc = prestSortering.asc;
+ data.sort((a,b) => {
+  let va=a[key], vb=b[key];
+  if(typeof va==='string' || typeof vb==='string'){ va=String(va||'').toLowerCase(); vb=String(vb||'').toLowerCase(); return va<vb?(asc?-1:1):va>vb?(asc?1:-1):0; }
+  va=Number.isFinite(va)?va:-Infinity; vb=Number.isFinite(vb)?vb:-Infinity; return asc?va-vb:vb-va;
+ });
+ const kol = [['s','Ticker'],['naam','Naam'],['type','Type'],['groep','Groep'],['rs','Rendement'],['rel','Verschil (rel.)']];
+ const kop = kol.map(([k,t]) => `<th class="sorteer${k===key?(asc?' asc':' desc'):''}" data-pk="${k}">${t}</th>`).join('');
+ const rijen = data.map(r => `<tr><td><strong>${esc(r.s)}</strong></td><td>${esc(r.naam||'—')}</td><td>${esc(r.type||'—')}</td><td>${esc(r.groep||'—')}</td><td class="num">${Number.isFinite(r.rs)?pct(r.rs,1):'—'}</td><td class="num">${Number.isFinite(r.rel)?((r.rel>=0?'+':'')+pct(r.rel,1)):'—'}</td></tr>`).join('');
+ const cap = `<p class="u-zacht">Benchmark <strong>${esc(bench)}</strong>: <strong>${Number.isFinite(rb)?pct(rb,1):'—'}</strong> (absoluut). Klik op een kolomkop om te sorteren.</p>`;
+ return cap + `<table><thead><tr>${kop}</tr></thead><tbody>${rijen || '<tr><td colspan="6">Geen aandelen geselecteerd.</td></tr>'}</tbody></table>`;
 }
 function tekenPrestaties(){
  if(!marktdata){ $('#prest-charts').innerHTML='<p class="u-zacht">Nog geen koersdata.</p>'; $('#prest-tabel').innerHTML=''; return; }
- vulPrestSelects(); vulPrestPills(); vulPrestSymbolen();
+ vulPrestSelects(); vulPrestMultiselect(); vulPrestSymbolen();
  const absoluut = prestKeuze.modus === 'absoluut';
  const benches=[prestKeuze.bench1, prestKeuze.bench2].filter(Boolean).filter((b,i,a)=>a.indexOf(b)===i);
  if(!benches.length){ $('#prest-charts').innerHTML='<p class="u-zacht">Kies minstens één benchmark.</p>'; $('#prest-tabel').innerHTML=''; return; }
@@ -830,7 +874,8 @@ function tekenPrestaties(){
    for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, n); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%8)}); }
   }
   if(!series.length){ html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>Geen data</h3><p class="u-zacht">Geen data voor de gekozen aandelen in deze periode.</p></div>`; continue; }
-  const legend='<div class="legend">'+series.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(bench)} <small>0,0%</small></span>`)+'</div>';
+  const legendSeries=[...series].sort((a,b)=>{ const va=eindWaarde(a.waarden), vb=eindWaarde(b.waarden); return (Number.isFinite(vb)?vb:-Infinity)-(Number.isFinite(va)?va:-Infinity); });
+  const legend='<div class="legend">'+legendSeries.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(naamVan(s.naam))} <small>${esc(s.naam)} · ${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(naamVan(bench))} <small>${esc(bench)} · 0,0%</small></span>`)+'</div>';
   const eindB = eindWaarde(absReeks(marktdata.series, bench, n));
   const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
   const cap = absoluut
@@ -849,10 +894,10 @@ function vulPrestSymbolen(){
  if(!marktdata){ $('#prest-symbolen').innerHTML=''; return; }
  marktdata.meta = marktdata.meta || {};
  const types = ['Aandeel','ETF','Fonds','Index','Grondstof','Obligatie','Crypto','Overig'];
- $('#prest-symbolen').innerHTML = '<table><thead><tr><th>Symbool</th><th>Type</th><th>Groep</th></tr></thead><tbody>'+marktdata.symbols.map(s => {
+ $('#prest-symbolen').innerHTML = '<table><thead><tr><th>Ticker</th><th>Naam</th><th>Type</th><th>Groep</th></tr></thead><tbody>'+marktdata.symbols.map(s => {
   const m = marktdata.meta[s] || {};
   const opties = types.map(t => `<option${m.type===t?' selected':''}>${t}</option>`).join('');
-  return `<tr><td><strong>${esc(s)}</strong></td><td><select data-sym="${esc(s)}" data-veld="type">${opties}</select></td><td><input data-sym="${esc(s)}" data-veld="groep" list="prest-groepnamen" value="${esc(m.groep||'')}" placeholder="bv. Tech"></td></tr>`;
+  return `<tr><td><strong>${esc(s)}</strong></td><td><input data-sym="${esc(s)}" data-veld="naam" value="${esc(m.naam||'')}" placeholder="bv. Nvidia"></td><td><select data-sym="${esc(s)}" data-veld="type">${opties}</select></td><td><input data-sym="${esc(s)}" data-veld="groep" list="prest-groepnamen" value="${esc(m.groep||'')}" placeholder="bv. Tech"></td></tr>`;
  }).join('')+'</tbody></table>';
 }
 function groepReeks(groep){
@@ -894,7 +939,8 @@ function tekenGroepen(){
   for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, n); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%8)}); }
  }
  if(!series.length){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Geen groepsdata voor deze periode.</p>'; return; }
- const legend='<div class="legend">'+series.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(bench)} <small>0,0%</small></span>`)+'</div>';
+ const legendSeries=[...series].sort((a,b)=>{ const va=eindWaarde(a.waarden), vb=eindWaarde(b.waarden); return (Number.isFinite(vb)?vb:-Infinity)-(Number.isFinite(va)?va:-Infinity); });
+ const legend='<div class="legend">'+legendSeries.map(s=>{ const last=eindWaarde(s.waarden); return `<span><i class="${s.kleur} sw"></i>${esc(s.naam)} <small>${Number.isFinite(last)?pct(last,1):'—'}</small></span>`; }).join('')+(absoluut?'':`<span><i class="bb sw"></i>${esc(naamVan(bench))} <small>${esc(bench)} · 0,0%</small></span>`)+'</div>';
  const eindB = eindWaarde(absReeks(synth, bench, n));
  const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
  const cap = absoluut
@@ -911,7 +957,7 @@ RENDERERS.prestaties = function(){
  if(!marktdata) laadMarktdata();
  if(!marktdata){
   $('#prest-status').innerHTML='<p class="u-zacht">Nog geen koersdata geladen.</p>';
-  $('#prest-instrumenten').innerHTML=''; $('#prest-charts').innerHTML='<p class="u-zacht">Plak of upload hierboven een CSV met koersen.</p>'; $('#prest-tabel').innerHTML='';
+  $('#prest-ms-lijst').innerHTML=''; $('#prest-ms-knop').textContent='Aandelen kiezen…'; $('#prest-charts').innerHTML='<p class="u-zacht">Plak of upload hierboven een CSV met koersen.</p>'; $('#prest-tabel').innerHTML='';
   $('#prest-symbolen').innerHTML=''; $('#prest-groepen').innerHTML=''; $('#prest-groep-charts').innerHTML='';
   vulPrestSelects(); return;
  }
@@ -932,7 +978,12 @@ $('#prest-bench1').onchange = () => { prestKeuze.bench1=$('#prest-bench1').value
 $('#prest-bench2').onchange = () => { prestKeuze.bench2=$('#prest-bench2').value; tekenPrestaties(); };
 $('#prest-periode').onchange = () => { prestKeuze.periode=+$('#prest-periode').value; tekenPrestaties(); };
 $('#prest-modus').onchange = () => { prestKeuze.modus=$('#prest-modus').value; tekenPrestaties(); };
-$('#prest-instrumenten').onclick = e => { const b=e.target.closest('button[data-sym]'); if(!b) return; const s=b.dataset.sym; if(prestKeuze.toon.has(s)) prestKeuze.toon.delete(s); else prestKeuze.toon.add(s); tekenPrestaties(); };
+$('#prest-ms-knop').onclick = () => { const p=$('#prest-ms-paneel'); p.classList.toggle('verborgen'); $('#prest-ms-knop').setAttribute('aria-expanded', p.classList.contains('verborgen')?'false':'true'); };
+$('#prest-ms-zoek').oninput = () => vulPrestMultiselect();
+$('#prest-ms-alles').onclick = () => { if(!prestKeuze.toon) prestKeuze.toon = new Set(); marktdata.symbols.forEach(s => prestKeuze.toon.add(s)); tekenPrestaties(); };
+$('#prest-ms-niets').onclick = () => { prestKeuze.toon = new Set(); tekenPrestaties(); };
+$('#prest-ms-lijst').onchange = e => { const s = e.target.dataset.sym; if(!s) return; if(!prestKeuze.toon) prestKeuze.toon = new Set(); if(e.target.checked) prestKeuze.toon.add(s); else prestKeuze.toon.delete(s); tekenPrestaties(); };
+$('#prest-tabel').onclick = e => { const k = e.target.dataset.pk; if(!k) return; if(prestSortering.key === k) prestSortering.asc = !prestSortering.asc; else { prestSortering.key = k; prestSortering.asc = false; } $('#prest-tabel').innerHTML = prestatieTabel(prestKeuze.bench1, +prestKeuze.periode); };
 $('#prest-symbolen').onchange = e => {
  const s = e.target.dataset.sym, veld = e.target.dataset.veld;
  if(!s || !veld || !marktdata) return;

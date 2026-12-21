@@ -208,3 +208,13 @@ small{color:var(--zacht)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 2px;font-size:13px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .verborgen{display:none}
+
+/* ---- Prestaties: keuzelijst met checkboxes (multiselect) ---- */
+.ms{position:relative;max-width:560px;margin-bottom:8px}
+.ms-knop{width:100%;text-align:left;background:var(--vlak)}
+.ms-paneel{position:absolute;z-index:10;left:0;right:0;margin-top:4px;background:var(--vlak);border:1px solid var(--lijn);border-radius:10px;box-shadow:var(--schaduw);padding:10px}
+.ms-lijst{max-height:320px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.ms-item{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--inkt)}
+.ms-item:hover{background:var(--vlak2)}
+.ms-item input{width:auto;margin:0}
+.ms-item small{color:var(--zacht)}

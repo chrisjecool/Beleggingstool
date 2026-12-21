@@ -19,7 +19,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
-## Wat is er in v6.3.1 – v6.4.4 nieuw?
+## Wat is er in v6.3.1 – v6.4.5 nieuw?
 
 - **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
 - **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
@@ -29,6 +29,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 - **v6.4.1:** **type** (Aandeel/ETF/Fonds/…/Grondstof) en **groep** per symbool (uit de CSV of zelf te bewerken), plus een **groepenvergelijking** (gelijkgewogen mandjes, bijv. Tech vs Energie/Grondstoffen) t.o.v. de benchmark.
 - **v6.4.3:** **weergave-schakelaar Relatief ↔ Absoluut** op Prestaties (relatief: 0% = benchmark; absoluut: eigen rendement + benchmarklijn) en een **contextregel** met het absolute rendement van de benchmark, zodat je ook ziet of de markt als geheel steeg of daalde.
 - **v6.4.4:** Prestaties-pagina **duidelijker gestructureerd** (1. importeren · 2. losse aandelen/ETF's · 3. symbolen indelen in groepen · 4. groepen vergelijken · kerncijfers) met uitleg over het verschil tussen losse aandelen en mandjes/groepen, en met een **datalist met gangbare groepsnamen**.
+- **v6.4.5:** **keuzelijst met checkboxes** (met zoekveld) voor het kiezen van aandelen; **namen** i.p.v. alleen tickers (naam-kolom uit de CSV + ingebouwde lookup voor ~200 bekende aandelen/ETF's); **sorteerbare kerncijfertabel** (standaard op prestatie) en een op prestatie gesorteerde legenda.
 
 ## Versiehistorie
 
@@ -145,6 +146,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+8813a23  docs(prestaties): duidelijker secties (losse aandelen vs groepen) + groepsnamen-datalist
 b3c81b2  feat(prestaties): weergave-schakelaar Relatief/Absoluut + contextregel (benchmark absoluut)
 fe5de74  chore(deploy): .nojekyll voor GitHub Pages + documentatie over Pages/headers
 32761af  chore(git): CSV-databestanden niet versiebeheren (gitignore); Colab-uitvoer niet meer meecommitten
@@ -154,7 +156,6 @@ fe5de74  chore(deploy): .nojekyll voor GitHub Pages + documentatie over Pages/he
 97bcfe8  fix(dagboek): compacte rijen (lange tekst ingekort + tooltip) en Wijzig/Wis altijd zichtbaar (sticky kolom)
 e06d632  feat(checklist+dagboek): checklist v├│├│r aankoop in het transactieformulier (score per aankoop); dagboek opgesplitst in losse kolommen
 3759f6c  feat(inzichten): nieuwe pagina Inzichten & leren; fix: hernoemen maakte duplicaat + ticker/beurs-splitsing; duidelijkere optionele velden
-8795c38  refactor: opsplitsen in index.html + css/styles.css + js/app.js met strikte CSP (geen unsafe-inline)
 ```
 
 <!-- snapshots:end -->

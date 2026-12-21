@@ -3,6 +3,19 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.4.5] — 2026-12-15
+
+### Toegevoegd / verbeterd (pagina Prestaties)
+- **Keuzelijst met checkboxes** (dropdown met zoekveld + "Alles/Niets" selecteren) i.p.v.
+  losse knoppen — prettig bij een lange symbolenlijst.
+- **Namen i.p.v. alleen tickers**: de tool leest optioneel een `naam`-kolom uit de CSV, toont
+  namen in de keuzelijst, legenda en kerncijfertabel, en heeft een ingebouwde
+  naam-/type-/groep-lookup voor ~200 bekende aandelen en ETF's. In *Symbolen indelen* kun je
+  de naam ook zelf invullen.
+- **Sorteren op prestatie**: de kerncijfertabel is standaard gesorteerd op *Verschil (rel.)*
+  (beste eerst) en sorteerbaar door op een kolomkop te klikken; de **legenda** wordt op
+  prestatie gesorteerd.
+
 ## [6.4.4] — 2026-12-15
 
 ### Verduidelijkt (pagina Prestaties)

@@ -145,8 +145,18 @@
           <div class="uitlegkader">
             <p><strong>Wat betekenen de percentages?</strong> In de <strong>relatieve</strong> weergave is de benchmark de <strong>0%-lijn</strong>: <strong>+7%</strong> betekent dat dit aandeel/deze groep het <strong>7% beter</strong> deed dan de benchmark over de periode (samengesteld); −7% is 7% slechter. Wil je zien <em>of de markt als geheel steeg of daalde</em>, kies dan <strong>Absoluut</strong> — dan zie je het eigen rendement (0% = start) én dat van de benchmark.</p>
           </div>
-          <p class="u-zacht">Klik een symbool aan of uit om de lijnen te tonen:</p>
-          <div class="pills" id="prest-instrumenten"></div>
+          <p class="u-zacht">Kies hieronder de aandelen/ETF's die je wilt tonen:</p>
+          <div class="ms">
+            <button type="button" class="ms-knop" id="prest-ms-knop" aria-expanded="false">Aandelen kiezen…</button>
+            <div class="ms-paneel verborgen" id="prest-ms-paneel">
+              <input id="prest-ms-zoek" placeholder="Zoek op naam of ticker…">
+              <div class="rij u-mt8">
+                <button type="button" class="klein" id="prest-ms-alles">Alles selecteren</button>
+                <button type="button" class="klein" id="prest-ms-niets">Niets selecteren</button>
+              </div>
+              <div class="ms-lijst" id="prest-ms-lijst"></div>
+            </div>
+          </div>
           <div id="prest-charts"></div>
         </div>
 
