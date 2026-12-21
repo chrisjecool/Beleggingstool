@@ -156,6 +156,23 @@ test('basis "begin van de reeks" houdt waarden stabiel bij verschuiven van het v
   assert.ok(/50,0%/.test(html), 'waarde verandert onterecht bij verschuiven van het venster');
 });
 
+test('weergave "relatief per maand" en logaritmische y-as', { skip }, () => {
+  const dom = start();
+  const doc = laad(dom, ['Date,AAA,URTH', '2026-01-05,100,100', '2026-01-30,110,101', '2026-02-10,120,103', '2026-02-27,130,104'].join('\n'));
+  const y = doc.querySelector('#page-prestaties [data-ctl="ylog"]');
+  assert.ok(y, 'y-as-keuze ontbreekt');
+  y.value = 'log';
+  y.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok(/data-log="1"/.test(doc.getElementById('prest-charts').innerHTML), 'logaritmische y-as niet actief');
+  const v = doc.querySelector('#page-prestaties [data-ctl="vergelijking"]');
+  assert.ok(v, 'vergelijking-keuze ontbreekt');
+  v.value = 'maand';
+  v.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  const html = doc.getElementById('prest-charts').innerHTML;
+  assert.ok(/per maand/.test(html), 'maand-weergave niet actief');
+  assert.ok(/2 maanden/.test(html), 'verwacht 2 maanden in de titel');
+});
+
 test('klik in de legenda isoleert een lijn (uitgrijsd, blijft in de legenda)', { skip }, () => {
   const dom = start();
   const doc = laad(dom, ['Date,AAA,BBB,URTH', '2026-01-01,100,100,100', '2026-01-02,120,105,102'].join('\n'));

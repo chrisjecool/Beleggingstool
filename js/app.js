@@ -85,7 +85,7 @@ let actievePagina = 'dashboard';
 let portSortering = {key:'waarde', asc:false};
 let instKies = '';
 let marktdata = null;                                  // {symbols, dates, series, formaat, geladen}
-const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', gbench:'', periode:180, modus:'relatief', basis:'venster', van:null, tot:null, belicht:new Set() };
+const prestKeuze = { toon:null, groepen:null, bench1:'', bench2:'', gbench:'', periode:180, modus:'relatief', basis:'venster', vergelijking:'cumulatief', ylog:false, van:null, tot:null, belicht:new Set() };
 
 /* ---- Helpers ---- */
 const $ = s => document.querySelector(s);
@@ -702,6 +702,43 @@ function absReeks(series, sym, s0, s1){
 // Basis-uitleg (voor de tekst onder de grafiek).
 function basisLabel(){ return prestKeuze.basis === 'start' ? 'de eerste dag van de reeks' : 'de eerste dag van het venster'; }
 function basisDatum(){ if(!marktdata || !marktdata.dates.length) return '—'; const [s0]=vensterVan(); return prestKeuze.basis === 'start' ? marktdata.dates[0] : marktdata.dates[s0]; }
+// Maand-segmenten binnen het venster (voor de "per maand"-weergave).
+function maandEindes(s0, s1){
+ const out=[]; let seg=s0;
+ for(let i=s0+1;i<=s1;i++){
+  const vorige = marktdata.dates[i-1].slice(0,7);
+  const huidige = i<s1 ? marktdata.dates[i].slice(0,7) : null;
+  if(i===s1 || (huidige && huidige !== vorige)){ out.push([seg, i-1]); seg=i; }
+ }
+ return out;
+}
+// Relatief rendement per maand (onafhankelijk van de gekozen basis).
+function maandReeks(bron, sym, bench, segs){
+ const A=bron[sym], B=bron[bench];
+ if(!A || !B) return null;
+ return segs.map(([a,b]) => {
+  const a0=A[a], a1=A[b], b0=B[a], b1=B[b];
+  if(![a0,a1,b0,b1].every(Number.isFinite) || a0===0 || b0===0) return null;
+  return ((a1/a0)/(b1/b0) - 1)*100;
+ });
+}
+// Bouwt labels + reeksen volgens de gekozen vergelijking (cumulatief of per maand) en weergave (relatief/absoluut).
+function bouwPrestSeries(bron, symbols, bench, s0, s1){
+ const maand = prestKeuze.vergelijking === 'maand';
+ const absoluut = prestKeuze.modus === 'absoluut' && !maand;
+ const segs = maand ? maandEindes(s0, s1) : null;
+ const labels = maand ? segs.map(([a,b]) => marktdata.dates[b]) : marktdata.dates.slice(s0, s1);
+ const series=[]; let ci=0;
+ for(const s of symbols){
+  let w=null;
+  if(maand) w = maandReeks(bron, s, bench, segs);
+  else if(absoluut) w = absReeks(bron, s, s0, s1);
+  else w = relSterkte(bron, s, bench, s0, s1);
+  if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%12)});
+ }
+ if(absoluut){ const wb = absReeks(bron, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'}); }
+ return {labels, series, maand, absoluut};
+}
 // Actief venster op de tijdlijn: expliciet [van,tot] of anders de laatste `periode` datapunten.
 function vensterVan(){
  const len = marktdata ? marktdata.dates.length : 0;
@@ -808,6 +845,8 @@ function vulPrestControls(){
  $$('[data-ctl="periode"]').forEach(el => el.value = String(prestKeuze.periode));
  $$('[data-ctl="modus"]').forEach(el => el.value = prestKeuze.modus);
  $$('[data-ctl="basis"]').forEach(el => el.value = prestKeuze.basis);
+ $$('[data-ctl="vergelijking"]').forEach(el => el.value = prestKeuze.vergelijking);
+ $$('[data-ctl="ylog"]').forEach(el => el.value = prestKeuze.ylog ? 'log' : '');
 }
 function vulPrestMultiselect(){
  if(!marktdata){ $('#prest-ms-lijst').innerHTML=''; $('#prest-ms-knop').textContent='Aandelen kiezen…'; return; }
@@ -823,14 +862,21 @@ function vulPrestMultiselect(){
 }
 function svgLijn(labels, series){
  const W=920,H=340,pad={l:56,r:14,t:14,b:34}, n=labels.length;
+ const log = !!prestKeuze.ylog;
+ const veilig = v => log ? Math.max(0.01, 1 + v/100) : v;   // log kan alleen op de groeifactor (>0)
+ const tv = v => log ? Math.log10(veilig(v)) : v;            // waarde → plotcoördinaat
+ const vVanT = x => log ? (Math.pow(10, x) - 1) * 100 : x;   // plotcoördinaat → waarde (voor labels)
  const vals = series.flatMap(s=>s.waarden).filter(Number.isFinite);
- let mn=Math.min(0,...vals), mx=Math.max(0,...vals);
- if(!vals.length){ mn=-1; mx=1; } if(mn===mx){ mn-=1; mx+=1; }
- const marge=(mx-mn)*0.08; mn-=marge; mx+=marge;
+ let t0 = 0, t1 = 0;
+ for(const v of vals){ const x = tv(v); if(x < t0) t0 = x; if(x > t1) t1 = x; }
+ if(!vals.length){ t0 = -1; t1 = 1; }
+ if(t0 === t1){ t0 -= 0.5; t1 += 0.5; }
+ const marge = (t1 - t0) * 0.08; t0 -= marge; t1 += marge;
  const X=i=>pad.l + (n<=1?0:i*(W-pad.l-pad.r)/(n-1));
- const Y=v=>pad.t + (mx-v)*(H-pad.t-pad.b)/(mx-mn);
+ const yT=x=>pad.t + (t1 - x)*(H-pad.t-pad.b)/(t1-t0);
+ const Y=v=>yT(tv(v));
  let g='';
- for(let t=0;t<=5;t++){ const v=mn+(mx-mn)*t/5, y=Y(v); g+=`<line class="gb" x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W-pad.r}" y2="${y.toFixed(1)}"/><text class="at" x="${pad.l-8}" y="${(y+4).toFixed(1)}" text-anchor="end">${v.toFixed(0)}%</text>`; }
+ for(let k=0;k<=5;k++){ const x=t0+(t1-t0)*k/5; g+=`<line class="gb" x1="${pad.l}" y1="${yT(x).toFixed(1)}" x2="${W-pad.r}" y2="${yT(x).toFixed(1)}"/><text class="at" x="${pad.l-8}" y="${(yT(x)+4).toFixed(1)}" text-anchor="end">${vVanT(x).toFixed(0)}%</text>`; }
  // X-as: aantal labels en datumnotatie passen zich aan de lengte van het venster aan.
  const ticks = Math.min(7, Math.max(2, Math.round(n/50)+1));
  const fmtX = d => n > 240 ? String(d).slice(0,7) : String(d).slice(5);
@@ -839,7 +885,7 @@ function svgLijn(labels, series){
  let ln='';
  for(const s of series){ const pts=[]; s.waarden.forEach((v,i)=>{ if(Number.isFinite(v)) pts.push(X(i).toFixed(1)+','+Y(v).toFixed(1)); }); if(pts.length>1) ln+=`<polyline class="${s.kleur} ln${s.gedimd?' gedimd':''}${s.actief?' actief':''}" data-sym="${esc(s.naam)}" points="${pts.join(' ')}"/>`; }
  const y0=Y(0);
- return `<div class="chart-wrap" data-min="${mn}" data-max="${mx}"><svg class="grafiek" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prestatie">${g}<line class="baseline" x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W-pad.r}" y2="${y0.toFixed(1)}"/>${xt}${ln}<line class="cursor verborgen" x1="0" y1="${pad.t}" x2="0" y2="${H-pad.b}"/><rect class="hover" x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="transparent"/></svg><div class="chart-tip verborgen"></div></div>`;
+ return `<div class="chart-wrap" data-min="${t0}" data-max="${t1}" data-log="${log?1:0}"><svg class="grafiek" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prestatie">${g}<line class="baseline" x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W-pad.r}" y2="${y0.toFixed(1)}"/>${xt}${ln}<line class="cursor verborgen" x1="0" y1="${pad.t}" x2="0" y2="${H-pad.b}"/><rect class="hover" x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="transparent"/></svg><div class="chart-tip verborgen"></div></div>`;
 }
 // Belichting (isoleren van lijnen) via legenda of door op een lijn te klikken.
 function wisselBelicht(sym){ if(!prestKeuze.belicht) prestKeuze.belicht = new Set(); if(prestKeuze.belicht.has(sym)) prestKeuze.belicht.delete(sym); else prestKeuze.belicht.add(sym); tekenPrestaties(); }
@@ -859,6 +905,7 @@ function koppelHover(card, meta){
  const svg=card.querySelector('svg'); if(!svg) return;
  const wrap=card.querySelector('.chart-wrap');
  const mn=parseFloat(wrap.dataset.min), mx=parseFloat(wrap.dataset.max);
+ const log = wrap.dataset.log === '1';
  const cursor=svg.querySelector('.cursor'), tip=card.querySelector('.chart-tip');
  const X=i=>pad.l + (meta.labels.length<=1?0:i*(W-pad.l-pad.r)/(meta.labels.length-1));
  const stap=(X(1)-X(0)) || 1;
@@ -868,7 +915,8 @@ function koppelHover(card, meta){
   const px=(ev.clientX-rect.left)*(W/rect.width);
   const py=(ev.clientY-rect.top)*(H/rect.height);
   let i=Math.round((px-pad.l)/stap); i=Math.max(0, Math.min(meta.labels.length-1, i));
-  const vCur = mx - (py - pad.t) * (mx-mn)/(H-pad.t-pad.b);
+  const t = mx - (py - pad.t) * (mx-mn)/(H-pad.t-pad.b);
+  const vCur = log ? (Math.pow(10, t) - 1) * 100 : t;
   return {rect, i, vCur};
  };
  svg.addEventListener('mousemove', ev => {
@@ -949,23 +997,22 @@ function tekenPrestaties(){
  let html=''; const meta=[];
  for(const bench of benches){
   const syms=[...prestKeuze.toon].filter(s => s!==bench);
-  const series=[]; let ci=0;
-  if(absoluut){
-   for(const s of syms){ const w=absReeks(marktdata.series, s, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%12)}); }
-   const wb=absReeks(marktdata.series, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
-  } else {
-   for(const s of syms){ const w=relSterkte(marktdata.series, s, bench, s0, s1); if(w) series.push({naam:s, waarden:w, kleur:'c'+(ci++%12)}); }
-  }
+  const bouw = bouwPrestSeries(marktdata.series, syms, bench, s0, s1);
+  const labels = bouw.labels, series = bouw.series, maand = bouw.maand, abs2 = bouw.absoluut;
   if(!series.length){ html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>Geen data</h3><p class="u-zacht">Geen data voor de gekozen aandelen in deze periode.</p></div>`; continue; }
   const bel = prestKeuze.belicht || new Set();
   series.forEach(s => { s.gedimd = bel.size>0 && !bel.has(s.naam); s.actief = bel.size>0 && bel.has(s.naam); });
-  const legend = legendHtml(series, bench, absoluut, false);
+  const legend = legendHtml(series, bench, abs2, false);
   const eindB = eindWaarde(absReeks(marktdata.series, bench, s0, s1));
   const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
-  const cap = absoluut
-   ? `<p class="u-zacht">Eigen rendement sinds ${basisLabel()} (${esc(basisDatum())}); <strong>0% = start</strong>. ${context}</p>`
-   : `<p class="u-zacht"><strong>0% = net zo goed als ${esc(bench)}</strong> op ${basisLabel()} (${esc(basisDatum())}); <strong>+7% = 7% beter</strong>, −7% = 7% slechter. ${context}</p>`;
-  const titel = absoluut ? `Absoluut rendement <small>(laatste ${labels.length} datapunten)</small>` : `Relatieve prestatie t.o.v. ${esc(bench)} <small>(laatste ${labels.length} datapunten)</small>`;
+  const cap = maand
+   ? `<p class="u-zacht">Elk punt = het rendement <strong>in die maand</strong> t.o.v. ${esc(bench)} (0% = gelijk). Deze weergave is <strong>onafhankelijk van de startdatum/basis</strong>. ${context}</p>`
+   : (abs2
+     ? `<p class="u-zacht">Eigen rendement sinds ${basisLabel()} (${esc(basisDatum())}); <strong>0% = start</strong>. ${context}</p>`
+     : `<p class="u-zacht"><strong>0% = net zo goed als ${esc(bench)}</strong> op ${basisLabel()} (${esc(basisDatum())}); <strong>+7% = 7% beter</strong>, −7% = 7% slechter. ${context}</p>`);
+  const titel = maand
+   ? `Relatief per maand t.o.v. ${esc(bench)} <small>(${labels.length} maanden)</small>`
+   : (abs2 ? `Absoluut rendement <small>(laatste ${labels.length} datapunten)</small>` : `Relatieve prestatie t.o.v. ${esc(bench)} <small>(laatste ${labels.length} datapunten)</small>`);
   html+=`<div class="card u-mt16" data-bench="${esc(bench)}"><h3>${titel}</h3>${legend}${svgLijn(labels, series)}${cap}</div>`;
   meta.push({labels, series});
  }
@@ -1012,25 +1059,23 @@ function tekenGroepen(){
  const synth = { [bench]: marktdata.series[bench] };
  for(const g of prestKeuze.groepen){ const r = groepReeks(g); if(r) synth[g]=r; }
  const [s0,s1]=vensterVan();
- const labels = marktdata.dates.slice(s0,s1);
- const absoluut = prestKeuze.modus === 'absoluut';
- const series=[]; let ci=0;
- if(absoluut){
-  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=absReeks(synth, g, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%12)}); }
-  const wb=absReeks(synth, bench, s0, s1); if(wb) series.push({naam:bench, waarden:wb, kleur:'bb'});
- } else {
-  for(const g of prestKeuze.groepen){ if(!synth[g]) continue; const w=relSterkte(synth, g, bench, s0, s1); if(w) series.push({naam:g, waarden:w, kleur:'c'+(ci++%12)}); }
- }
+ const groepenLijst = [...prestKeuze.groepen].filter(g => synth[g]);
+ const bouw = bouwPrestSeries(synth, groepenLijst, bench, s0, s1);
+ const labels = bouw.labels, series = bouw.series, maand = bouw.maand, abs2 = bouw.absoluut;
  if(!series.length){ $('#prest-groep-charts').innerHTML='<p class="u-zacht">Geen groepsdata voor deze periode.</p>'; return; }
  const bel = prestKeuze.belicht || new Set();
  series.forEach(s => { s.gedimd = bel.size>0 && !bel.has(s.naam); s.actief = bel.size>0 && bel.has(s.naam); });
- const legend = legendHtml(series, bench, absoluut, true);
+ const legend = legendHtml(series, bench, abs2, true);
  const eindB = eindWaarde(absReeks(synth, bench, s0, s1));
  const context = Number.isFinite(eindB) ? `${esc(bench)} deed in deze periode <strong>${pct(eindB,1)}</strong> (absoluut).` : '';
- const cap = absoluut
+ const cap = maand
+  ? `<p class="u-zacht">Elk punt = het rendement van het mandje <strong>in die maand</strong> t.o.v. ${esc(bench)} (0% = gelijk), <strong>onafhankelijk van de startdatum/basis</strong>. ${context}</p>`
+  : (abs2
   ? `<p class="u-zacht">Eigen rendement sinds ${basisLabel()} (${esc(basisDatum())}); <strong>0% = start</strong>. ${context}</p>`
-  : `<p class="u-zacht"><strong>0% = net zo goed als ${esc(bench)}</strong> op ${basisLabel()} (${esc(basisDatum())}); <strong>+7% = 7% beter</strong>, −7% = 7% slechter. ${context}</p>`;
- const titel = absoluut ? `Groepen: absoluut rendement <small>(gelijkgewogen; laatste ${labels.length} datapunten)</small>` : `Groepen t.o.v. ${esc(bench)} <small>(gelijkgewogen mandjes; laatste ${labels.length} datapunten)</small>`;
+  : `<p class="u-zacht"><strong>0% = net zo goed als ${esc(bench)}</strong> op ${basisLabel()} (${esc(basisDatum())}); <strong>+7% = 7% beter</strong>, −7% = 7% slechter. ${context}</p>`);
+ const titel = maand
+  ? `Groepen: relatief per maand t.o.v. ${esc(bench)} <small>(${labels.length} maanden)</small>`
+  : (abs2 ? `Groepen: absoluut rendement <small>(gelijkgewogen; laatste ${labels.length} datapunten)</small>` : `Groepen t.o.v. ${esc(bench)} <small>(gelijkgewogen mandjes; laatste ${labels.length} datapunten)</small>`);
  $('#prest-groep-charts').innerHTML = `<div class="card u-mt16" data-bench="__groepen__"><h3>${titel}</h3>${legend}${svgLijn(labels, series)}${cap}</div>`;
  const card = $('#prest-groep-charts').querySelector('[data-bench]');
  if(card) koppelHover(card, {labels, series, groep:true});
@@ -1068,6 +1113,8 @@ document.getElementById('page-prestaties').addEventListener('change', e => {
  else if(c === 'periode'){ prestKeuze.periode = +e.target.value; prestKeuze.van = null; prestKeuze.tot = null; tekenPrestaties(); }
  else if(c === 'modus'){ prestKeuze.modus = e.target.value; tekenPrestaties(); }
  else if(c === 'basis'){ prestKeuze.basis = e.target.value; tekenPrestaties(); }
+ else if(c === 'vergelijking'){ prestKeuze.vergelijking = e.target.value; tekenPrestaties(); }
+ else if(c === 'ylog'){ prestKeuze.ylog = e.target.value === 'log'; tekenPrestaties(); }
 });
 document.getElementById('page-prestaties').addEventListener('input', e => {
  if(!marktdata) return;

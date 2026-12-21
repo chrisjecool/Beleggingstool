@@ -3,6 +3,17 @@
 Alle noemenswaardige wijzigingen van de Beleggingsleeromgeving. Versieformaat:
 `vMAJOR.MINOR`. Zie ook de roadmap in `ROADMAP.md`.
 
+## [6.5.0] — 2026-12-15
+
+### Toegevoegd (pagina Prestaties — methodiek)
+- **Vergelijking: cumulatief óf per maand.** Nieuwe keuze: *Cumulatief vanaf basis* (bestaande
+  lijn, herbaseert op de gekozen start) of **Relatief per maand** — elk punt toont het
+  rendement **in die maand** t.o.v. de benchmark, **onafhankelijk van de startdatum**.
+- **Y-as: lineair óf logaritmisch.** Op een **log-as** verschuift een andere startdatum de
+  curves alleen **verticaal**; de vorm blijft gelijk (net als bij de ratio-grafieken die
+  analisten gebruiken).
+- Duidelijker uitleg in de app over het 0%-punt, de per-maand-weergave en de log-as.
+
 ## [6.4.9] — 2026-12-15
 
 ### Toegevoegd / verduidelijkt

@@ -19,7 +19,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 
 ---
 
-## Wat is er in v6.3.1 – v6.4.9 nieuw?
+## Wat is er in v6.3.1 – v6.5.0 nieuw?
 
 - **v6.3.1:** opgesplitst in `index.html` + `css/styles.css` + `js/app.js` met een strikte CSP (geen `'unsafe-inline'`).
 - **v6.3.2:** nieuwe pagina **Inzichten & leren** (leren van je transacties: evaluatie-analyse, lessen, leerdoelen, checklist, reflectievragen); de **bewerkingsbug** is opgelost (een ticker hernoemen maakt geen duplicaat meer); tickers met een beurs tussen haakjes worden automatisch gesplitst; duidelijkere en optionele velden.
@@ -34,6 +34,7 @@ De applicatie draait **volledig lokaal in de browser**: een kleine statische bes
 - **v6.4.7:** **cache-busting** (`?v=` op css/js, zodat je browser niet een oude `app.js` blijft gebruiken), voorspelbaar klikken (dichtstbijzijnde lijn + "Selectie wissen"-knop) en een **inklappbare** sectie 3 met begrensde tabelhoogte.
 - **v6.4.8:** **besturing onder beide grafieken** (benchmark, periode, weergave, tijdlijn-schuifjes), een **aparte benchmark voor groepen**, **12 lijnkleuren** en **geen limiet** op het aantal symbolen in de keuzelijst.
 - **v6.4.9:** instelbare **basis (0%-punt)** — *begin van het venster* of *begin van de reeks* (vaste waarden) — plus **muiswiel-zoom**, schuifjes **naast elkaar** en duidelijkere uitleg over het herbaseren.
+- **v6.5.0:** **Vergelijking: cumulatief óf relatief per maand** (laatste is startdatum-onafhankelijk) en **Y-as lineair óf logaritmisch** (op log verschuift een andere start de lijnen alleen verticaal).
 
 ## Versiehistorie
 
@@ -150,6 +151,7 @@ huidige commit (zie `git log --oneline`).
 <!-- snapshots:start -->
 
 ```
+ef80a67  feat(prestaties): instelbare basis (venster/reeks), muiswiel-zoom, schuifjes naast elkaar, uitleg 0%-punt
 80c8d4d  feat(prestaties): besturing onder beide grafieken (benchmark/periode/schuifjes), aparte groeps-benchmark, 12 kleuren
 e059de6  fix(prestaties): cache-busting ?v= voor css/js, voorspelbaar klikken/isoleren + Selectie wissen, sectie 3 inklapbaar
 48ea843  feat(prestaties): tijdlijn-schuifjes (x-as zoom), klikbare legenda/isoleren, adaptieve x-as, hover dichtstbijzijnde lijn
@@ -159,7 +161,6 @@ b3c81b2  feat(prestaties): weergave-schakelaar Relatief/Absoluut + contextregel 
 fe5de74  chore(deploy): .nojekyll voor GitHub Pages + documentatie over Pages/headers
 32761af  chore(git): CSV-databestanden niet versiebeheren (gitignore); Colab-uitvoer niet meer meecommitten
 7af0b44  feat(prestaties): type + groep per symbool en groepenvergelijking (gelijkgewogen mandjes) t.o.v. de benchmark
-47e6485  feat(prestaties): nieuwe pagina met relatieve sterkte-grafieken (CSV-import, dependency-vrije SVG, volledig offline)
 ```
 
 <!-- snapshots:end -->
